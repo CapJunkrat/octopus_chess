@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+</head>
+<body>
+<title>章鱼棋</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap">
+<style>
+/* Layout: one-screen portrait column — status bar, score bar, turn row, board fills the rest. Tide-pool toy look, single light theme by choice. */
+:root{
+  color-scheme: light;
+  --sea-hi:#C9EEEA; --sea-lo:#86CBD2;
+  --ink:#123A40; --ink-soft:#4E7479;
+  --paper:#F6FCFB; --tile:#E2F3F1; --tile-hi:#F4FBFA;
+  --frame:#1E5A63; --frame-d:#143F46;
+  --red:#FF6B5E; --red-d:#C63F37; --red-t:#FFE1DB;
+  --blue:#3E7BEA; --blue-d:#2147A6; --blue-t:#DAE6FF;
+  --turn:var(--red); --turn-glow:rgba(255,107,94,.45);
+  --f-display:'ZCOOL KuaiLe','Baloo 2',"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-num:'Baloo 2',ui-rounded,system-ui,sans-serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+:root[lang="en"]{ --f-display:'Baloo 2',ui-rounded,system-ui,sans-serif; }
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%}
+body{
+  height:100%; margin:0; overflow:hidden;
+  background-color:var(--sea-lo);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.35) 0 6px, transparent 7px),
+    radial-gradient(circle at 88% 30%, rgba(255,255,255,.28) 0 4px, transparent 5px),
+    radial-gradient(circle at 80% 82%, rgba(255,255,255,.25) 0 9px, transparent 10px),
+    radial-gradient(circle at 6% 70%, rgba(255,255,255,.22) 0 5px, transparent 6px),
+    linear-gradient(180deg, var(--sea-hi), var(--sea-lo));
+  color:var(--ink); font-family:var(--f-body);
+  -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+}
+button{font:inherit;color:inherit}
+.app{
+  height:100%; max-width:560px; margin:0 auto;
+  display:flex; flex-direction:column; gap:10px;
+  padding-block:10px 14px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- top bar ---------- */
+.row{display:flex; align-items:center; gap:8px; min-width:0}
+.brand{display:flex; align-items:baseline; gap:6px; margin-right:auto; min-width:0}
+.brand h1{margin:0; font:400 26px/1 var(--f-display); color:var(--frame-d); letter-spacing:.04em; white-space:nowrap}
+:root[lang="en"] .brand h1{font-weight:800; letter-spacing:0; font-size:24px}
+.brand span{font:700 11px/1 var(--f-body); letter-spacing:.12em; color:var(--paper); background:var(--frame); padding:4px 6px; border-radius:6px; white-space:nowrap}
+:root[lang="en"] .brand span{letter-spacing:.04em}
+.seg{display:flex; background:rgba(20,63,70,.12); border-radius:12px; padding:3px; gap:2px}
+.seg button{border:0; background:transparent; padding:7px 10px; border-radius:9px; font-weight:700; font-size:13px; cursor:pointer; color:var(--frame-d); white-space:nowrap}
+.seg button.on{background:var(--frame); color:var(--paper)}
+.ibtn,.btn{
+  border:2px solid var(--frame-d); background:var(--paper); border-radius:12px;
+  box-shadow:0 3px 0 var(--frame-d); cursor:pointer; color:var(--frame-d);
+  transition:transform .08s, box-shadow .08s, opacity .2s;
+}
+.ibtn{width:38px; height:36px; display:grid; place-items:center; padding:0; flex:none}
+.ibtn svg{width:20px; height:20px}
+.btn{padding:8px 12px; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap}
+.btn svg{width:16px; height:16px}
+.ibtn:active,.btn:active{transform:translateY(3px); box-shadow:0 0 0 var(--frame-d)}
+.btn:disabled,.ibtn:disabled{opacity:.45; cursor:default; transform:none; box-shadow:0 3px 0 var(--frame-d)}
+.btn.primary{background:var(--turn); color:#fff; border-color:var(--frame-d)}
+.btn.wide{width:100%}
+:focus-visible{outline:3px solid var(--frame-d); outline-offset:2px}
+
+.score{display:flex; align-items:center; gap:8px}
+.side{display:flex; align-items:center; gap:4px; min-width:64px; font:800 20px/1 var(--f-num); font-variant-numeric:tabular-nums}
+.side.blue{justify-content:flex-end}
+.side svg{width:26px; height:26px; flex:none}
+.side small{font:700 11px/1 var(--f-body); color:var(--ink-soft); letter-spacing:.04em; white-space:nowrap}
+.side .col{display:flex; flex-direction:column; gap:2px}
+.side.red{--b:var(--red); --bd:var(--red-d)}
+.side.blue{--b:var(--blue); --bd:var(--blue-d)}
+.bar{flex:1; height:16px; border-radius:99px; background:var(--blue); border:2px solid var(--frame-d); overflow:hidden; position:relative}
+.bar i{display:block; height:100%; width:50%; background:var(--red); transition:width .25s ease; border-right:2px solid var(--paper)}
+
+.turn{
+  flex:1; min-width:0; display:flex; align-items:center; gap:8px;
+  padding:5px 12px 5px 6px; border-radius:99px; background:var(--paper);
+  border:2px solid var(--turn); box-shadow:0 0 0 3px var(--turn-glow);
+  font-weight:800; font-size:15px; transition:border-color .3s, box-shadow .3s;
+  white-space:nowrap; overflow:hidden;
+}
+.turn span{overflow:hidden; text-overflow:ellipsis}
+.turn svg{width:28px; height:28px; flex:none; --b:var(--turn); --bd:var(--frame-d)}
+.turn .dots{display:inline-flex; gap:3px; margin-left:2px}
+.turn .dots i{width:5px; height:5px; border-radius:50%; background:var(--ink-soft); animation:dot 1s infinite}
+.turn .dots i:nth-child(2){animation-delay:.15s}.turn .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* tutorial mode dims the controls that don't apply */
+.app.tut #modeSeg,.app.tut #undoBtn,.app.tut #restartBtn{opacity:.35; pointer-events:none}
+
+/* ---------- board ---------- */
+.stage{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px}
+.board{
+  padding:8px; border-radius:20px; background:var(--frame);
+  border:3px solid var(--turn); box-shadow:0 0 0 5px var(--turn-glow), 0 10px 0 var(--frame-d);
+  transition:border-color .3s, box-shadow .3s;
+}
+.grid{
+  --cell:52px; position:relative; display:grid; gap:4px;
+  grid-template-columns:repeat(var(--cols,6), var(--cell)); grid-auto-rows:var(--cell);
+}
+.cell{
+  position:relative; border-radius:24%; cursor:pointer; touch-action:manipulation;
+  background:linear-gradient(160deg, var(--tile-hi), var(--tile));
+  box-shadow:inset 0 -3px 0 rgba(20,63,70,.12);
+  transition:background-color .2s;
+}
+.cell.r{background:var(--red-t)}
+.cell.b{background:var(--blue-t)}
+.cell.r{--b:var(--red); --bd:var(--red-d)}
+.cell.b{--b:var(--blue); --bd:var(--blue-d)}
+.cell.k2::before,.cell.k3::before{ /* capacity hint: corner/edge marker */
+  content:""; position:absolute; inset:3px; border-radius:22%; border:1.5px dashed rgba(20,63,70,.14); pointer-events:none;
+}
+.cell .oc{position:absolute; inset:2px; width:calc(100% - 4px); height:calc(100% - 4px); overflow:visible}
+.o{transform-box:fill-box; transform-origin:50% 70%; animation:bob 2.6s ease-in-out infinite}
+.o1{animation-delay:-.9s}.o2{animation-delay:-1.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.cell.charged .o{animation:jitter .3s linear infinite}
+.cell.charged .o1{animation-delay:-.1s}.cell.charged .o2{animation-delay:-.2s}
+@keyframes jitter{
+  0%{transform:translate(0,0) rotate(0) scale(1.04)}
+  25%{transform:translate(-2px,1px) rotate(-5deg) scale(1.09)}
+  50%{transform:translate(2px,-1px) rotate(4deg) scale(1.05)}
+  75%{transform:translate(-1px,-1px) rotate(-3deg) scale(1.1)}
+  100%{transform:translate(0,0) rotate(0) scale(1.04)}
+}
+.cell.charged::after{
+  content:""; position:absolute; inset:0; border-radius:24%; pointer-events:none;
+  box-shadow:inset 0 0 0 2.5px var(--b); animation:charge .6s ease-in-out infinite alternate;
+}
+@keyframes charge{from{opacity:.35}to{opacity:1}}
+.pips{position:absolute; right:5px; top:5px; display:flex; gap:2px; pointer-events:none}
+.pips i{width:5px; height:5px; border-radius:50%; background:rgba(20,63,70,.18)}
+.pips i.on{background:var(--bd)}
+.badge circle{fill:var(--bd)} .badge text{fill:#fff; font:800 16px var(--f-num); text-anchor:middle}
+
+.cell.pop .oc{animation:pop .26s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cell.flip .oc{animation:flip .32s ease-out}
+@keyframes flip{0%{transform:scaleX(-.2) scale(.8)}60%{transform:scaleX(1.1) scale(1.12)}100%{transform:none}}
+.cell.deny{animation:deny .3s}
+@keyframes deny{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+/* tutorial marks on the board */
+.capnum{position:absolute; inset:0; display:none; place-items:center; pointer-events:none;
+  font:800 calc(var(--cell) * .44)/1 var(--f-num); color:rgba(20,63,70,.24)}
+.grid.showcap .capnum{display:grid}
+.grid.showcap .cell.r .capnum,.grid.showcap .cell.b .capnum{
+  inset:auto auto 3px 7px; display:block; font-size:calc(var(--cell) * .2); color:var(--bd)}
+.cell.target{z-index:2; animation:target 1s ease-in-out infinite}
+@keyframes target{0%,100%{box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--red)}50%{box-shadow:0 0 0 3px var(--paper), 0 0 0 10px rgba(255,107,94,.35)}}
+.tapchip{position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); z-index:3; pointer-events:none;
+  background:var(--frame-d); color:var(--paper); font-weight:800; font-size:13px; padding:5px 9px; border-radius:9px; white-space:nowrap;
+  animation:chip .8s ease-in-out infinite}
+.tapchip::after{content:""; position:absolute; left:50%; top:100%; margin-left:-6px; border:6px solid transparent; border-top-color:var(--frame-d)}
+@keyframes chip{0%,100%{translate:0 0}50%{translate:0 -4px}}
+.cell.dest{outline:3px dashed rgba(198,63,55,.75); outline-offset:-5px}
+.plus{position:absolute; right:6px; bottom:4px; font:800 calc(var(--cell) * .22)/1 var(--f-num); color:var(--red-d); pointer-events:none}
+
+.fx{position:absolute; inset:0; pointer-events:none; overflow:visible}
+.flyer{position:absolute; left:0; top:0; will-change:transform}
+.flyer svg{width:100%; height:100%; display:block}
+.flyer.r,.ink.r,.drop.r{--b:var(--red); --bd:var(--red-d)}
+.flyer.b,.ink.b,.drop.b{--b:var(--blue); --bd:var(--blue-d)}
+.ink{position:absolute; left:0; top:0; border-radius:50%;
+  background:radial-gradient(circle, var(--b) 0 30%, transparent 68%); opacity:.0}
+.drop{position:absolute; left:0; top:0; width:8px; height:8px; border-radius:50%; background:var(--bd)}
+.combo{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  font:400 34px/1 var(--f-display); color:#fff; white-space:nowrap; pointer-events:none;
+  -webkit-text-stroke:2px var(--frame-d); paint-order:stroke fill;
+  text-shadow:0 4px 0 var(--frame-d); opacity:0;
+}
+:root[lang="en"] .combo{font-weight:800}
+
+/* ---------- tutorial coach card ---------- */
+.coach{width:min(100%, 420px); background:var(--paper); border:3px solid var(--frame-d); border-radius:20px;
+  box-shadow:0 6px 0 var(--frame-d); padding:14px 16px; display:flex; flex-direction:column; gap:8px}
+.coach h2{margin:0; font:400 22px/1.2 var(--f-display); color:var(--frame-d); text-wrap:balance}
+:root[lang="en"] .coach h2{font-weight:800}
+.coach p{margin:0; font-size:14px; line-height:1.55; color:var(--ink)}
+.coach p b{color:var(--red-d)}
+.coach-foot{display:flex; align-items:center; gap:10px; margin-top:2px}
+.dots6{display:flex; gap:5px; margin-right:auto}
+.dots6 i{width:7px; height:7px; border-radius:50%; background:rgba(20,63,70,.2)}
+.dots6 i.on{background:var(--frame-d); width:18px; border-radius:4px}
+.linkbtn{border:0; background:none; color:var(--ink-soft); font-weight:700; font-size:13px; padding:6px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.chips{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px}
+.chip{display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--tile); border-radius:12px; padding:8px 4px 6px}
+.chip b{font:800 26px/1 var(--f-num); color:var(--red-d)}
+.chip span{font-size:12px; font-weight:700; color:var(--ink-soft); text-align:center}
+.mini{display:grid; grid-template-columns:repeat(3, 9px); gap:2px}
+.mini i{width:9px; height:9px; border-radius:2px; background:rgba(20,63,70,.16)}
+.mini i.on{background:var(--red)}
+
+/* ---------- overlays ---------- */
+.veil{position:fixed; inset:0; background:rgba(14,48,54,.55); display:grid; place-items:center; z-index:20;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px)}
+.card{width:min(100%, 390px); max-height:calc(100% - 32px); overflow:auto; background:var(--paper); border:3px solid var(--frame-d);
+  border-radius:22px; box-shadow:0 8px 0 var(--frame-d); padding:20px; display:flex; flex-direction:column; gap:14px; align-items:stretch}
+.card h2{margin:0; font:400 28px/1.1 var(--f-display); text-align:center; text-wrap:balance}
+:root[lang="en"] .card h2{font-weight:800}
+.card p{margin:0; text-align:center; color:var(--ink-soft); font-weight:600}
+.card .btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+.bigocto{width:120px; height:120px; align-self:center; animation:bob 1.6s ease-in-out infinite}
+.bigocto.r{--b:var(--red); --bd:var(--red-d)} .bigocto.b{--b:var(--blue); --bd:var(--blue-d)}
+.field{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap}
+.field > span{font-weight:800}
+.group{display:flex; flex-direction:column; gap:10px; padding-top:12px; border-top:2px dashed rgba(20,63,70,.14)}
+.group:first-of-type{border-top:0; padding-top:0}
+.note{font-size:12px; color:var(--ink-soft); margin:-2px 0 0}
+.rules{background:var(--tile); border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.6}
+.rules h3{margin:0 0 4px; font-size:14px}
+.rules ul{margin:0; padding-left:18px}
+.rules b{color:var(--frame-d)}
+.toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+  background:var(--frame-d); color:var(--paper); padding:9px 14px; border-radius:12px; font-weight:700; font-size:13px;
+  z-index:30; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; max-width:calc(100% - 32px); overflow:hidden; text-overflow:ellipsis}
+.toast.show{opacity:1}
+
+@media (max-width:420px){ :root[lang="en"] .brand span{display:none} }
+@media (max-width:370px){ .brand span{display:none} .btn{padding:8px 9px} .seg button{padding:7px 8px} }
+@media (prefers-reduced-motion: reduce){
+  .o,.cell.charged .o,.bigocto,.tapchip,.cell.target{animation:none}
+  .cell.target{box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--red)}
+  .cell.charged::after{animation:none; opacity:1}
+}
+</style>
+
+<!-- Octopus sprite: colors come from --b (body) and --bd (outline) on the parent -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="octo" viewBox="0 0 100 100">
+      <g fill="none" stroke-linecap="round">
+        <g stroke="var(--bd)" stroke-width="12">
+          <path d="M30 60 C22 72 14 70 9 80"/><path d="M41 66 C39 80 31 82 28 92"/>
+          <path d="M59 66 C61 80 69 82 72 92"/><path d="M70 60 C78 72 86 70 91 80"/>
+        </g>
+        <g stroke="var(--b)" stroke-width="7.5">
+          <path d="M30 60 C22 72 14 70 9 80"/><path d="M41 66 C39 80 31 82 28 92"/>
+          <path d="M59 66 C61 80 69 82 72 92"/><path d="M70 60 C78 72 86 70 91 80"/>
+        </g>
+      </g>
+      <path d="M50 12 C75 12 84 31 84 47 C84 64 71 71 50 71 C29 71 16 64 16 47 C16 31 25 12 50 12Z" fill="var(--b)" stroke="var(--bd)" stroke-width="3.5"/>
+      <ellipse cx="36" cy="26" rx="9" ry="5" fill="#fff" opacity=".4" transform="rotate(-24 36 26)"/>
+      <ellipse cx="39" cy="45" rx="8.5" ry="10" fill="#fff"/><ellipse cx="61" cy="45" rx="8.5" ry="10" fill="#fff"/>
+      <circle cx="40.5" cy="47.5" r="5.2" fill="#1B2140"/><circle cx="62.5" cy="47.5" r="5.2" fill="#1B2140"/>
+      <circle cx="42.6" cy="44.8" r="1.9" fill="#fff"/><circle cx="64.6" cy="44.8" r="1.9" fill="#fff"/>
+      <ellipse cx="27" cy="57" rx="5.5" ry="3.2" fill="#FF9DB4" opacity=".75"/><ellipse cx="73" cy="57" rx="5.5" ry="3.2" fill="#FF9DB4" opacity=".75"/>
+      <path d="M46 59 Q50 63.5 54 59" fill="none" stroke="#1B2140" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="row">
+    <div class="brand"><h1 data-i18n="brand">章鱼棋</h1><span data-i18n="tag">临界值</span></div>
+    <div class="seg" id="modeSeg" role="group">
+      <button id="modePvp" data-mode="pvp" data-i18n="pvp">双人</button>
+      <button id="modeAi" data-mode="ai" data-i18n="ai">人机</button>
+    </div>
+    <button class="ibtn" id="muteBtn"></button>
+    <button class="ibtn" id="setBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
+    </button>
+  </header>
+
+  <div class="score" aria-live="polite">
+    <div class="side red"><svg viewBox="0 0 100 100"><use href="#octo"/></svg><div class="col"><span id="redN">0</span><small id="redLbl"></small></div></div>
+    <div class="bar"><i id="redBar"></i></div>
+    <div class="side blue"><div class="col" style="align-items:flex-end"><span id="blueN">0</span><small id="blueLbl"></small></div><svg viewBox="0 0 100 100"><use href="#octo"/></svg></div>
+  </div>
+
+  <div class="row">
+    <div class="turn" id="turn"><svg viewBox="0 0 100 100"><use href="#octo"/></svg><span id="turnTxt"></span></div>
+    <button class="btn" id="undoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span data-i18n="undo">悔棋</span></button>
+    <button class="btn" id="restartBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span data-i18n="restart">重开</span></button>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="board" id="board">
+      <div class="grid" id="grid"></div>
+    </div>
+    <section class="coach" id="coach" hidden aria-live="polite">
+      <h2 id="coachTitle"></h2>
+      <div class="chips" id="coachChips" hidden></div>
+      <p id="coachBody"></p>
+      <div class="coach-foot">
+        <div class="dots6" id="coachDots"></div>
+        <button class="linkbtn" id="skipBtn" data-i18n="skip">跳过</button>
+        <button class="btn primary" id="coachNext"></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="veil" id="winVeil" hidden>
+  <div class="card">
+    <svg class="bigocto r" id="winOcto" viewBox="0 0 100 100"><use href="#octo"/></svg>
+    <h2 id="winTitle"></h2>
+    <p id="winStats"></p>
+    <div class="btns">
+      <button class="btn primary" id="againBtn" data-i18n="again">再来一局</button>
+      <button class="btn" id="viewBtn" data-i18n="view">看看棋盘</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="setVeil" hidden>
+  <div class="card">
+    <h2 data-i18n="settings">设置</h2>
+    <div class="group">
+      <div class="field"><span data-i18n="difficulty">AI 难度</span>
+        <div class="seg" id="levelSeg">
+          <button id="lvEasy" data-level="easy" data-i18n="easy">简单</button>
+          <button id="lvMedium" data-level="medium" data-i18n="medium">中等</button>
+          <button id="lvHard" data-level="hard" data-i18n="hard">高级</button>
+        </div>
+      </div>
+      <div class="field"><span data-i18n="language">语言</span>
+        <div class="seg" id="langSeg">
+          <button id="lgAuto" data-lang="auto" data-i18n="langAuto">跟随系统</button>
+          <button id="lgZh" data-lang="zh">中文</button>
+          <button id="lgEn" data-lang="en">English</button>
+        </div>
+      </div>
+    </div>
+    <div class="group">
+      <div class="field"><span data-i18n="boardSize">棋盘大小</span>
+        <div class="seg" id="sizeSeg">
+          <button id="size58" data-size="5x8">5×8</button>
+          <button id="size69" data-size="6x9">6×9</button>
+          <button id="size812" data-size="8x12">8×12</button>
+        </div>
+      </div>
+      <div class="field"><span data-i18n="mode">对战模式</span>
+        <div class="seg" id="modeSeg2">
+          <button id="mode2Pvp" data-mode="pvp" data-i18n="pvpLong">双人同屏</button>
+          <button id="mode2Ai" data-mode="ai" data-i18n="aiLong">人机对战</button>
+        </div>
+      </div>
+      <p class="note" data-i18n="applyNote">棋盘大小和模式在开始新局后生效。</p>
+      <button class="btn primary wide" id="applyBtn" data-i18n="apply">开始新局</button>
+    </div>
+    <div class="group">
+      <div class="rules">
+        <h3 data-i18n="rulesTitle">规则速览</h3>
+        <ul id="rulesList"></ul>
+      </div>
+      <button class="btn wide" id="tutBtn" data-i18n="replayTut">重看新手引导</button>
+    </div>
+    <div class="btns"><button class="btn" id="closeSetBtn" data-i18n="close">关闭</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="engine">
+/* ===== Pure game logic (no DOM). Ported 1:1 to GDScript later. ===== */
+const Engine = (() => {
+  const MAX_WAVE = 600;
+
+  function makeBoard(rows, cols) {
+    const N = rows * cols, CRIT = new Int8Array(N), NB = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const list = [];
+      if (r > 0) list.push((r - 1) * cols + c);
+      if (r < rows - 1) list.push((r + 1) * cols + c);
+      if (c > 0) list.push(r * cols + c - 1);
+      if (c < cols - 1) list.push(r * cols + c + 1);
+      const i = r * cols + c;
+      NB[i] = list; CRIT[i] = list.length;
+    }
+    return { rows, cols, N, CRIT, NB };
+  }
+  const newState = B => ({ owner: new Int8Array(B.N).fill(-1), count: new Int16Array(B.N) });
+  const clone = st => ({ owner: st.owner.slice(), count: st.count.slice() });
+  const legal = (st, p, i) => st.owner[i] === -1 || st.owner[i] === p;
+  function total(st, p) { let s = 0; for (let i = 0; i < st.owner.length; i++) if (st.owner[i] === p) s += st.count[i]; return s; }
+  function hasAny(st, p) { for (let i = 0; i < st.owner.length; i++) if (st.owner[i] === p) return true; return false; }
+
+  // One wave: every cell in `frontier` with count >= critical explodes simultaneously.
+  // count -= critical (not reset to 0); owner cleared only if it hits 0. Returns null if nothing explodes.
+  function waveStep(B, st, frontier) {
+    const seen = new Uint8Array(B.N), boom = [];
+    for (const i of frontier) if (!seen[i]) { seen[i] = 1; if (st.count[i] >= B.CRIT[i]) boom.push(i); }
+    if (!boom.length) return null;
+    const hits = [];
+    for (const i of boom) {
+      st.count[i] -= B.CRIT[i];
+      if (st.count[i] === 0) st.owner[i] = -1;
+      for (const j of B.NB[i]) hits.push(j);
+    }
+    return { boom, hits };
+  }
+  // Each hit adds 1 octopus and converts the whole cell to player p. Returns the set of captured cells.
+  function applyHits(st, p, hits) {
+    const flipped = new Set();
+    for (const j of hits) {
+      if (st.owner[j] !== -1 && st.owner[j] !== p) flipped.add(j);
+      st.owner[j] = p; st.count[j]++;
+    }
+    return flipped;
+  }
+  // Full move without animation. movesAfter = total placements including this one.
+  function simMove(B, st, i, p, movesAfter) {
+    st.owner[i] = p; st.count[i]++;
+    let frontier = [i], w = 0;
+    while (w < MAX_WAVE) {
+      const s = waveStep(B, st, frontier);
+      if (!s) break;
+      w++;
+      applyHits(st, p, s.hits);
+      if (movesAfter >= 2 && !hasAny(st, 1 - p)) return { win: true, waves: w };
+      frontier = s.boom.concat(s.hits);
+    }
+    return { win: false, waves: w };
+  }
+
+  // Heuristic AI. level:
+  //   easy   – 40% of moves are random; otherwise greedy on captures with lots of noise, ignores danger.
+  //   medium – full one-move heuristic (captures, corners/edges, danger, charging), no look-ahead.
+  //   hard   – medium + checks the opponent's best reply to every candidate.
+  function aiChoose(B, st, p, movesSoFar, level = 'hard', rnd = Math.random) {
+    const q = 1 - p, enBefore = total(st, q);
+    const cells = [];
+    for (let i = 0; i < B.N; i++) if (legal(st, p, i)) cells.push(i);
+    if (!cells.length) return -1;
+    if (level === 'tutor') return tutorChoose(B, st, p, movesSoFar, cells, rnd);
+    if (level === 'easy' && rnd() < 0.4) return cells[Math.floor(rnd() * cells.length)];
+    let best = -Infinity, bestI = cells[0];
+    for (const i of cells) {
+      const s1 = clone(st);
+      const r = simMove(B, s1, i, p, movesSoFar + 1);
+      let score;
+      if (r.win) score = 1e6;
+      else {
+        // 1. captures via chain reactions (eating enemy charged cells)
+        score = (enBefore - total(s1, q)) * 12 + r.waves * 1.5;
+        if (level === 'easy') score += rnd() * 30;
+        else {
+          // 2. corners and edges
+          const k = B.CRIT[i];
+          if (st.owner[i] === -1) score += k === 2 ? 6 : k === 3 ? 3 : 0;
+          // 3. don't stack next to an enemy cell that is one away from exploding; 4. charge own cells
+          if (s1.owner[i] === p) {
+            let threat = false;
+            for (const j of B.NB[i]) if (s1.owner[j] === q && s1.count[j] === B.CRIT[j] - 1) { threat = true; break; }
+            if (threat) score -= 8 + s1.count[i] * 4;
+            else if (s1.count[i] === k - 1) score += 4;
+          }
+          if (level === 'hard') {
+            // look-ahead: opponent's best punish
+            const myNow = total(s1, p);
+            let worst = 0, oppWin = false;
+            for (let j = 0; j < B.N; j++) {
+              if (!legal(s1, q, j)) continue;
+              const s2 = clone(s1);
+              if (simMove(B, s2, j, q, movesSoFar + 2).win) { oppWin = true; break; }
+              const lost = myNow - total(s2, p);
+              if (lost > worst) worst = lost;
+            }
+            score -= oppWin ? 5e5 : worst * 9;
+          }
+          score += rnd() * (level === 'hard' ? 2 : 5);
+        }
+      }
+      if (score > best) { best = score; bestI = i; }
+    }
+    return bestI;
+  }
+
+  // Tutorial practice partner, built to lose: avoids winning and capturing whenever it can.
+  // For its first few moves it spreads out and stays out of reach so the game lasts a few turns;
+  // after that it sits next to the player's charged cells so the player gets captures.
+  function tutorChoose(B, st, p, movesSoFar, cells, rnd) {
+    const q = 1 - p, enBefore = total(st, q);
+    const early = movesSoFar < 6;
+    let best = -Infinity, bestI = cells[0];
+    for (const i of cells) {
+      const s1 = clone(st);
+      const r = simMove(B, s1, i, p, movesSoFar + 1);
+      let score = r.win ? -1e6 : -(enBefore - total(s1, q)) * 10;
+      let nearCharged = false, nearPlayer = false;
+      for (const j of B.NB[i]) {
+        if (s1.owner[j] === q) nearPlayer = true;
+        if (s1.owner[j] === q && s1.count[j] === B.CRIT[j] - 1) nearCharged = true;
+      }
+      if (early) {
+        if (nearCharged) score -= 6;
+        if (!nearPlayer) score += 2;
+        if (st.owner[i] === -1) score += 2; // spread out: more cells for the player to conquer
+      } else if (nearCharged) score += 4;
+      if (s1.owner[i] === p && s1.count[i] === B.CRIT[i] - 1) score -= 2; // don't build its own threats
+      score += rnd() * 3;
+      if (score > best) { best = score; bestI = i; }
+    }
+    return bestI;
+  }
+
+  return { MAX_WAVE, makeBoard, newState, clone, legal, total, hasAny, waveStep, applyHits, simMove, aiChoose };
+})();
+</script>
+
+<script id="i18n">
+/* ===== Strings. {0} {1} are placeholders. ===== */
+const I18N = {
+  zh: {
+    brand: '章鱼棋', tag: '临界值', pvp: '双人', ai: '人机', undo: '悔棋', restart: '重开',
+    names: ['珊瑚红', '深海蓝'], youSide: '你 · 珊瑚红', aiSide: 'AI · {0}',
+    turnYou: '轮到你 落子', turnAi: 'AI 回合', turnP: '{0} 落子', thinking: 'AI 思考中', chaining: '{0} 连锁中…',
+    wins: '{0} 获胜！', winYou: '你赢了！', winAi: 'AI 赢了', winP: '{0}章鱼 获胜！', stats: '共 {0} 手 · 最长连锁 {1} 波',
+    again: '再来一局', view: '看看棋盘', combo: '连锁 ×{0}',
+    deny: '不能下在对手的格子上', newRound: '新的一局', toastAi: '人机对战（{0}）：你是珊瑚红，先手', toastPvp: '双人同屏：珊瑚红先手',
+    settings: '设置', difficulty: 'AI 难度', easy: '简单', medium: '中等', hard: '高级', levelToast: 'AI 难度：{0}',
+    language: '语言', langAuto: '跟随系统', boardSize: '棋盘大小', mode: '对战模式', pvpLong: '双人同屏', aiLong: '人机对战',
+    applyNote: '棋盘大小和模式在开始新局后生效。', apply: '开始新局', close: '关闭', replayTut: '重看新手引导',
+    rulesTitle: '规则速览',
+    rules: [
+      '轮流在<b>空格</b>或<b>自己的格子</b>放 1 只章鱼，不能下在对手格子上。',
+      '临界值 = 相邻格数：<b>角落 2</b>、<b>边缘 3</b>、<b>中间 4</b>。右上角小圆点是格子的容量。',
+      '达到临界值就爆炸，向上下左右各分出 1 只，并把那里的敌方章鱼<b>全部染成你的颜色</b>。',
+      '连锁会一波一波传下去。双方都下过一手后，把对手章鱼清零即获胜。',
+      '章鱼在颤抖 = 再加 1 只就会爆炸。',
+    ],
+    mute: '静音', unmute: '打开声音', settingsAria: '设置', modeAria: '对战模式',
+    cap: ['', '', '角落', '边缘', '中间'], cellAria: '{0}格，{1}，临界 {2}', empty: '空', octoCount: '{0} {1} 只',
+    sizeToast: '{0}×{1} · {2}',
+    // tutorial
+    tutTurn: '新手引导', skip: '跳过', next: '下一步', tapHere: '点这里', startPlay: '开始对战', tutDoneToast: '引导完成，祝你好运！',
+    practiceGo: '来一局练习赛', tutor: '陪练', tryHere: '试试这里',
+    hintWin: '<b>这一步就能赢！</b>点亮着的格子。', hintCapture: '亮着的格子一炸，就能<b>吃掉旁边的蓝章鱼</b>，试试看！',
+    hintCorner: '先占个角落吧：角落 <b>2 只就爆炸</b>，最快发动攻击。', hintCharge: '让你的章鱼<b>发抖</b>：再放 1 只它就会爆炸。',
+    hintBoom: '砰！看看连锁把谁变成了你的颜色。', hintWait: '陪练 AI 正在想下一步……',
+    practiceWin: '你赢下了第一局！', practiceLose: '差一点！再试一次？', startReal: '开始正式对战', practiceAgain: '再练一局',
+    tut: {
+      cap: ['每个格子容量不同', '格子里的数字就是它的<b>爆炸点</b>：邻居有几个，放到几只就会爆炸。'],
+      corner: ['角落：2 只就爆炸', '这个角落已有 1 只章鱼，正在发抖。点它再放 1 只！',
+        '砰！角落只有 <b>2 个邻居</b>，所以分裂成 <b>2 只</b>，飞到右边和下面。'],
+      edge: ['边上：3 只就爆炸', '边上的格子有 3 个邻居，已经放了 2 只。再放 1 只试试。',
+        '分裂成 <b>3 只</b>：左、右、下各 1 只。'],
+      center: ['中间：4 只就爆炸', '中间格有 4 个邻居，最多存 3 只。点它！',
+        '分裂成 <b>4 只</b>：上下左右各 1 只。'],
+      capture: ['吃掉对手', '爆炸飞出去的章鱼，会把邻格里的蓝章鱼<b>全部变成你的颜色</b>。点这个边格！',
+        '蓝章鱼全被同化！左上角随后也满了，于是<b>继续爆炸</b>，这就是连锁反应。'],
+      done: ['记住这三个数字', '颤抖的章鱼 = 再放 1 只就爆炸。双方各下一手后，把对手章鱼清零就赢了。来和陪练 AI 下一局吧！'],
+      practice: ['练习赛：赢下第一局！'],
+    },
+  },
+  en: {
+    brand: 'Octo Chain', tag: 'Critical Mass', pvp: '2P', ai: 'vs AI', undo: 'Undo', restart: 'Restart',
+    names: ['Coral', 'Navy'], youSide: 'You · Coral', aiSide: 'AI · {0}',
+    turnYou: 'Your move', turnAi: "AI's turn", turnP: '{0} to move', thinking: 'AI thinking', chaining: '{0} chain reaction…',
+    wins: '{0} wins!', winYou: 'You win!', winAi: 'AI wins', winP: '{0} wins!', stats: '{0} moves · longest chain {1} waves',
+    again: 'Play again', view: 'See board', combo: 'Chain ×{0}',
+    deny: "That cell is your opponent's", newRound: 'New game', toastAi: 'vs AI ({0}): you are Coral and go first', toastPvp: '2 players: Coral goes first',
+    settings: 'Settings', difficulty: 'AI level', easy: 'Easy', medium: 'Medium', hard: 'Hard', levelToast: 'AI level: {0}',
+    language: 'Language', langAuto: 'System', boardSize: 'Board', mode: 'Mode', pvpLong: '2 players', aiLong: 'vs AI',
+    applyNote: 'Board size and mode apply when you start a new game.', apply: 'New game', close: 'Close', replayTut: 'Replay tutorial',
+    rulesTitle: 'Quick rules',
+    rules: [
+      'Take turns adding 1 octopus to an <b>empty cell</b> or <b>one of yours</b>. Opponent cells are off limits.',
+      'Critical mass = number of neighbours: <b>corner 2</b>, <b>edge 3</b>, <b>middle 4</b>. The dots in each cell show its capacity.',
+      'At critical mass a cell bursts, sending 1 octopus up, down, left and right and <b>turning every enemy octopus there your colour</b>.',
+      'Bursts chain wave after wave. Once both sides have moved, wipe out every enemy octopus to win.',
+      'A trembling octopus bursts with one more.',
+    ],
+    mute: 'Mute', unmute: 'Sound on', settingsAria: 'Settings', modeAria: 'Game mode',
+    cap: ['', '', 'Corner', 'Edge', 'Middle'], cellAria: '{0} cell, {1}, critical {2}', empty: 'empty', octoCount: '{0} {1}',
+    sizeToast: '{0}×{1} · {2}',
+    tutTurn: 'Tutorial', skip: 'Skip', next: 'Next', tapHere: 'Tap here', startPlay: 'Start playing', tutDoneToast: 'Tutorial done. Good luck!',
+    practiceGo: 'Play a practice game', tutor: 'Coach', tryHere: 'Try here',
+    hintWin: '<b>This move wins!</b> Tap the glowing cell.', hintCapture: 'Burst the glowing cell to <b>capture the blue octopi</b> next to it!',
+    hintCorner: 'Grab a corner first: corners <b>burst at 2</b>, the fastest way to attack.', hintCharge: 'Make one of your cells <b>tremble</b>: one more and it bursts.',
+    hintBoom: 'Boom! Watch the chain turn cells your colour.', hintWait: 'The coach AI is thinking…',
+    practiceWin: 'You won your first game!', practiceLose: 'So close! Try again?', startReal: 'Start a real game', practiceAgain: 'Practice again',
+    tut: {
+      cap: ['Every cell has a limit', 'The number is the cell\'s <b>burst point</b>: it bursts when it holds as many octopi as it has neighbours.'],
+      corner: ['Corner: bursts at 2', 'This corner already holds 1 octopus and is trembling. Tap it to add one more!',
+        'Pop! A corner has <b>2 neighbours</b>, so it splits into <b>2 octopi</b>: one right, one down.'],
+      edge: ['Edge: bursts at 3', 'An edge cell has 3 neighbours and already holds 2. Add one more.',
+        'It splits into <b>3</b>: left, right and down.'],
+      center: ['Middle: bursts at 4', 'A middle cell has 4 neighbours and holds up to 3. Tap it!',
+        'It splits into <b>4</b>: up, down, left and right.'],
+      capture: ['Capture', 'Octopi flying out of a burst <b>turn every blue octopus</b> in the cells they land on to your colour. Tap this edge cell!',
+        'The blue octopi are yours now! The top-left corner filled up too, so it <b>burst again</b>. That\'s a chain reaction.'],
+      done: ['Remember three numbers', 'A trembling octopus bursts with one more. Once both sides have moved, wipe out every enemy octopus to win. Now try a game against the coach AI!'],
+      practice: ['Practice: win your first game!'],
+    },
+  },
+};
+</script>
+
+<script>
+/* ===== UI, animation, audio ===== */
+(() => {
+const E = Engine;
+const WAVE_MS = 200, AI_DELAY = 400;
+const COLORS = [['var(--red)', 'rgba(255,107,94,.45)'], ['var(--blue)', 'rgba(62,123,234,.45)']];
+const LEVELS = ['easy', 'medium', 'hard'];
+const $ = id => document.getElementById(id);
+const app = $('app'), grid = $('grid'), stage = $('stage'), board = $('board'), coach = $('coach');
+
+const S = {
+  rows: 9, cols: 6, mode: 'ai', level: 'medium', langPref: 'auto', lang: 'zh', B: null, st: null,
+  cur: 0, moves: 0, phase: 'idle', over: false, winner: -1,
+  history: [], maxChain: 0, gen: 0, muted: false, aiTimer: 0,
+};
+let cells = [], fx = null, comboEl = null, cellPx = 52;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('octochain.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('octochain.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+/* ---------- i18n ---------- */
+function sysLang() {
+  const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  return /^zh/i.test(l) ? 'zh' : 'en';
+}
+function t(key, ...a) {
+  let s = I18N[S.lang][key];
+  if (s == null) s = I18N.zh[key];
+  return typeof s === 'string' ? s.replace(/\{(\d)\}/g, (_, k) => a[+k]) : s;
+}
+const nameOf = p => t('names')[p];
+function applyLang() {
+  S.lang = S.langPref === 'auto' ? sysLang() : S.langPref;
+  document.documentElement.lang = S.lang === 'zh' ? 'zh-CN' : 'en';
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  $('rulesList').innerHTML = t('rules').map(r => `<li>${r}</li>`).join('');
+  $('modeSeg').setAttribute('aria-label', t('modeAria'));
+  $('setBtn').setAttribute('aria-label', t('settingsAria'));
+  for (const el of cells) el._key = '';
+  if (S.B) paintAll();
+  if (T.on) { clearMarks(); const s = TUT[T.step]; if (s.target != null && !T.tapped) markTarget(s.target); renderCoach(); }
+  if (S.st) hud();
+}
+
+/* ---------- audio (Web Audio synth) ---------- */
+let actx = null;
+function ac() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(type, f0, f1, dur, vol, delay = 0) {
+  if (S.muted) return;
+  const c = ac(); if (!c) return;
+  const tt = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, tt);
+  o.frequency.exponentialRampToValueAtTime(f1, tt + dur);
+  g.gain.setValueAtTime(0.0001, tt);
+  g.gain.exponentialRampToValueAtTime(vol, tt + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+  o.connect(g).connect(c.destination);
+  o.start(tt); o.stop(tt + dur + 0.03);
+}
+const sfx = {
+  plop() { tone('sine', 320, 980, 0.09, 0.28); tone('sine', 900, 1500, 0.05, 0.08, 0.035); },
+  boop(wave) {
+    const f = 300 * Math.pow(2, Math.min(wave - 1, 24) * 2 / 12); // +2 semitones per wave
+    tone('triangle', f, f * 1.45, 0.12, 0.2);
+    tone('sine', f * 2, f * 2.6, 0.06, 0.07, 0.02);
+  },
+  flip() { tone('sine', 700, 1200, 0.05, 0.06); },
+  deny() { tone('square', 190, 140, 0.1, 0.04); },
+  win() { [523, 659, 784, 1047, 1319].forEach((f, k) => tone('triangle', f, f * 1.01, 0.22, 0.18, k * 0.09)); },
+};
+
+/* ---------- rendering ---------- */
+const LAYOUT = { 1: [[14, 12, 72]], 2: [[1, 26, 58], [41, 20, 58]], 3: [[25, 1, 50], [2, 45, 50], [48, 45, 50]] };
+function octoMarkup(n) {
+  if (n <= 0) return '';
+  let s = '';
+  LAYOUT[Math.min(n, 3)].forEach(([x, y, w], k) => {
+    s += `<g class="o o${k}"><use href="#octo" x="${x}" y="${y}" width="${w}" height="${w}"/></g>`;
+  });
+  if (n > 3) s += `<g class="badge"><circle cx="84" cy="16" r="14"/><text x="84" y="21.5">${n}</text></g>`;
+  return s;
+}
+
+function buildGrid() {
+  grid.innerHTML = '';
+  grid.style.setProperty('--cols', S.cols);
+  cells = [];
+  for (let i = 0; i < S.B.N; i++) {
+    const el = document.createElement('div');
+    const k = S.B.CRIT[i];
+    el.className = 'cell k' + k;
+    el.dataset.i = i;
+    el.setAttribute('role', 'button');
+    el.innerHTML = `<svg class="oc" viewBox="0 0 100 100"></svg><span class="pips"></span><span class="capnum">${k}</span>`;
+    el._oc = el.firstChild; el._pips = el.children[1]; el._key = '';
+    grid.appendChild(el); cells.push(el);
+  }
+  fx = document.createElement('div'); fx.className = 'fx'; grid.appendChild(fx);
+  comboEl = document.createElement('div'); comboEl.className = 'combo'; grid.appendChild(comboEl);
+  paintAll();
+  fit();
+}
+
+function paint(i) {
+  const el = cells[i], o = S.st.owner[i], n = S.st.count[i], k = S.B.CRIT[i];
+  el.classList.toggle('r', o === 0);
+  el.classList.toggle('b', o === 1);
+  el.classList.toggle('charged', n > 0 && n === k - 1);
+  const key = o + ':' + n;
+  if (el._key === key) return;
+  el._key = key;
+  el._oc.innerHTML = octoMarkup(n);
+  let p = '';
+  for (let x = 0; x < k - 1; x++) p += `<i class="${x < n ? 'on' : ''}"></i>`;
+  el._pips.innerHTML = p;
+  el.setAttribute('aria-label', t('cellAria', t('cap')[k], n ? t('octoCount', nameOf(o), n) : t('empty'), k));
+}
+function paintAll() { for (let i = 0; i < S.B.N; i++) paint(i); }
+
+function bump(i, cls) {
+  const el = cells[i];
+  el.classList.remove('pop', 'flip', 'deny');
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+function fit() {
+  if (!S.B) return;
+  const r = stage.getBoundingClientRect();
+  const coachH = coach.hidden ? 0 : coach.offsetHeight + 22 + 34; // card + gap + room for the "tap here" chip
+  const chrome = 2 * (8 + 3) + 10; // board padding + border + glow room
+  const gap = 4;
+  const w = (r.width - chrome - gap * (S.cols - 1)) / S.cols;
+  const h = (r.height - coachH - chrome - gap * (S.rows - 1)) / S.rows;
+  cellPx = Math.max(24, Math.floor(Math.min(w, h, 86)));
+  grid.style.setProperty('--cell', cellPx + 'px');
+}
+new ResizeObserver(fit).observe(stage);
+
+function center(i) { const el = cells[i]; return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 }; }
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flyer(i, j, p) {
+  const a = center(i), b = center(j), s = cellPx * 0.5;
+  const el = document.createElement('div');
+  el.className = 'flyer ' + (p ? 'b' : 'r');
+  el.style.width = el.style.height = s + 'px';
+  el.innerHTML = '<svg viewBox="0 0 100 100"><use href="#octo"/></svg>';
+  fx.appendChild(el);
+  const dir = Math.sign(b.x - a.x);
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - cellPx * 0.32;
+  const tr = (x, y, sc, rot) => `translate(${x - s / 2}px,${y - s / 2}px) scale(${sc}) rotate(${rot}deg)`;
+  const anim = el.animate(
+    [{ transform: tr(a.x, a.y, 0.55, 0) }, { transform: tr(mx, my, 1, dir * 18) }, { transform: tr(b.x, b.y, 0.8, dir * 6) }],
+    { duration: WAVE_MS - 10, easing: 'cubic-bezier(.3,.6,.4,1)' });
+  anim.onfinish = anim.oncancel = () => el.remove();
+}
+function splash(i, p) {
+  const a = center(i), s = cellPx * 1.7, cls = p ? 'b' : 'r';
+  const ink = document.createElement('div');
+  ink.className = 'ink ' + cls;
+  ink.style.width = ink.style.height = s + 'px';
+  ink.style.left = a.x - s / 2 + 'px'; ink.style.top = a.y - s / 2 + 'px';
+  fx.appendChild(ink);
+  ink.animate([{ transform: 'scale(.25)', opacity: .75 }, { transform: 'scale(1)', opacity: 0 }], { duration: 420, easing: 'ease-out' })
+    .onfinish = () => ink.remove();
+  if (reduced) return;
+  for (let k = 0; k < 6; k++) {
+    const d = document.createElement('div');
+    d.className = 'drop ' + cls;
+    fx.appendChild(d);
+    const ang = (k / 6) * Math.PI * 2 + Math.random() * 0.6, dist = cellPx * (0.45 + Math.random() * 0.3);
+    const x0 = a.x - 4, y0 = a.y - 4;
+    d.animate([
+      { transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${x0 + Math.cos(ang) * dist}px,${y0 + Math.sin(ang) * dist}px) scale(.3)`, opacity: 0 },
+    ], { duration: 360, easing: 'ease-out' }).onfinish = () => d.remove();
+  }
+}
+function showCombo(wave) {
+  comboEl.textContent = t('combo', wave);
+  comboEl.style.fontSize = Math.min(28 + wave * 3, 54) + 'px';
+  comboEl.getAnimations().forEach(a => a.cancel());
+  comboEl.animate([
+    { opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' },
+    { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: .25 },
+    { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .7 },
+    { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' },
+  ], { duration: 700, easing: 'ease-out' });
+}
+function shake(wave) {
+  if (reduced || wave < 3) return;
+  const m = Math.min(1 + wave * 0.4, 5);
+  board.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-m}px,${m / 2}px)` }, { transform: `translate(${m}px,${-m / 2}px)` }, { transform: 'translate(0,0)' }], { duration: 140 });
+}
+
+let toastT = 0;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function hud() {
+  const red = E.total(S.st, 0), blue = E.total(S.st, 1);
+  $('redN').textContent = red; $('blueN').textContent = blue;
+  $('redBar').style.width = (red + blue ? (red / (red + blue)) * 100 : 50) + '%';
+  const vsAI = T.on ? T.practice : S.mode === 'ai';
+  $('redLbl').textContent = vsAI ? t('youSide') : nameOf(0);
+  $('blueLbl').textContent = vsAI ? t('aiSide', T.on ? t('tutor') : t(S.level)) : nameOf(1);
+
+  const who = S.over ? S.winner : S.cur;
+  document.documentElement.style.setProperty('--turn', COLORS[who][0]);
+  document.documentElement.style.setProperty('--turn-glow', COLORS[who][1]);
+  let txt;
+  if (T.on && !T.practice) txt = t('tutTurn');
+  else if (S.over) txt = t('wins', nameOf(S.winner));
+  else if (S.phase === 'think') txt = t('thinking') + '<span class="dots"><i></i><i></i><i></i></span>';
+  else if (S.phase === 'chain') txt = t('chaining', nameOf(S.cur));
+  else if (vsAI) txt = S.cur === 0 ? t('turnYou') : t('turnAi');
+  else txt = t('turnP', nameOf(S.cur));
+  $('turnTxt').innerHTML = txt;
+
+  $('undoBtn').disabled = !S.history.length || S.phase === 'chain';
+  for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('on', b.dataset.mode === (pending && !$('setVeil').hidden ? pending.mode : S.mode));
+  for (const b of document.querySelectorAll('[data-level]')) b.classList.toggle('on', b.dataset.level === S.level);
+  for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('on', b.dataset.lang === S.langPref);
+  $('muteBtn').innerHTML = S.muted
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  $('muteBtn').setAttribute('aria-label', S.muted ? t('unmute') : t('mute'));
+  if (T.on && T.practice) practiceHint();
+}
+
+/* ---------- game flow ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function newGame(rows = S.rows, cols = S.cols) {
+  if (T.on) leaveTutorial();
+  S.gen++;
+  clearTimeout(S.aiTimer); S.aiTimer = 0;
+  S.rows = rows; S.cols = cols;
+  S.B = E.makeBoard(rows, cols); S.st = E.newState(S.B);
+  S.cur = 0; S.moves = 0; S.phase = 'idle'; S.over = false; S.winner = -1;
+  S.history = []; S.maxChain = 0;
+  $('winVeil').hidden = true;
+  buildGrid(); hud();
+  store.set('size', `${cols}x${rows}`); store.set('mode', S.mode);
+}
+
+const snap = () => ({ owner: S.st.owner.slice(), count: S.st.count.slice(), cur: S.cur, moves: S.moves, maxChain: S.maxChain });
+
+function onTap(i) {
+  ac(); // unlock audio on first gesture
+  if (T.on && !T.practice) { tutTap(i); return; }
+  if (S.over || S.phase !== 'idle') return;
+  if ((T.on || S.mode === 'ai') && S.cur === 1) return;
+  if (!E.legal(S.st, S.cur, i)) { bump(i, 'deny'); sfx.deny(); toast(t('deny')); return; }
+  doMove(i);
+}
+
+function place(i, p) {
+  S.st.owner[i] = p; S.st.count[i]++;
+  sfx.plop(); paint(i); bump(i, 'pop'); hud();
+}
+
+// Resolves the chain started at cell i, wave by wave. Returns null if the game was reset meanwhile.
+async function resolveChain(i, p, gen, checkWin) {
+  let frontier = [i], wave = 0, won = false;
+  while (wave < E.MAX_WAVE) {
+    const step = E.waveStep(S.B, S.st, frontier);
+    if (!step) break;
+    wave++;
+    for (const b of step.boom) { paint(b); splash(b, p); for (const j of S.B.NB[b]) flyer(b, j, p); }
+    sfx.boop(wave); if (wave >= 2) showCombo(wave); shake(wave);
+    hud();
+    await sleep(WAVE_MS);
+    if (gen !== S.gen) return null;
+    const flipped = E.applyHits(S.st, p, step.hits);
+    for (const j of new Set(step.hits)) { paint(j); bump(j, flipped.has(j) ? 'flip' : 'pop'); }
+    if (flipped.size) sfx.flip();
+    S.maxChain = Math.max(S.maxChain, wave);
+    hud();
+    // win check right after each wave settles; stop the rest of the chain immediately
+    if (checkWin && S.moves >= 2 && !E.hasAny(S.st, 1 - p)) { won = true; break; }
+    frontier = step.boom.concat(step.hits);
+  }
+  return { won, waves: wave };
+}
+
+async function doMove(i) {
+  const gen = S.gen, p = S.cur;
+  S.history.push(snap());
+  S.phase = 'chain';
+  S.moves++;
+  place(i, p);
+  const res = await resolveChain(i, p, gen, true);
+  if (!res) return;
+  S.phase = 'idle';
+  if (res.won) {
+    S.over = true; S.winner = p; hud();
+    await sleep(350); if (gen === S.gen) showWin();
+    return;
+  }
+  S.cur = 1 - p;
+  hud();
+  maybeAI();
+}
+
+function maybeAI() {
+  const vsAI = T.on ? T.practice : S.mode === 'ai';
+  if (!vsAI || S.cur !== 1 || S.over) return;
+  S.phase = 'think'; hud();
+  const gen = S.gen;
+  S.aiTimer = setTimeout(() => {
+    S.aiTimer = 0;
+    if (gen !== S.gen) return;
+    const i = E.aiChoose(S.B, S.st, 1, S.moves, T.on ? 'tutor' : S.level);
+    S.phase = 'idle';
+    doMove(i);
+  }, AI_DELAY);
+}
+
+function showWin() {
+  const w = S.winner;
+  sfx.win();
+  $('winOcto').setAttribute('class', 'bigocto ' + (w ? 'b' : 'r'));
+  if (T.on) {
+    $('winTitle').textContent = w === 0 ? t('practiceWin') : t('practiceLose');
+    $('againBtn').textContent = t('startReal');
+    $('viewBtn').textContent = t('practiceAgain');
+  } else {
+    $('winTitle').textContent = S.mode === 'ai' ? (w === 0 ? t('winYou') : t('winAi')) : t('winP', nameOf(w));
+    $('againBtn').textContent = t('again');
+    $('viewBtn').textContent = t('view');
+  }
+  $('winStats').textContent = t('stats', S.moves, S.maxChain);
+  $('winVeil').hidden = false;
+}
+
+function undo() {
+  if (S.phase === 'chain' || T.on) return;
+  if (S.phase === 'think') { clearTimeout(S.aiTimer); S.aiTimer = 0; S.phase = 'idle'; }
+  let s = S.history.pop();
+  if (S.mode === 'ai' && s && s.cur === 1) s = S.history.pop() || s; // roll back the AI move and the human move before it
+  if (!s) { hud(); return; }
+  S.gen++;
+  S.st.owner = s.owner; S.st.count = s.count; S.cur = s.cur; S.moves = s.moves; S.maxChain = s.maxChain;
+  S.over = false; S.winner = -1; S.phase = 'idle';
+  $('winVeil').hidden = true;
+  fx.innerHTML = '';
+  paintAll(); hud();
+  maybeAI();
+}
+
+/* ---------- first-run tutorial (runs on the real board, shrunk to 3×3) ----------
+   3×3 has 4 corners, 4 edges and 1 middle: every critical mass at once.
+   Cells: 0 1 2 / 3 4 5 / 6 7 8. seed = [cell, player, count]. */
+const TUT = [
+  { id: 'cap' },
+  { id: 'corner', seed: [[0, 0, 1]], target: 0 },
+  { id: 'edge', seed: [[1, 0, 2]], target: 1 },
+  { id: 'center', seed: [[4, 0, 3]], target: 4 },
+  { id: 'capture', seed: [[3, 0, 2], [4, 1, 2], [0, 1, 1], [8, 1, 1]], target: 3 },
+  { id: 'done' },
+  { id: 'practice' }, // a real game on the 3×3 board against the 'tutor' AI, with hints
+];
+const T = { on: false, step: 0, tapped: false, practice: false, hintKey: '', prev: null };
+
+function startTutorial() {
+  $('setVeil').hidden = true; $('winVeil').hidden = true;
+  T.prev = T.on ? T.prev : [S.rows, S.cols];
+  T.on = true;
+  S.gen++; clearTimeout(S.aiTimer); S.aiTimer = 0;
+  S.rows = 3; S.cols = 3; S.B = E.makeBoard(3, 3); S.st = E.newState(S.B);
+  S.cur = 0; S.moves = 0; S.phase = 'idle'; S.over = false; S.winner = -1; S.history = [];
+  app.classList.add('tut'); grid.classList.add('showcap'); coach.hidden = false;
+  buildGrid();
+  showStep(0);
+}
+
+function showStep(k) {
+  T.step = k; T.tapped = false; T.practice = TUT[k].id === 'practice'; T.hintKey = '';
+  const s = TUT[k];
+  S.gen++; S.phase = 'idle'; clearTimeout(S.aiTimer); S.aiTimer = 0;
+  S.cur = 0; S.moves = 0; S.over = false; S.winner = -1; S.history = []; S.maxChain = 0;
+  $('winVeil').hidden = true;
+  S.st = E.newState(S.B);
+  for (const [i, p, n] of s.seed || []) { S.st.owner[i] = p; S.st.count[i] = n; }
+  fx.innerHTML = '';
+  for (const el of cells) el._key = '';
+  paintAll(); clearMarks();
+  if (s.target != null) markTarget(s.target);
+  renderCoach(); hud(); fit();
+}
+
+function markTarget(i) {
+  const el = cells[i];
+  el.classList.add('target');
+  const chip = document.createElement('span');
+  chip.className = 'tapchip'; chip.textContent = t('tapHere');
+  el.appendChild(chip);
+  for (const j of S.B.NB[i]) {
+    cells[j].classList.add('dest');
+    const plus = document.createElement('span');
+    plus.className = 'plus'; plus.textContent = '+1';
+    cells[j].appendChild(plus);
+  }
+}
+function clearMarks() {
+  for (const el of cells) el.classList.remove('target', 'dest');
+  grid.querySelectorAll('.tapchip,.plus').forEach(e => e.remove());
+}
+
+// Practice game: suggest a winning or capturing move if there is one, otherwise a general tip.
+function bestHint() {
+  const B = S.B, st = S.st, enemy = E.total(st, 1);
+  let capCell = -1, capN = 0;
+  for (let i = 0; i < B.N; i++) {
+    if (!E.legal(st, 0, i)) continue;
+    const s1 = E.clone(st);
+    if (E.simMove(B, s1, i, 0, S.moves + 1).win) return { cell: i, text: 'hintWin' };
+    const c = enemy - E.total(s1, 1);
+    if (c > capN) { capN = c; capCell = i; }
+  }
+  if (capCell >= 0) return { cell: capCell, text: 'hintCapture' };
+  const corner = [0, 2, 6, 8].find(i => st.owner[i] === -1 && !B.NB[i].some(j => st.owner[j] === 1 && st.count[j] === B.CRIT[j] - 1));
+  if (S.moves < 2 && corner != null) return { cell: corner, text: 'hintCorner' };
+  return { cell: -1, text: 'hintCharge' };
+}
+function markHint(i) {
+  cells[i].classList.add('target');
+  const chip = document.createElement('span');
+  chip.className = 'tapchip'; chip.textContent = t('tryHere');
+  cells[i].appendChild(chip);
+}
+function practiceHint() {
+  const key = `${S.moves}|${S.phase}|${S.cur}|${S.over}|${S.lang}`;
+  if (key === T.hintKey) return;
+  T.hintKey = key;
+  clearMarks();
+  let text;
+  if (S.over) text = S.winner === 0 ? t('practiceWin') : t('practiceLose');
+  else if (S.phase === 'chain') text = t('hintBoom');
+  else if (S.cur === 1) text = t('hintWait');
+  else { const h = bestHint(); text = t(h.text); if (h.cell >= 0) markHint(h.cell); }
+  $('coachBody').innerHTML = text;
+}
+
+function miniGrid(on) { let s = '<span class="mini">'; for (let k = 0; k < 9; k++) s += `<i class="${on.includes(k) ? 'on' : ''}"></i>`; return s + '</span>'; }
+
+function renderCoach() {
+  const s = TUT[T.step], txt = t('tut')[s.id];
+  $('coachTitle').textContent = txt[0];
+  $('coachBody').innerHTML = s.target != null && T.tapped ? txt[2] : txt[1];
+  const chips = $('coachChips');
+  chips.hidden = !(s.id === 'cap' || s.id === 'done');
+  if (!chips.hidden) {
+    const cap = t('cap');
+    chips.innerHTML = [[0, 2], [1, 3], [4, 4]].map(([cell, n]) =>
+      `<div class="chip">${miniGrid([cell])}<b>${n}</b><span>${cap[n]}</span></div>`).join('');
+  }
+  $('coachDots').innerHTML = TUT.map((_, k) => `<i class="${k === T.step ? 'on' : ''}"></i>`).join('');
+  const next = $('coachNext');
+  next.textContent = s.id === 'done' ? t('practiceGo') : t('next');
+  next.hidden = (s.target != null && !T.tapped) || s.id === 'practice';
+  if (s.id === 'practice') { T.hintKey = ''; practiceHint(); }
+  fit();
+}
+
+async function tutTap(i) {
+  const s = TUT[T.step];
+  if (s.target == null || T.tapped || S.phase !== 'idle') return;
+  if (i !== s.target) { bump(i, 'deny'); sfx.deny(); return; }
+  T.tapped = true;
+  clearMarks();
+  const gen = S.gen;
+  S.phase = 'chain';
+  place(i, 0);
+  const res = await resolveChain(i, 0, gen, false);
+  if (!res) return;
+  S.phase = 'idle';
+  hud(); renderCoach();
+}
+
+function leaveTutorial() {
+  T.on = false; T.practice = false;
+  clearMarks();
+  store.set('tutDone', true);
+  app.classList.remove('tut'); grid.classList.remove('showcap'); coach.hidden = true;
+}
+function finishTutorial(msg) {
+  const [r, c] = T.prev || [9, 6];
+  leaveTutorial();
+  newGame(r, c);
+  if (msg) toast(msg);
+}
+
+/* ---------- wiring ---------- */
+grid.addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) onTap(+c.dataset.i); });
+$('restartBtn').onclick = () => { newGame(); toast(t('newRound')); };
+$('undoBtn').onclick = undo;
+$('muteBtn').onclick = () => { S.muted = !S.muted; store.set('muted', S.muted); if (!S.muted) { ac(); sfx.plop(); } hud(); };
+$('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === S.mode) return;
+  S.mode = b.dataset.mode; newGame();
+  toast(S.mode === 'ai' ? t('toastAi', t(S.level)) : t('toastPvp'));
+});
+$('coachNext').onclick = () => showStep(T.step + 1);
+$('skipBtn').onclick = () => finishTutorial();
+
+let pending = null;
+$('setBtn').onclick = () => { pending = { size: `${S.cols}x${S.rows}`, mode: S.mode }; if (T.on && T.prev) pending.size = `${T.prev[1]}x${T.prev[0]}`; syncSheet(); $('setVeil').hidden = false; };
+function syncSheet() {
+  for (const b of $('sizeSeg').children) b.classList.toggle('on', b.dataset.size === pending.size);
+  for (const b of $('modeSeg2').children) b.classList.toggle('on', b.dataset.mode === pending.mode);
+  for (const b of $('levelSeg').children) b.classList.toggle('on', b.dataset.level === S.level);
+  for (const b of $('langSeg').children) b.classList.toggle('on', b.dataset.lang === S.langPref);
+}
+$('sizeSeg').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) { pending.size = b.dataset.size; syncSheet(); } });
+$('modeSeg2').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { pending.mode = b.dataset.mode; syncSheet(); } });
+$('levelSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-level]'); if (!b || b.dataset.level === S.level) return;
+  S.level = b.dataset.level; store.set('level', S.level); syncSheet(); hud(); toast(t('levelToast', t(S.level)));
+});
+$('langSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  S.langPref = b.dataset.lang; store.set('lang', S.langPref); applyLang(); syncSheet();
+});
+$('applyBtn').onclick = () => {
+  const [c, r] = pending.size.split('x').map(Number);
+  S.mode = pending.mode; $('setVeil').hidden = true;
+  if (T.on) leaveTutorial();
+  newGame(r, c);
+  toast(t('sizeToast', c, r, S.mode === 'ai' ? `${t('aiLong')} · ${t(S.level)}` : t('pvpLong')));
+};
+$('tutBtn').onclick = () => startTutorial();
+$('closeSetBtn').onclick = () => { $('setVeil').hidden = true; };
+$('againBtn').onclick = () => { if (T.on) finishTutorial(t('tutDoneToast')); else newGame(); };
+$('viewBtn').onclick = () => { if (T.on) showStep(T.step); else $('winVeil').hidden = true; };
+
+/* ---------- boot (keeps a game in progress across live page updates) ---------- */
+window.claude?.hot?.snapshot?.(() => T.on ? {} : ({
+  rows: S.rows, cols: S.cols, mode: S.mode, cur: S.cur, moves: S.moves, maxChain: S.maxChain,
+  owner: Array.from(S.st.owner), count: Array.from(S.st.count), over: S.over, winner: S.winner,
+}));
+function start(data) {
+  S.muted = !!store.get('muted', false);
+  const lv = store.get('level', 'medium'); S.level = LEVELS.includes(lv) ? lv : 'medium';
+  const lp = store.get('lang', 'auto'); S.langPref = ['auto', 'zh', 'en'].includes(lp) ? lp : 'auto';
+  applyLang();
+  const [c, r] = String(store.get('size', '6x9')).split('x').map(Number);
+  S.mode = store.get('mode', 'ai') === 'pvp' ? 'pvp' : 'ai';
+  const ok = data && data.owner && [8, 9, 12].includes(data.rows) && data.owner.length === data.rows * data.cols;
+  if (ok) {
+    S.mode = data.mode; newGame(data.rows, data.cols);
+    S.st.owner = Int8Array.from(data.owner); S.st.count = Int16Array.from(data.count);
+    S.cur = data.cur; S.moves = data.moves; S.maxChain = data.maxChain; S.over = data.over; S.winner = data.winner;
+    paintAll(); hud(); maybeAI();
+  } else {
+    newGame([8, 9, 12].includes(r) ? r : 9, [5, 6, 8].includes(c) ? c : 6);
+    if (!store.get('tutDone', false)) startTutorial();
+  }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</body>
+</html>

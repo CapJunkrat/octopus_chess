@@ -1,0 +1,86 @@
+"""Generates i18n/strings.csv (Godot translation table). Edit the STRINGS table, then run:
+    python3 i18n/make_csv.py
+<b>..</b> marks emphasis; it becomes a colour tag (red in tutorial text, teal in the rules)."""
+import csv, os
+
+RED, TEAL = "#C63F37", "#1E5A63"
+S = {
+ "BRAND": ("Octo Chain", "章鱼棋"), "TAG": ("Critical Mass", "临界值"),
+ "PVP": ("2P", "双人"), "AI": ("vs AI", "人机"), "UNDO": ("Undo", "悔棋"), "RESTART": ("Restart", "重开"),
+ "NAME_0": ("Coral", "珊瑚红"), "NAME_1": ("Navy", "深海蓝"),
+ "YOU_SIDE": ("You · Coral", "你 · 珊瑚红"), "AI_SIDE": ("AI · {0}", "AI · {0}"),
+ "TURN_YOU": ("Your move", "轮到你 落子"), "TURN_AI": ("AI's turn", "AI 回合"), "TURN_P": ("{0} to move", "{0} 落子"),
+ "THINKING": ("AI thinking", "AI 思考中"), "CHAINING": ("{0} chain reaction…", "{0} 连锁中…"),
+ "WINS": ("{0} wins!", "{0} 获胜！"), "WIN_YOU": ("You win!", "你赢了！"), "WIN_AI": ("AI wins", "AI 赢了"),
+ "WIN_P": ("{0} wins!", "{0}章鱼 获胜！"), "STATS": ("{0} moves · longest chain {1} waves", "共 {0} 手 · 最长连锁 {1} 波"),
+ "AGAIN": ("Play again", "再来一局"), "VIEW": ("See board", "看看棋盘"), "COMBO": ("Chain ×{0}", "连锁 ×{0}"),
+ "DENY": ("That cell is your opponent's", "不能下在对手的格子上"), "NEW_ROUND": ("New game", "新的一局"),
+ "TOAST_AI": ("vs AI ({0}): you are Coral and go first", "人机对战（{0}）：你是珊瑚红，先手"),
+ "TOAST_PVP": ("2 players: Coral goes first", "双人同屏：珊瑚红先手"),
+ "SETTINGS": ("Settings", "设置"), "DIFFICULTY": ("AI level", "AI 难度"),
+ "EASY": ("Easy", "简单"), "MEDIUM": ("Medium", "中等"), "HARD": ("Hard", "高级"), "LEVEL_TOAST": ("AI level: {0}", "AI 难度：{0}"),
+ "LANGUAGE": ("Language", "语言"), "LANG_AUTO": ("System", "跟随系统"),
+ "BOARD_SIZE": ("Board", "棋盘大小"), "MODE": ("Mode", "对战模式"), "PVP_LONG": ("2 players", "双人同屏"), "AI_LONG": ("vs AI", "人机对战"),
+ "APPLY_NOTE": ("Board size and mode apply when you start a new game.", "棋盘大小和模式在开始新局后生效。"),
+ "APPLY": ("New game", "开始新局"), "CLOSE": ("Close", "关闭"), "REPLAY_TUT": ("Replay tutorial", "重看新手引导"),
+ "RULES_TITLE": ("Quick rules", "规则速览"),
+ "RULES": ("\n".join([
+    "• Take turns adding 1 octopus to an <b>empty cell</b> or <b>one of yours</b>. Opponent cells are off limits.",
+    "• Critical mass = number of neighbours: <b>corner 2</b>, <b>edge 3</b>, <b>middle 4</b>. The dots in each cell show its capacity.",
+    "• At critical mass a cell bursts, sending 1 octopus up, down, left and right and <b>turning every enemy octopus there your colour</b>.",
+    "• Bursts chain wave after wave. Once both sides have moved, wipe out every enemy octopus to win.",
+    "• A trembling octopus bursts with one more."]), "\n".join([
+    "• 轮流在<b>空格</b>或<b>自己的格子</b>放 1 只章鱼，不能下在对手格子上。",
+    "• 临界值 = 相邻格数：<b>角落 2</b>、<b>边缘 3</b>、<b>中间 4</b>。右上角小圆点是格子的容量。",
+    "• 达到临界值就爆炸，向上下左右各分出 1 只，并把那里的敌方章鱼<b>全部染成你的颜色</b>。",
+    "• 连锁会一波一波传下去。双方都下过一手后，把对手章鱼清零即获胜。",
+    "• 章鱼在颤抖 = 再加 1 只就会爆炸。"])),
+ "CAP_2": ("Corner", "角落"), "CAP_3": ("Edge", "边缘"), "CAP_4": ("Middle", "中间"),
+ "SIZE_TOAST": ("{0}×{1} · {2}", "{0}×{1} · {2}"),
+ # tutorial
+ "TUT_TURN": ("Tutorial", "新手引导"), "SKIP": ("Skip", "跳过"), "NEXT": ("Next", "下一步"),
+ "TAP_HERE": ("Tap here", "点这里"), "TUT_DONE_TOAST": ("Tutorial done. Good luck!", "引导完成，祝你好运！"),
+ "PRACTICE_GO": ("Play a practice game", "来一局练习赛"), "TUTOR": ("Coach", "陪练"), "TRY_HERE": ("Try here", "试试这里"),
+ "HINT_WIN": ("<b>This move wins!</b> Tap the glowing cell.", "<b>这一步就能赢！</b>点亮着的格子。"),
+ "HINT_CAPTURE": ("Burst the glowing cell to <b>capture the blue octopi</b> next to it!", "亮着的格子一炸，就能<b>吃掉旁边的蓝章鱼</b>，试试看！"),
+ "HINT_CORNER": ("Grab a corner first: corners <b>burst at 2</b>, the fastest way to attack.", "先占个角落吧：角落 <b>2 只就爆炸</b>，最快发动攻击。"),
+ "HINT_CHARGE": ("Make one of your cells <b>tremble</b>: one more and it bursts.", "让你的章鱼<b>发抖</b>：再放 1 只它就会爆炸。"),
+ "HINT_BOOM": ("Boom! Watch the chain turn cells your colour.", "砰！看看连锁把谁变成了你的颜色。"),
+ "HINT_WAIT": ("The coach AI is thinking…", "陪练 AI 正在想下一步……"),
+ "PRACTICE_WIN": ("You won your first game!", "你赢下了第一局！"), "PRACTICE_LOSE": ("So close! Try again?", "差一点！再试一次？"),
+ "START_REAL": ("Start a real game", "开始正式对战"), "PRACTICE_AGAIN": ("Practice again", "再练一局"),
+ "TUT_CAP_TITLE": ("Every cell has a limit", "每个格子容量不同"),
+ "TUT_CAP_PRE": ("The number is the cell's <b>burst point</b>: it bursts when it holds as many octopi as it has neighbours.",
+                 "格子里的数字就是它的<b>爆炸点</b>：邻居有几个，放到几只就会爆炸。"),
+ "TUT_CORNER_TITLE": ("Corner: bursts at 2", "角落：2 只就爆炸"),
+ "TUT_CORNER_PRE": ("This corner already holds 1 octopus and is trembling. Tap it to add one more!", "这个角落已有 1 只章鱼，正在发抖。点它再放 1 只！"),
+ "TUT_CORNER_POST": ("Pop! A corner has <b>2 neighbours</b>, so it splits into <b>2 octopi</b>: one right, one down.",
+                     "砰！角落只有 <b>2 个邻居</b>，所以分裂成 <b>2 只</b>，飞到右边和下面。"),
+ "TUT_EDGE_TITLE": ("Edge: bursts at 3", "边上：3 只就爆炸"),
+ "TUT_EDGE_PRE": ("An edge cell has 3 neighbours and already holds 2. Add one more.", "边上的格子有 3 个邻居，已经放了 2 只。再放 1 只试试。"),
+ "TUT_EDGE_POST": ("It splits into <b>3</b>: left, right and down.", "分裂成 <b>3 只</b>：左、右、下各 1 只。"),
+ "TUT_CENTER_TITLE": ("Middle: bursts at 4", "中间：4 只就爆炸"),
+ "TUT_CENTER_PRE": ("A middle cell has 4 neighbours and holds up to 3. Tap it!", "中间格有 4 个邻居，最多存 3 只。点它！"),
+ "TUT_CENTER_POST": ("It splits into <b>4</b>: up, down, left and right.", "分裂成 <b>4 只</b>：上下左右各 1 只。"),
+ "TUT_CAPTURE_TITLE": ("Capture", "吃掉对手"),
+ "TUT_CAPTURE_PRE": ("Octopi flying out of a burst <b>turn every blue octopus</b> in the cells they land on to your colour. Tap this edge cell!",
+                     "爆炸飞出去的章鱼，会把邻格里的蓝章鱼<b>全部变成你的颜色</b>。点这个边格！"),
+ "TUT_CAPTURE_POST": ("The blue octopi are yours now! The top-left corner filled up too, so it <b>burst again</b>. That's a chain reaction.",
+                      "蓝章鱼全被同化！左上角随后也满了，于是<b>继续爆炸</b>，这就是连锁反应。"),
+ "TUT_DONE_TITLE": ("Remember three numbers", "记住这三个数字"),
+ "TUT_DONE_PRE": ("A trembling octopus bursts with one more. Once both sides have moved, wipe out every enemy octopus to win. Now try a game against the coach AI!",
+                  "颤抖的章鱼 = 再放 1 只就爆炸。双方各下一手后，把对手章鱼清零就赢了。来和陪练 AI 下一局吧！"),
+ "TUT_PRACTICE_TITLE": ("Practice: win your first game!", "练习赛：赢下第一局！"),
+}
+
+def color(text, col):
+    return text.replace("<b>", f"[color={col}]").replace("</b>", "[/color]")
+
+out = os.path.join(os.path.dirname(__file__), "strings.csv")
+with open(out, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["keys", "en", "zh"])
+    for k, (en, zh) in S.items():
+        col = TEAL if k == "RULES" else RED
+        w.writerow([k, color(en, col), color(zh, col)])
+print(f"wrote {len(S)} keys to {out}")
