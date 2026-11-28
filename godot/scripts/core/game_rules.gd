@@ -4,7 +4,10 @@ extends RefCounted
 ## No nodes and no rendering, so it can be tested headless and run on a worker thread.
 ## Port of the `<script id="engine">` block in web_demo/game.html; keep the two in sync.
 
-const MAX_WAVE := 600
+## A chain stops after this many waves no matter what is left: a board that cannot settle
+## (more octopi than it can hold) would otherwise burst forever. Leftover full cells burst the
+## next time a move reaches them.
+const MAX_WAVE := 200
 const EMPTY := -1
 ## How many of the best first-ply candidates get the opponent look-ahead.
 const LOOKAHEAD_K := 24
@@ -130,6 +133,7 @@ class MoveResult:
 	var placed: State           ## board right after the octopus was added
 	var waves: Array[Wave] = []
 	var won := false            ## the chain was cut short because the opponent was wiped out
+	var capped := false         ## the chain hit MAX_WAVE and was stopped with cells still full
 
 
 ## Plays cell i for player p on `st` (mutated to the final board) and records every wave.
@@ -157,6 +161,8 @@ func play_move(st: State, i: int, p: int, moves_after: int, check_win := true) -
 			res.won = true
 			break
 		frontier = w.boom + w.hits
+	if res.waves.size() == MAX_WAVE and not res.won:
+		res.capped = not wave_step(st.copy(), frontier).is_empty()
 	return res
 
 

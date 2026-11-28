@@ -5,7 +5,9 @@ extends Node
 ## Drives MatchController with its own GameSessions, the Board marks and the CoachCard.
 ## Text keys: TUT_<id>_TITLE / _PRE / _POST in i18n/strings.csv.
 
-signal finished(completed: bool)  ## left the tutorial; completed = won the practice game
+## Left the tutorial. completed = won the practice game; go_on = false when the caller
+## (e.g. starting another game) already decided what happens next.
+signal finished(completed: bool, go_on: bool)
 
 ## Cells: 0 1 2 / 3 4 5 / 6 7 8. seed = [[cell, player, count], ...]
 const STEPS := [
@@ -31,7 +33,7 @@ var _hint_key := ""
 
 func _ready() -> void:
 	coach.next_pressed.connect(func() -> void: show_step(step + 1))
-	coach.skip_pressed.connect(stop)
+	coach.skip_pressed.connect(func() -> void: stop())
 
 
 func start() -> void:
@@ -44,7 +46,7 @@ func start() -> void:
 	show_step(0)
 
 
-func stop(completed := false) -> void:
+func stop(completed := false, go_on := true) -> void:
 	if not active:
 		return
 	active = false
@@ -55,7 +57,7 @@ func stop(completed := false) -> void:
 	board.show_cap = false
 	coach.hide()
 	Settings.set_value("tut_done", true)
-	finished.emit(completed)
+	finished.emit(completed, go_on)
 
 
 func show_step(k: int) -> void:

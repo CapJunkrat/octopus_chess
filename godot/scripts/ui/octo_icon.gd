@@ -16,9 +16,12 @@ extends Control
 var _t := 0.0
 
 
-func _init(p := 0, px := 52.0) -> void:
+## px > 0 sets the size when created from code. Scenes set custom_minimum_size themselves;
+## it is applied before the script is attached, so _init must not overwrite it.
+func _init(p := 0, px := 0.0) -> void:
 	player = p
-	custom_minimum_size = Vector2(px, px)
+	if px > 0.0:
+		custom_minimum_size = Vector2(px, px)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size_flags_vertical = SIZE_SHRINK_CENTER
 
@@ -39,7 +42,9 @@ func _draw() -> void:
 	if bob:
 		off.y = -sin(_t * TAU / 1.6) * s * 4.0
 	var origin := (size - Vector2(100, 100) * s) * 0.5 + off
-	var tex: Texture2D = OctoArt.baked[player][1 if nervous else 0]
+	var tex: Texture2D = null
+	if not Engine.is_editor_hint():  # the baked textures only exist in the running game
+		tex = OctoArt.baked[player][1 if nervous else 0]
 	if tex:
 		draw_texture_rect(tex, Rect2(origin, Vector2(100, 100) * s), false)
 	else:

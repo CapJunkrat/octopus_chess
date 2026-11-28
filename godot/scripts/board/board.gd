@@ -191,9 +191,11 @@ func bump(i: int, kind: int) -> void:
 	_hold(ANIM_DUR[kind])
 
 
-func flyer(i: int, j: int, p: int) -> void:
-	_fx.append({"k": 0, "t0": _time, "dur": wave_time - 0.01, "a": cell_center(i), "b": cell_center(j), "p": p})
-	_hold(wave_time)
+## An octopus flying from cell i to j; `dur` matches the wave it belongs to (long chains speed up).
+func flyer(i: int, j: int, p: int, dur := -1.0) -> void:
+	var d := (wave_time if dur < 0.0 else dur) - 0.01
+	_fx.append({"k": 0, "t0": _time, "dur": d, "a": cell_center(i), "b": cell_center(j), "p": p})
+	_hold(d)
 
 
 func splash(i: int, p: int) -> void:

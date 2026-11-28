@@ -3,7 +3,7 @@ class_name IconGlyph
 extends Control
 ## Line icon drawn on top of an icon button.
 
-@export_enum("sound", "muted", "settings") var kind := "sound":
+@export_enum("sound", "muted", "settings", "home") var kind := "sound":
 	set(v):
 		kind = v
 		queue_redraw()
@@ -28,6 +28,10 @@ func _draw() -> void:
 			else:
 				draw_line(Vector2(17, 9), Vector2(22, 15), c, w, true)
 				draw_line(Vector2(22, 9), Vector2(17, 15), c, w, true)
+		"home":
+			draw_polyline(PackedVector2Array([Vector2(3.5, 11.5), Vector2(12, 4), Vector2(20.5, 11.5)]), c, w, true)
+			draw_polyline(PackedVector2Array([Vector2(6, 10), Vector2(6, 20), Vector2(18, 20), Vector2(18, 10)]), c, w, true)
+			draw_polyline(PackedVector2Array([Vector2(10, 20), Vector2(10, 14.5), Vector2(14, 14.5), Vector2(14, 20)]), c, w, true)
 		"settings":
 			draw_line(Vector2(4, 7), Vector2(13.5, 7), c, w, true)
 			draw_line(Vector2(18.5, 7), Vector2(20, 7), c, w, true)

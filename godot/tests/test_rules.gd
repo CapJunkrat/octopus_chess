@@ -18,6 +18,10 @@ func _init() -> void:
 	_test_capture()
 	_test_play_move_matches_sim()
 	_test_session_undo()
+	_test_wave_cap()
+	_test_wave_speedup()
+	_test_first_player()
+	_test_save_roundtrip()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12345
 	var wins := [0, 0]
@@ -124,6 +128,73 @@ func _test_session_undo() -> void:
 	lesson.moves = 5
 	var res := lesson.play(3)
 	check(not res.won and not lesson.over, "lessons never end on a capture")
+
+
+## A board holding more octopi than it can keep can never settle: the chain must stop at MAX_WAVE.
+func _test_wave_cap() -> void:
+	var ses := GameSession.new(9, 6, false)
+	for i in ses.rules.n:
+		ses.st.owner[i] = 0
+		ses.st.count[i] = ses.rules.crit[i] - 1
+	var res := ses.play(0)
+	check(res.waves.size() == GameRules.MAX_WAVE and GameRules.MAX_WAVE == 200, "chain stops at 200 waves")
+	check(res.capped and not res.won, "a stopped chain is reported as capped")
+	var r2 := ses.rules.sim_move(ses.rules.new_state(), 0, 0, 1)
+	check(not r2["win"], "sim_move on an empty board is a plain placement")
+	var normal := GameSession.new(9, 6)
+	check(not normal.play(0).capped, "an ordinary move is not capped")
+
+
+func _test_wave_speedup() -> void:
+	var total := 0.0
+	var prev := 1.0
+	var monotonic := true
+	for k in range(1, 69):
+		var d := MatchController.wave_interval(k)
+		monotonic = monotonic and d <= prev and d >= MatchController.MIN_WAVE_S
+		prev = d
+		total += d
+	check(MatchController.wave_interval(1) == MatchController.WAVE_S and MatchController.wave_interval(4) == MatchController.WAVE_S,
+		"short chains keep the normal pace")
+	check(monotonic, "waves only get faster, never below the minimum")
+	check(total < 4.5, "a 68-wave chain plays in under 4.5 s (was 13.6 s): %.1f s" % total)
+
+
+func _test_first_player() -> void:
+	var ses := GameSession.new(9, 6, true, 1)
+	check(ses.cur == 1 and ses.first == 1, "AI-first sessions start with blue")
+	ses.play(0)
+	check(ses.cur == 0 and ses.moves == 1, "then it is red's turn")
+	check(ses.undo(0) and ses.cur == 1 and ses.moves == 0, "undo back to the start restores blue to move")
+
+
+func _test_save_roundtrip() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var ses := GameSession.new(8, 5, true, 1)
+	for k in 25:
+		ses.play(ses.rules.ai_choose(ses.st, ses.cur, ses.moves, rng, GameTypes.Level.EASY))
+		if ses.over:
+			break
+	var back := GameSession.from_dict(JSON.parse_string(JSON.stringify(ses.to_dict())))
+	check(back != null, "a saved game loads")
+	check(back.st.owner == ses.st.owner and back.st.count == ses.st.count, "loaded board matches")
+	check(back.cur == ses.cur and back.moves == ses.moves and back.first == 1 and back.history.size() == ses.history.size(),
+		"loaded turn, move count, first player and undo history match")
+	if not ses.over:
+		var i := -1
+		for c in ses.rules.n:
+			if ses.is_legal(c):
+				i = c
+				break
+		ses.play(i)
+		back.play(i)
+		check(back.st.owner == ses.st.owner and back.st.count == ses.st.count, "a loaded game plays on identically")
+	check(back.undo(0) and ses.undo(0) and back.st.count == ses.st.count, "undo works after loading")
+	var bad := ses.to_dict()
+	bad["owner"] = [0, 1]
+	check(GameSession.from_dict(bad) == null, "a corrupt save is rejected")
+	check(GameSession.from_dict({"version": 99}) == null, "an unknown save version is rejected")
 
 
 func _play(rows: int, cols: int, ai: Array, rng: RandomNumberGenerator) -> int:

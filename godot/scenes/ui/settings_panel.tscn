@@ -10,7 +10,11 @@
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_bbxxw"]
 
-[node name="SettingsPanel" type="Control" unique_id=1263734892]
+[sub_resource type="ButtonGroup" id="ButtonGroup_ea4bf"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_cax3f"]
+
+[node name="SettingsPanel" type="Control" unique_id=396082423]
 visible = false
 layout_mode = 3
 anchors_preset = 0
@@ -18,62 +22,68 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_dbor5")
 
-[node name="Veil" type="ColorRect" parent="." unique_id=1322838455]
+[node name="Veil" type="ColorRect" parent="." unique_id=1189975161]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.055, 0.19, 0.21, 0.55)
 
-[node name="Center" type="CenterContainer" parent="." unique_id=1861913752]
+[node name="Center" type="CenterContainer" parent="." unique_id=1245686210]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Card" type="PanelContainer" parent="Center" unique_id=1548275506]
+[node name="Card" type="PanelContainer" parent="Center" unique_id=556389867]
 custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
 theme_type_variation = &"Card"
 
-[node name="Scroll" type="ScrollContainer" parent="Center/Card" unique_id=2066340598]
+[node name="Scroll" type="ScrollContainer" parent="Center/Card" unique_id=785546075]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Content" type="VBoxContainer" parent="Center/Card/Scroll" unique_id=1274451855]
+[node name="Content" type="VBoxContainer" parent="Center/Card/Scroll" unique_id=1939552191]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 26
+theme_override_constants/separation = 22
 
-[node name="Title" type="Label" parent="Center/Card/Scroll/Content" unique_id=507569371]
+[node name="Title" type="Label" parent="Center/Card/Scroll/Content" unique_id=974507245]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "SETTINGS"
 horizontal_alignment = 1
 
-[node name="DifficultyField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1936188990]
+[node name="GroupGame" type="Label" parent="Center/Card/Scroll/Content" unique_id=310820626]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "GROUP_GAME"
+
+[node name="DifficultyField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=118489034]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=519562611]
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=1478431566]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "DIFFICULTY"
 
-[node name="LevelSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=1872368006]
+[node name="LevelSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=2096583842]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
 
-[node name="LevelSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar" unique_id=2081888614]
+[node name="LevelSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar" unique_id=332980272]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Easy" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=293697817]
+[node name="Easy" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=300159968]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -82,7 +92,7 @@ button_group = SubResource("ButtonGroup_qm286")
 text = "EASY"
 metadata/key = "easy"
 
-[node name="Medium" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=1384535588]
+[node name="Medium" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=73335617]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -91,7 +101,7 @@ button_group = SubResource("ButtonGroup_qm286")
 text = "MEDIUM"
 metadata/key = "medium"
 
-[node name="Hard" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=1650834119]
+[node name="Hard" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=193214036]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -100,81 +110,76 @@ button_group = SubResource("ButtonGroup_qm286")
 text = "HARD"
 metadata/key = "hard"
 
-[node name="LanguageField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1669095843]
+[node name="TurnOrderField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1903821298]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Center/Card/Scroll/Content/LanguageField" unique_id=261312067]
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/TurnOrderField" unique_id=1364890575]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
-text = "LANGUAGE"
+text = "TURN_ORDER"
 
-[node name="LangSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/LanguageField" unique_id=1470869269]
+[node name="OrderSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/TurnOrderField" unique_id=416326142]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
 
-[node name="LangSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar" unique_id=311663074]
+[node name="OrderSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/TurnOrderField/OrderSegBar" unique_id=153111602]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Auto" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1393889451]
+[node name="Player" type="Button" parent="Center/Card/Scroll/Content/TurnOrderField/OrderSegBar/OrderSeg" unique_id=637778411]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_i3lpr")
-text = "LANG_AUTO"
-metadata/key = "auto"
+text = "ORDER_PLAYER"
+metadata/key = "player"
 
-[node name="Zh" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1637628860]
+[node name="Ai" type="Button" parent="Center/Card/Scroll/Content/TurnOrderField/OrderSegBar/OrderSeg" unique_id=2134659805]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_i3lpr")
-text = "中文"
-metadata/key = "zh"
+text = "ORDER_AI"
+metadata/key = "ai"
 
-[node name="En" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=82927600]
+[node name="Alternate" type="Button" parent="Center/Card/Scroll/Content/TurnOrderField/OrderSegBar/OrderSeg" unique_id=2133411854]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_i3lpr")
-text = "English"
-metadata/key = "en"
+text = "ORDER_ALT"
+metadata/key = "alternate"
 
-[node name="Divider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=759384455]
-custom_minimum_size = Vector2(0, 3)
-layout_mode = 2
-color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
-
-[node name="BoardSizeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=298130091]
+[node name="BoardSizeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1404253124]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1934757335]
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1550039600]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "BOARD_SIZE"
 
-[node name="SizeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1582532305]
+[node name="SizeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1474133329]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
 
-[node name="SizeSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar" unique_id=871063876]
+[node name="SizeSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar" unique_id=1201502226]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="S58" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=1866154542]
+[node name="S58" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=586780045]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -183,7 +188,7 @@ button_group = SubResource("ButtonGroup_5qqek")
 text = "5×8"
 metadata/key = "5x8"
 
-[node name="S69" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=222762475]
+[node name="S69" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=560663119]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -192,7 +197,7 @@ button_group = SubResource("ButtonGroup_5qqek")
 text = "6×9"
 metadata/key = "6x9"
 
-[node name="S812" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=468128142]
+[node name="S812" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=1682802506]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
@@ -201,79 +206,195 @@ button_group = SubResource("ButtonGroup_5qqek")
 text = "8×12"
 metadata/key = "8x12"
 
-[node name="ModeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=403119058]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Center/Card/Scroll/Content/ModeField" unique_id=1867065236]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
-text = "MODE"
-
-[node name="ModeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/ModeField" unique_id=1962089966]
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"SegBar"
-
-[node name="ModeSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar" unique_id=194439259]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Pvp" type="Button" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar/ModeSeg" unique_id=2053555749]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"Seg"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_bbxxw")
-text = "PVP_LONG"
-metadata/key = "pvp"
-
-[node name="Ai" type="Button" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar/ModeSeg" unique_id=1147358996]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"Seg"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_bbxxw")
-text = "AI_LONG"
-metadata/key = "ai"
-
-[node name="Note" type="Label" parent="Center/Card/Scroll/Content" unique_id=1362335638]
+[node name="Note" type="Label" parent="Center/Card/Scroll/Content" unique_id=1610814992]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
-text = "APPLY_NOTE"
+text = "NEXT_GAME_NOTE"
 autowrap_mode = 3
 
-[node name="ApplyBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=998888530]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"Primary"
-text = "APPLY"
-
-[node name="@ColorRect@8" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=185864750]
+[node name="Divider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=954471736]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
 
-[node name="RulesBox" type="PanelContainer" parent="Center/Card/Scroll/Content" unique_id=673942141]
+[node name="GroupSound" type="Label" parent="Center/Card/Scroll/Content" unique_id=415020428]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "GROUP_SOUND"
+
+[node name="MusicField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=923754899]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/MusicField" unique_id=1952457647]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "MUSIC"
+
+[node name="MusicSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/MusicField" unique_id=1293495785]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="MusicSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/MusicField/MusicSegBar" unique_id=1264694403]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="On" type="Button" parent="Center/Card/Scroll/Content/MusicField/MusicSegBar/MusicSeg" unique_id=1262273412]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_bbxxw")
+text = "ON"
+metadata/key = "on"
+
+[node name="Off" type="Button" parent="Center/Card/Scroll/Content/MusicField/MusicSegBar/MusicSeg" unique_id=1177534017]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_bbxxw")
+text = "OFF"
+metadata/key = "off"
+
+[node name="MusicVolumeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=163857682]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/MusicVolumeField" unique_id=1460801039]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "MUSIC_VOLUME"
+
+[node name="VolumeSlider" type="HSlider" parent="Center/Card/Scroll/Content/MusicVolumeField" unique_id=291174477]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 48)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+
+[node name="VibrationField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1531410801]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/VibrationField" unique_id=1179729994]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "VIBRATION"
+
+[node name="VibrationSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/VibrationField" unique_id=774681621]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="VibrationSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/VibrationField/VibrationSegBar" unique_id=946114023]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="On" type="Button" parent="Center/Card/Scroll/Content/VibrationField/VibrationSegBar/VibrationSeg" unique_id=1172285140]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_ea4bf")
+text = "ON"
+metadata/key = "on"
+
+[node name="Off" type="Button" parent="Center/Card/Scroll/Content/VibrationField/VibrationSegBar/VibrationSeg" unique_id=887115879]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_ea4bf")
+text = "OFF"
+metadata/key = "off"
+
+[node name="@ColorRect@4" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=795873246]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
+
+[node name="LanguageField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1755938259]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/LanguageField" unique_id=2093020098]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "LANGUAGE"
+
+[node name="LangSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/LanguageField" unique_id=1999169039]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="LangSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar" unique_id=937627823]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Auto" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=84984974]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cax3f")
+text = "LANG_AUTO"
+metadata/key = "auto"
+
+[node name="Zh" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1495783878]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cax3f")
+text = "中文"
+metadata/key = "zh"
+
+[node name="En" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1680969194]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_cax3f")
+text = "English"
+metadata/key = "en"
+
+[node name="@ColorRect@5" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=1104774557]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
+
+[node name="RulesBox" type="PanelContainer" parent="Center/Card/Scroll/Content" unique_id=636613525]
 layout_mode = 2
 theme_type_variation = &"RulesBox"
 
-[node name="Col" type="VBoxContainer" parent="Center/Card/Scroll/Content/RulesBox" unique_id=2080405545]
+[node name="Col" type="VBoxContainer" parent="Center/Card/Scroll/Content/RulesBox" unique_id=1968797204]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="RulesTitle" type="Label" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=626791888]
+[node name="RulesTitle" type="Label" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=572003127]
 layout_mode = 2
 theme_override_font_sizes/font_size = 27
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "RULES_TITLE"
 
-[node name="RulesText" type="RichTextLabel" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=1922553179]
+[node name="RulesText" type="RichTextLabel" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=1678097800]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
@@ -284,13 +405,13 @@ bbcode_enabled = true
 fit_content = true
 scroll_active = false
 
-[node name="ReplayBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1941493517]
+[node name="ReplayBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1863039330]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "REPLAY_TUT"
 
-[node name="CloseBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1369122068]
+[node name="CloseBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1724421544]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4

@@ -14,6 +14,12 @@ const LEVEL_NAMES := {Level.EASY: "EASY", Level.MEDIUM: "MEDIUM", Level.HARD: "H
 ## Levels the player can pick in settings.
 const PLAYER_LEVELS := [Level.EASY, Level.MEDIUM, Level.HARD]
 
+## Who moves first in a game vs the AI. ALTERNATE switches every new game.
+enum TurnOrder { PLAYER_FIRST, AI_FIRST, ALTERNATE }
+const TURN_ORDER_KEYS := {TurnOrder.PLAYER_FIRST: "player", TurnOrder.AI_FIRST: "ai", TurnOrder.ALTERNATE: "alternate"}
+## Translation keys for the turn-order choices.
+const TURN_ORDER_NAMES := {TurnOrder.PLAYER_FIRST: "ORDER_PLAYER", TurnOrder.AI_FIRST: "ORDER_AI", TurnOrder.ALTERNATE: "ORDER_ALT"}
+
 
 static func mode_key(m: Mode) -> String:
 	return MODE_KEYS[m]
@@ -23,6 +29,17 @@ static func mode_from_key(key: String, fallback := Mode.VS_AI) -> Mode:
 	for m in MODE_KEYS:
 		if MODE_KEYS[m] == key:
 			return m
+	return fallback
+
+
+static func turn_order_key(o: TurnOrder) -> String:
+	return TURN_ORDER_KEYS[o]
+
+
+static func turn_order_from_key(key: String, fallback := TurnOrder.PLAYER_FIRST) -> TurnOrder:
+	for o in TURN_ORDER_KEYS:
+		if TURN_ORDER_KEYS[o] == key:
+			return o
 	return fallback
 
 

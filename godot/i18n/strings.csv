@@ -1,8 +1,6 @@
 keys,en,zh
 BRAND,Octo Chain,章鱼棋
 TAG,Critical Mass,临界值
-PVP,2P,双人
-AI,vs AI,人机
 UNDO,Undo,悔棋
 RESTART,Restart,重开
 NAME_0,Coral,珊瑚红
@@ -24,8 +22,7 @@ VIEW,See board,看看棋盘
 COMBO,Chain ×{0},连锁 ×{0}
 DENY,That cell is your opponent's,不能下在对手的格子上
 NEW_ROUND,New game,新的一局
-TOAST_AI,vs AI ({0}): you are Coral and go first,人机对战（{0}）：你是珊瑚红，先手
-TOAST_PVP,2 players: Coral goes first,双人同屏：珊瑚红先手
+TOAST_AI_FIRST,The AI goes first this game,本局 AI 先手
 SETTINGS,Settings,设置
 DIFFICULTY,AI level,AI 难度
 EASY,Easy,简单
@@ -35,13 +32,29 @@ LEVEL_TOAST,AI level: {0},AI 难度：{0}
 LANGUAGE,Language,语言
 LANG_AUTO,System,跟随系统
 BOARD_SIZE,Board,棋盘大小
-MODE,Mode,对战模式
-PVP_LONG,2 players,双人同屏
-AI_LONG,vs AI,人机对战
-APPLY_NOTE,Board size and mode apply when you start a new game.,棋盘大小和模式在开始新局后生效。
-APPLY,New game,开始新局
+NEXT_GAME_NOTE,Board size and first move apply from the next game.,棋盘大小和先后手从下一局开始生效。
 CLOSE,Close,关闭
 REPLAY_TUT,Replay tutorial,重看新手引导
+GROUP_GAME,Game,对局
+GROUP_SOUND,Sound & vibration,声音与震动
+TURN_ORDER,First move,先后手
+ORDER_PLAYER,Me,我先手
+ORDER_AI,AI,AI 先手
+ORDER_ALT,Alternate,轮流
+MUSIC,Music,音乐
+MUSIC_VOLUME,Music volume,音乐音量
+VIBRATION,Vibration,震动
+ON,On,开
+OFF,Off,关
+CHAIN_CAPPED,Chain stopped after {0} waves,连锁太长，已在第 {0} 波停下
+HOME_TAGLINE,Fill a cell until it bursts and win your opponent's octopi,格子满了就爆炸，把对手的章鱼变成你的
+HOME_CONTINUE,Continue,继续游戏
+HOME_CONTINUE_SUB,{0} · move {1},{0} · 第 {1} 手
+HOME_AI,vs AI,人机对战
+HOME_AI_SUB,{0} · {1} board · first move: {2},{0} · {1} 棋盘 · {2}
+HOME_PVP,2 players,双人同屏
+HOME_PVP_SUB,Take turns on one phone · {0} board,一台手机轮流下 · {0} 棋盘
+HOME_TUTORIAL,Tutorial,新手教程
 RULES_TITLE,Quick rules,规则速览
 RULES,"• Take turns adding 1 octopus to an [color=#1E5A63]empty cell[/color] or [color=#1E5A63]one of yours[/color]. Opponent cells are off limits.
 • Critical mass = number of neighbours: [color=#1E5A63]corner 2[/color], [color=#1E5A63]edge 3[/color], [color=#1E5A63]middle 4[/color]. The dots in each cell show its capacity.

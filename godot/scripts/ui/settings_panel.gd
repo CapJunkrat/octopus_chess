@@ -1,39 +1,34 @@
 class_name SettingsPanel
 extends Control
-## Settings sheet. AI level and language apply at once; board size and mode are collected
-## and sent with apply_requested when the player starts a new game. Each segmented button
-## carries its value in metadata "key" (strings, converted to GameTypes enums here).
+## Settings sheet. Edits Settings directly (Main reacts to Settings.changed); every choice
+## applies at once, board size and first move from the next game. Each segmented button
+## carries its value in metadata "key".
 
-signal level_picked(level: GameTypes.Level)
-signal lang_picked(lang_pref: String)
-signal apply_requested(board_size: String, mode: GameTypes.Mode)
 signal replay_tutorial
-
-var _size := "6x9"
-var _mode := GameTypes.Mode.VS_AI
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _content: VBoxContainer = %Content
 @onready var _rules: RichTextLabel = %RulesText
+@onready var _volume: HSlider = %VolumeSlider
 
 
 func _ready() -> void:
-	for b: Button in %LevelSeg.get_children():
-		b.pressed.connect(func() -> void: level_picked.emit(GameTypes.level_from_key(b.get_meta("key"))))
-	for b: Button in %LangSeg.get_children():
-		b.pressed.connect(func() -> void: lang_picked.emit(b.get_meta("key")))
-	for b: Button in %SizeSeg.get_children():
-		b.pressed.connect(func() -> void:
-			_size = b.get_meta("key")
-			_sync(%SizeSeg, _size))
-	for b: Button in %ModeSeg.get_children():
-		b.pressed.connect(func() -> void:
-			_mode = GameTypes.mode_from_key(b.get_meta("key"))
-			_sync(%ModeSeg, GameTypes.mode_key(_mode)))
-	%ApplyBtn.pressed.connect(func() -> void: apply_requested.emit(_size, _mode))
+	_bind(%LevelSeg, func(k: String) -> void: Settings.set_value("level", GameTypes.level_from_key(k)))
+	_bind(%OrderSeg, func(k: String) -> void: Settings.set_value("turn_order", GameTypes.turn_order_from_key(k)))
+	_bind(%SizeSeg, func(k: String) -> void: Settings.set_value("board_size", k))
+	_bind(%MusicSeg, func(k: String) -> void: Settings.set_value("music_on", k == "on"))
+	_bind(%VibrationSeg, func(k: String) -> void: Settings.set_value("vibration", k == "on"))
+	_bind(%LangSeg, func(k: String) -> void: Settings.set_value("lang_pref", k))
+	# live while dragging, saved once when the drag ends
+	_volume.value_changed.connect(func(v: float) -> void:
+		Settings.music_volume = v
+		Settings.changed.emit("music_volume"))
+	_volume.drag_ended.connect(func(_changed: bool) -> void: Settings.save_file())
 	%ReplayBtn.pressed.connect(replay_tutorial.emit)
 	%CloseBtn.pressed.connect(hide)
+	Settings.changed.connect(func(_k: String) -> void: refresh())
 	_rules.text = tr("RULES")
+	refresh()
 
 
 func _notification(what: int) -> void:
@@ -42,12 +37,8 @@ func _notification(what: int) -> void:
 
 
 ## Opens the sheet; `avail_h` is the height it may use before it scrolls.
-func open(board_size: String, mode: GameTypes.Mode, level: GameTypes.Level, lang_pref: String, avail_h: float) -> void:
-	_size = board_size
-	_mode = mode
-	_sync(%SizeSeg, _size)
-	_sync(%ModeSeg, GameTypes.mode_key(_mode))
-	sync_instant(level, lang_pref)
+func open(avail_h: float) -> void:
+	refresh()
 	_scroll.scroll_vertical = 0
 	_scroll.custom_minimum_size.y = avail_h
 	show()
@@ -55,9 +46,21 @@ func open(board_size: String, mode: GameTypes.Mode, level: GameTypes.Level, lang
 	_scroll.custom_minimum_size.y = minf(_content.get_combined_minimum_size().y, avail_h)
 
 
-func sync_instant(level: GameTypes.Level, lang_pref: String) -> void:
-	_sync(%LevelSeg, GameTypes.level_key(level))
-	_sync(%LangSeg, lang_pref)
+## Shows the current Settings values.
+func refresh() -> void:
+	_sync(%LevelSeg, GameTypes.level_key(Settings.level))
+	_sync(%OrderSeg, GameTypes.turn_order_key(Settings.turn_order))
+	_sync(%SizeSeg, Settings.board_size)
+	_sync(%MusicSeg, "on" if Settings.music_on else "off")
+	_sync(%VibrationSeg, "on" if Settings.vibration else "off")
+	_sync(%LangSeg, Settings.lang_pref)
+	_volume.set_value_no_signal(Settings.music_volume)
+	_volume.editable = Settings.music_on
+
+
+func _bind(seg: Node, pick: Callable) -> void:
+	for b: Button in seg.get_children():
+		b.pressed.connect(func() -> void: pick.call(b.get_meta("key")))
 
 
 func _sync(seg: Node, key: String) -> void:

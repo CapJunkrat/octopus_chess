@@ -8,7 +8,13 @@ const PATH := "user://settings.cfg"
 const SIZES := {"5x8": Vector2i(5, 8), "6x9": Vector2i(6, 9), "8x12": Vector2i(8, 12)}
 const LANGS := ["auto", "zh", "en"]
 
-var muted := false
+var muted := false       ## all sound (music and effects); the speaker button in the HUD
+var music_on := true
+var music_volume := 0.6  ## 0..1
+var vibration := true
+var turn_order := GameTypes.TurnOrder.PLAYER_FIRST
+## With ALTERNATE: whether the next game vs the AI starts with the AI.
+var next_ai_first := false
 var mode := GameTypes.Mode.VS_AI
 var board_size := "6x9"  ## key of SIZES
 var level := GameTypes.Level.MEDIUM  ## one of GameTypes.PLAYER_LEVELS
@@ -40,6 +46,18 @@ func dims() -> Vector2i:
 	return SIZES.get(board_size, Vector2i(6, 9))
 
 
+## Who starts the next game vs the AI (advances the alternation when it is used).
+func take_ai_first() -> bool:
+	match turn_order:
+		GameTypes.TurnOrder.AI_FIRST:
+			return true
+		GameTypes.TurnOrder.ALTERNATE:
+			var ai_first := next_ai_first
+			set_value("next_ai_first", not next_ai_first)
+			return ai_first
+	return false
+
+
 func level_name() -> String:
 	return tr(GameTypes.LEVEL_NAMES[level])
 
@@ -55,6 +73,11 @@ func apply_locale() -> void:
 ## Back to first-run defaults (used by tests).
 func reset_defaults() -> void:
 	muted = false
+	music_on = true
+	music_volume = 0.6
+	vibration = true
+	turn_order = GameTypes.TurnOrder.PLAYER_FIRST
+	next_ai_first = false
 	mode = GameTypes.Mode.VS_AI
 	board_size = "6x9"
 	level = GameTypes.Level.MEDIUM
@@ -77,6 +100,11 @@ func load_file() -> void:
 	var lp: String = cf.get_value("game", "lang", "auto")
 	lang_pref = lp if lp in LANGS else "auto"
 	tut_done = cf.get_value("game", "tut_done", false)
+	music_on = cf.get_value("audio", "music_on", true)
+	music_volume = clampf(float(cf.get_value("audio", "music_volume", 0.6)), 0.0, 1.0)
+	vibration = cf.get_value("game", "vibration", true)
+	turn_order = GameTypes.turn_order_from_key(cf.get_value("game", "turn_order", "player"))
+	next_ai_first = cf.get_value("game", "next_ai_first", false)
 
 
 func save_file() -> void:
@@ -87,4 +115,9 @@ func save_file() -> void:
 	cf.set_value("game", "level", GameTypes.level_key(level))
 	cf.set_value("game", "lang", lang_pref)
 	cf.set_value("game", "tut_done", tut_done)
+	cf.set_value("game", "vibration", vibration)
+	cf.set_value("game", "turn_order", GameTypes.turn_order_key(turn_order))
+	cf.set_value("game", "next_ai_first", next_ai_first)
+	cf.set_value("audio", "music_on", music_on)
+	cf.set_value("audio", "music_volume", music_volume)
 	cf.save(path)

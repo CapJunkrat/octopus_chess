@@ -5,6 +5,8 @@ extends Node
 ## move is being replayed. Cancelling (new game, undo) only stops the replay, never the rules.
 
 signal changed                  ## board, turn or phase changed: refresh the HUD
+signal committed                ## the session changed (move played, undo): save it
+signal capped(waves: int)       ## a chain hit GameRules.MAX_WAVE and was stopped
 signal denied(cell: int)        ## a tap on an opponent cell
 signal move_finished            ## a move and its animation completed (game not over)
 signal game_over(winner: int)
@@ -13,9 +15,15 @@ enum Phase { IDLE, PRESENTING, THINKING }
 
 const WAVE_S := 0.2
 const AI_DELAY := 0.4
+## Long chains speed up on their own: the first WAVES_AT_FULL_PACE waves take WAVE_S each,
+## then every wave is SPEEDUP times shorter than the last, down to MIN_WAVE_S.
+const WAVES_AT_FULL_PACE := 4
+const SPEEDUP := 0.86
+const MIN_WAVE_S := 0.04
 
 @export var board: Board
 @export var sfx: Sfx
+@export var haptics: Haptics
 
 var session: GameSession
 var view: GameRules.State
@@ -43,6 +51,22 @@ func start(p_session: GameSession) -> void:
 	_maybe_ai()
 
 
+## Seconds the k-th wave (1-based) of a chain is shown for.
+static func wave_interval(k: int) -> float:
+	if k <= WAVES_AT_FULL_PACE:
+		return WAVE_S
+	return maxf(MIN_WAVE_S, WAVE_S * pow(SPEEDUP, k - WAVES_AT_FULL_PACE))
+
+
+## Stops the replay and any pending AI move (leaving for the home screen). The session is
+## already complete, so start() with it again later continues exactly where it was.
+func halt() -> void:
+	_token += 1
+	phase = Phase.IDLE
+	if session:
+		_show(session.st)
+
+
 func is_human_turn() -> bool:
 	return phase == Phase.IDLE and not session.over and session.cur != ai_side and not autoplay
 
@@ -58,6 +82,8 @@ func try_play(i: int) -> void:
 	if not session.is_legal(i):
 		board.bump(i, Board.Anim.DENY)
 		sfx.deny()
+		if haptics:
+			haptics.deny()
 		denied.emit(i)
 		return
 	_play(i)
@@ -69,6 +95,7 @@ func undo() -> bool:
 	var side := -1 if ai_side < 0 else 1 - ai_side
 	if not session.undo(side):
 		return false
+	committed.emit()
 	_token += 1
 	phase = Phase.IDLE
 	view = session.st.copy()
@@ -82,12 +109,15 @@ func _play(i: int) -> void:
 	var t := _token
 	mover = session.cur
 	var res := session.play(i)
+	committed.emit()
 	phase = Phase.PRESENTING
 	await _present(res, t)
 	if t != _token:
 		return
 	phase = Phase.IDLE
 	changed.emit()
+	if res.capped:
+		capped.emit(res.waves.size())
 	if session.over:
 		await get_tree().create_timer(0.35).timeout
 		if t == _token:
@@ -107,17 +137,20 @@ func _present(res: GameRules.MoveResult, t: int) -> void:
 	var k := 0
 	for w in res.waves:
 		k += 1
+		var dt := wave_interval(k)
 		_show(w.mid)
 		for b in w.boom:
 			board.splash(b, p)
 			for j in session.rules.nb[b]:
-				board.flyer(b, j, p)
+				board.flyer(b, j, p, dt)
 		sfx.boop(k)
+		if haptics:
+			haptics.burst(k)
 		if k >= 2:
 			board.show_combo(k)
 		board.shake(k)
 		changed.emit()
-		await get_tree().create_timer(WAVE_S).timeout
+		await get_tree().create_timer(dt).timeout
 		if t != _token:
 			return
 		_show(w.post)
@@ -128,6 +161,8 @@ func _present(res: GameRules.MoveResult, t: int) -> void:
 				board.bump(j, Board.Anim.FLIP if w.flipped.has(j) else Board.Anim.POP)
 		if not w.flipped.is_empty():
 			sfx.flip()
+			if haptics:
+				haptics.capture()
 		changed.emit()
 
 

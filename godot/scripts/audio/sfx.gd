@@ -16,6 +16,7 @@ var _buf := PackedFloat32Array()
 func _ready() -> void:
 	for k in 8:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		add_child(p)
 		_players.append(p)
 

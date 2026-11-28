@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/home_screen.gd" id="1_losn6"]
+[ext_resource type="Script" path="res://scripts/ui/octo_icon.gd" id="2_fl3wj"]
+
+[node name="HomeScreen" type="Control" unique_id=171644735]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_losn6")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1417756182]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Center" type="CenterContainer" parent="Margin" unique_id=772141770]
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Margin/Center" unique_id=108063592]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Octos" type="HBoxContainer" parent="Margin/Center/Content" unique_id=2134570065]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Octo0" type="Control" parent="Margin/Center/Content/Octos" unique_id=1889697817]
+custom_minimum_size = Vector2(170, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_fl3wj")
+bob = true
+
+[node name="Octo1" type="Control" parent="Margin/Center/Content/Octos" unique_id=1963643964]
+custom_minimum_size = Vector2(170, 170)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_fl3wj")
+player = 1
+bob = true
+
+[node name="Title" type="Label" parent="Margin/Center/Content" unique_id=1204720177]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 112
+theme_override_colors/font_color = Color(0.078431375, 0.24705882, 0.27450982, 1)
+text = "BRAND"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="Margin/Center/Content" unique_id=751129269]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "HOME_TAGLINE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap" type="Control" parent="Margin/Center/Content" unique_id=718299285]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="ContinueEntry" type="VBoxContainer" parent="Margin/Center/Content" unique_id=301760700]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ContinueBtn" type="Button" parent="Margin/Center/Content/ContinueEntry" unique_id=1148889983]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"MenuPrimary"
+text = "HOME_CONTINUE"
+
+[node name="ContinueSub" type="Label" parent="Margin/Center/Content/ContinueEntry" unique_id=1924482219]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+horizontal_alignment = 1
+
+[node name="AiEntry" type="VBoxContainer" parent="Margin/Center/Content" unique_id=868802316]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AiBtn" type="Button" parent="Margin/Center/Content/AiEntry" unique_id=1562538679]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"Menu"
+text = "HOME_AI"
+
+[node name="AiSub" type="Label" parent="Margin/Center/Content/AiEntry" unique_id=1655547074]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+horizontal_alignment = 1
+
+[node name="PvpEntry" type="VBoxContainer" parent="Margin/Center/Content" unique_id=1593832352]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PvpBtn" type="Button" parent="Margin/Center/Content/PvpEntry" unique_id=761175041]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"Menu"
+text = "HOME_PVP"
+
+[node name="PvpSub" type="Label" parent="Margin/Center/Content/PvpEntry" unique_id=1706986549]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Margin/Center/Content" unique_id=1609271386]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TutorialBtn" type="Button" parent="Margin/Center/Content/Row" unique_id=49385387]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "HOME_TUTORIAL"
+
+[node name="SettingsBtn" type="Button" parent="Margin/Center/Content/Row" unique_id=1000895788]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "SETTINGS"

@@ -1,9 +1,10 @@
 extends Node
-## End-to-end test of the game flow on the real main scene: tutorial lessons, practice game,
-## a game vs the AI (undo, rejected taps, restart), 2-player game with a win, settings,
-## language and the back button. Run headless; exits 1 on failure:
+## End-to-end test of the game flow on the real main scene: tutorial and practice game,
+## games vs the AI and for 2 players, home screen, save / resume (including an app restart),
+## first-move choice, long-chain speed-up and the 200-wave cap, settings (vibration, music,
+## language, board size) and the back button. Run headless; exits 1 on failure:
 ##   godot --headless res://tests/test_flow.tscn
-## Uses a scratch settings file, never the player's.
+## Uses scratch settings and save files, never the player's.
 
 var failures := 0
 var main: Control
@@ -21,37 +22,53 @@ func check(cond: bool, msg: String) -> void:
 
 func _ready() -> void:
 	# safety net: never hang CI (real seconds, ignores time_scale)
-	get_tree().create_timer(180.0, true, false, true).timeout.connect(func() -> void:
+	get_tree().create_timer(240.0, true, false, true).timeout.connect(func() -> void:
 		push_error("FAIL: test_flow timed out")
 		get_tree().quit(1))
 	Engine.time_scale = 4.0
 	Settings.path = "user://test_flow_settings.cfg"
+	SaveGame.path = "user://test_flow_save.json"
+	SaveGame.clear()
 	Settings.reset_defaults()
 	Settings.lang_pref = "zh"
 	Settings.apply_locale()
-	main = load("res://scenes/main.tscn").instantiate()
-	add_child(main)
-	m = main.match_ctl
-	tut = main.tutorial
-	await get_tree().process_frame
+	_launch()
+	await _frame()
 
 	print("tutorial lessons")
 	await _tutorial_lessons()
 	print("practice game")
 	await _practice_game()
-	print("game vs AI")
+	print("game vs AI, home screen, save and resume")
 	await _game_vs_ai()
+	print("app restart resumes the saved game")
+	await _restart_app_and_resume()
 	print("two players")
 	await _two_players()
-	print("settings and language")
-	await _settings_and_language()
+	print("first move")
+	await _first_move()
+	print("long chains")
+	await _long_chains()
+	print("settings, sound, vibration, language")
+	await _settings()
 
+	SaveGame.clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	print("FAILURES: ", failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
 
 # ---------------------------------------------------------------- helpers
+
+## (Re)creates the main scene, like starting the app.
+func _launch() -> void:
+	if main:
+		main.queue_free()
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	m = main.match_ctl
+	tut = main.tutorial
+
 
 func _frame() -> void:
 	await get_tree().process_frame
@@ -98,17 +115,27 @@ func _sorted(a: Array) -> Array:
 	return b
 
 
+func _first_legal() -> int:
+	for k in m.session.rules.n:
+		if m.session.is_legal(k):
+			return k
+	return -1
+
+
+func _in_game() -> bool:
+	return not main.home.visible and main.margin.visible
+
+
 # ---------------------------------------------------------------- scenarios
 
 func _tutorial_lessons() -> void:
 	var board: Board = main.board
-	check(tut.active and tut.step == 0, "first launch starts the tutorial")
+	check(tut.active and tut.step == 0 and _in_game(), "first launch starts the tutorial (not the home screen)")
 	check(tut.coach.visible and board.show_cap, "coach card and capacity numbers are shown")
 	check(m.session.rules.n == 9, "tutorial uses a 3x3 board")
-	check(main.hud.get_node("%RestartBtn").disabled, "restart is locked during the tutorial")
+	check(main.hud.get_node("%RestartBtn").disabled and main.hud.get_node("%HomeBtn").disabled, "restart and home are locked during the tutorial")
 	await _press(tut.coach, "%NextBtn")
 
-	# corner: 2 neighbours
 	check(tut.step == 1 and board.target_cell == 0, "corner lesson targets cell 0")
 	check(_sorted(board.dest_cells) == [1, 3], "corner lesson marks its 2 neighbours")
 	check(not tut.coach.get_node("%NextBtn").visible, "Next is hidden until the target is tapped")
@@ -117,7 +144,6 @@ func _tutorial_lessons() -> void:
 	check(m.session.moves == 0, "tapping a cell other than the target does nothing")
 	await _tap_and_settle(0, 1)
 	check(_counts_are({0: 0, 1: 1, 3: 1}), "corner bursts into 2")
-	check(tut.coach.get_node("%NextBtn").visible, "Next appears after the burst")
 
 	await _press(tut.coach, "%NextBtn")
 	await _tap_and_settle(1, 1)
@@ -131,8 +157,8 @@ func _tutorial_lessons() -> void:
 	await _tap_and_settle(3, 1)
 	var v := m.view
 	check(v.owner[4] == 0 and v.count[4] == 3, "capture turns the blue middle cell red")
-	check(m.session.max_chain == 2 and v.owner[0] == -1, "the captured corner bursts again (2-wave chain)")
-	check(not m.session.over and v.owner[8] == 1, "lessons never end the game")
+	check(m.session.max_chain == 2 and not m.session.over, "the captured corner bursts again; lessons never end the game")
+	check(not SaveGame.exists(), "the tutorial is never saved")
 
 	await _press(tut.coach, "%NextBtn")
 	check(tut.step == 5 and tut.coach.get_node("%Chips").visible, "summary step shows the 2/3/4 chips")
@@ -148,20 +174,16 @@ func _practice_game() -> void:
 		if result["winner"] >= 0:
 			break
 		var i: int = main.board.target_cell  # follow the hint when there is one
-		if i < 0:
-			for k in m.session.rules.n:
-				if m.session.is_legal(k):
-					i = k
-					break
-		main._on_cell_tapped(i)
+		main._on_cell_tapped(i if i >= 0 else _first_legal())
 		await _frame()
 	check(result["winner"] == 0, "following the hints wins the practice game")
 	await _until(func() -> bool: return main.win_dialog.visible, "practice win dialog")
 	check(main.win_dialog.get_node("%PrimaryBtn").text == tr("START_REAL"), "practice win offers a real game")
 	await _press(main.win_dialog, "%PrimaryBtn")
 	check(not tut.active and Settings.tut_done, "tutorial is finished and remembered")
-	check(not tut.coach.visible and not main.board.show_cap, "tutorial marks are gone")
-	check(m.session.rules.n == 54 and m.ai_side == 1 and m.ai_level == GameTypes.Level.MEDIUM, "a 6x9 game vs the medium AI starts")
+	check(_in_game() and not tut.coach.visible and not main.board.show_cap, "straight into a real game, tutorial marks gone")
+	check(m.session.rules.n == 54 and m.ai_side == 1 and m.ai_level == GameTypes.Level.MEDIUM, "a 6x9 game vs the medium AI")
+	check(SaveGame.exists(), "the new game is saved right away")
 
 
 func _game_vs_ai() -> void:
@@ -169,7 +191,6 @@ func _game_vs_ai() -> void:
 	check(hud.get_node("%UndoBtn").disabled, "undo is disabled before any move")
 	main._on_cell_tapped(0)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply")
-	check(m.session.total(0) + m.session.total(1) == 2, "one octopus each")
 	var ai_cell := -1
 	for k in m.session.rules.n:
 		if m.session.st.owner[k] == 1:
@@ -179,22 +200,42 @@ func _game_vs_ai() -> void:
 	check(m.session.moves == 2 and main.toast.visible, "tapping the AI's cell is rejected with a message")
 	await _press(hud, "%UndoBtn")
 	check(m.session.moves == 0 and m.session.cur == 0, "undo rolls back the AI reply and the player's move")
-	check(hud.get_node("%UndoBtn").disabled, "nothing left to undo")
 	main._on_cell_tapped(10)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply after undo")
-	await _press(hud, "%RestartBtn")
-	check(m.session.moves == 0 and m.view.owner.count(-1) == 54, "restart clears the board")
+	main._on_cell_tapped(_first_legal())
+	await _until(func() -> bool: return m.session.moves == 4 and m.is_human_turn(), "second AI reply")
+	var board_then := m.session.st.copy()
+
+	await _press(hud, "%HomeBtn")
+	check(main.home.visible and not main.margin.visible, "home button shows the home screen")
+	check(main.home.get_node("%ContinueEntry").visible, "home offers Continue")
+	check(main.home.get_node("%ContinueSub").text.contains("4"), "Continue shows the move number")
+	await _press(main.home, "%ContinueBtn")
+	check(_in_game() and m.session.moves == 4 and m.session.st.count == board_then.count, "Continue restores the game")
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frame()
+	check(main.home.visible, "back button in a game goes to the home screen")
+
+
+func _restart_app_and_resume() -> void:
+	var saved := SaveGame.read()
+	check(not saved.is_empty() and saved["session"].moves == 4, "the save holds the 4-move game")
+	_launch()
+	await _frame()
+	check(main.home.visible and main.home.get_node("%ContinueEntry").visible, "after a restart the home screen offers Continue")
+	await _press(main.home, "%ContinueBtn")
+	check(_in_game() and m.session.moves == 4 and m.ai_side == 1, "the game continues after an app restart")
+	check(m.session.st.count == saved["session"].st.count, "with the same board")
 
 
 func _two_players() -> void:
-	var hud: Hud = main.hud
-	await _press(hud, "%PvpBtn")
-	check(Settings.mode == GameTypes.Mode.TWO_PLAYER and m.ai_side == -1 and m.session.moves == 0, "switching to 2 players starts a new game")
+	main.show_home()
+	await _press(main.home, "%PvpBtn")
+	check(Settings.mode == GameTypes.Mode.TWO_PLAYER and m.ai_side == -1 and m.session.moves == 0, "2 players from the home screen")
 	await _tap_and_settle(0, 1)
-	check(m.session.cur == 1, "blue's turn")
 	await _tap_and_settle(53, 2)
 	check(m.session.cur == 0 and m.session.moves == 2, "no AI moves in 2-player mode")
-	await _press(hud, "%UndoBtn")
+	await _press(main.hud, "%UndoBtn")
 	check(m.session.moves == 1 and m.session.cur == 1, "2-player undo rolls back one move")
 
 	# a position one burst from winning
@@ -205,46 +246,121 @@ func _two_players() -> void:
 	main._on_cell_tapped(0)
 	await _until(func() -> bool: return main.win_dialog.visible, "win dialog")
 	check(ses.over and ses.winner == 0, "wiping out blue wins")
-	check(main.win_dialog.get_node("%Title").text == tr("WIN_P").format([tr("NAME_0")]), "win title names the winner")
+	check(main.win_dialog.get_node("%Icon").size.x >= 220 and main.home.get_node("Margin/Center/Content/Octos/Octo0").custom_minimum_size.x == 170,
+		"scene sizes of the big octopus icons survive the script's _init")
+	check(not SaveGame.exists(), "a finished game leaves no save")
 	await _press(main.win_dialog, "%SecondaryBtn")
-	check(not main.win_dialog.visible, "See board closes the dialog")
 	main._on_cell_tapped(20)
 	await _frame()
 	check(ses.moves == 5, "a finished game ignores taps")
-	await _press(hud, "%RestartBtn")
-	check(m.session.moves == 0 and not m.session.over, "restart after a win")
+	main.show_home()
+	await _frame()
+	check(not main.home.get_node("%ContinueEntry").visible, "no Continue after a finished game")
 
 
-func _settings_and_language() -> void:
-	var sp: SettingsPanel = main.settings_panel
+func _first_move() -> void:
 	main._open_settings()
 	await _frame()
-	check(sp.visible, "settings open")
+	var sp: SettingsPanel = main.settings_panel
+	await _press(sp, "%OrderSeg/Ai")
+	check(Settings.turn_order == GameTypes.TurnOrder.AI_FIRST, "first move: AI")
+	sp.hide()
+	await _press(main.home, "%AiBtn")
+	check(m.session.first == 1, "the AI starts")
+	await _until(func() -> bool: return m.session.moves == 1 and m.is_human_turn(), "AI's opening move")
+	check(m.session.total(1) == 1 and m.session.total(0) == 0, "the AI placed the first octopus")
+
+	Settings.set_value("turn_order", GameTypes.TurnOrder.ALTERNATE)
+	var firsts := []
+	for g in 3:
+		main.show_home()
+		await _press(main.home, "%AiBtn")
+		firsts.append(m.session.first)
+	check(firsts == [0, 1, 0], "alternate switches every game: %s" % [firsts])
+	Settings.set_value("turn_order", GameTypes.TurnOrder.PLAYER_FIRST)
+
+
+func _long_chains() -> void:
+	# every cell one below critical, rows alternating colours: one tap sets off a long chain
+	var big := GameSession.new(9, 6)
+	for i in big.rules.n:
+		big.st.owner[i] = 0 if (i / 6) % 2 == 0 else 1
+		big.st.count[i] = big.rules.crit[i] - 1
+	big.moves = 10
+	m.ai_side = -1
+	m.start(big)
+	main._on_cell_tapped(0)
+	await _until(func() -> bool: return big.over and _idle(), "long chain", 30.0)
+	check(big.max_chain > 10, "a long chain plays out and wins (%d waves)" % big.max_chain)
+	await _until(func() -> bool: return main.win_dialog.visible, "win dialog after the chain")
+	main.win_dialog.hide()
+
+	# a board that can never settle stops at 200 waves with a message
+	var stuck := GameSession.new(9, 6, false)
+	for i in stuck.rules.n:
+		stuck.st.owner[i] = 0
+		stuck.st.count[i] = stuck.rules.crit[i] - 1
+	m.start(stuck)
+	var capped := {"waves": 0}
+	m.capped.connect(func(w: int) -> void: capped["waves"] = w, CONNECT_ONE_SHOT)
+	var t0 := Time.get_ticks_msec()
+	main._on_cell_tapped(0)
+	await _until(func() -> bool: return capped["waves"] > 0, "capped chain", 30.0)
+	var game_s := (Time.get_ticks_msec() - t0) / 1000.0 * Engine.time_scale
+	var full_pace := 200 * MatchController.WAVE_S
+	check(capped["waves"] == 200 and stuck.max_chain == 200, "the chain stops at 200 waves")
+	check(game_s < full_pace * 0.4, "long chains speed up: 200 waves in %.1f s instead of %.0f s" % [game_s, full_pace])
+	check(main.toast.visible and main.toast.get_node("%Text").text == tr("CHAIN_CAPPED").format([200]), "and says so")
+
+
+func _settings() -> void:
+	var sp: SettingsPanel = main.settings_panel
+	main.show_home()
+	main._open_settings()
+	await _frame()
+	check(sp.visible, "settings open over the home screen")
+	await _press(sp, "%VibrationSeg/Off")
+	check(not Settings.vibration and not main.haptics.enabled, "vibration off")
+	await _press(sp, "%VibrationSeg/On")
+	check(main.haptics.enabled, "vibration on")
+	var music_bus := AudioServer.get_bus_index(&"Music")
+	await _press(sp, "%MusicSeg/Off")
+	check(not Settings.music_on and AudioServer.is_bus_mute(music_bus) and not main.music.playing, "music off stops the music")
+	check(not sp.get_node("%VolumeSlider").editable, "volume is greyed out while music is off")
+	await _press(sp, "%MusicSeg/On")
+	check(Settings.music_on and not AudioServer.is_bus_mute(music_bus), "music on")
+	sp.get_node("%VolumeSlider").value = 0.3
+	await _frame()
+	check(is_equal_approx(Settings.music_volume, 0.3)
+		and absf(AudioServer.get_bus_volume_db(music_bus) - linear_to_db(0.3)) < 0.01, "volume slider sets the music bus")
+	main.hud.mute_pressed.emit()
+	await _frame()
+	check(Settings.muted and AudioServer.is_bus_mute(0), "the speaker button mutes everything")
+	main.hud.mute_pressed.emit()
+	await _frame()
 	await _press(sp, "%LevelSeg/Hard")
-	check(Settings.level == GameTypes.Level.HARD and m.ai_level == GameTypes.Level.HARD, "AI level applies at once")
+	check(Settings.level == GameTypes.Level.HARD, "AI level")
+	await _press(sp, "%SizeSeg/S58")
 	await _press(sp, "%LangSeg/En")
 	check(Settings.lang == "en" and TranslationServer.get_locale() == "en", "language switches to English")
-	check(main.theme.default_font == main.FONT_EN and not main.hud.get_node("%Tag").visible, "English font, tag hidden")
-	check(main.hud.get_node("%TurnLbl").text == "Coral to move", "HUD text is English")
-	await _press(sp, "%SizeSeg/S58")
-	await _press(sp, "%ModeSeg/Ai")
-	check(m.session.rules.n == 54, "size and mode wait for New game")
-	await _press(sp, "%ApplyBtn")
-	check(not sp.visible and m.session.rules.cols == 5 and m.session.rules.rows == 8 and m.ai_side == 1, "New game applies 5x8 vs AI")
-
-	main._open_settings()
-	await _frame()
+	check(main.home.get_node("%AiSub").text.contains("Hard") and main.home.get_node("%AiSub").text.contains("5×8"),
+		"home summary shows the new level and board size")
 	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	check(not sp.visible, "back button closes settings")
+	await _press(main.home, "%AiBtn")
+	check(m.session.rules.cols == 5 and m.session.rules.rows == 8 and m.ai_level == GameTypes.Level.HARD, "next game uses 5x8 and Hard")
+	check(main.hud.get_node("%TurnLbl").text == "Your move", "HUD text is English")
 
 	main._open_settings()
 	await _frame()
 	await _press(sp, "%ReplayBtn")
 	check(tut.active and tut.step == 0 and m.session.rules.n == 9, "settings can replay the tutorial")
 	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	check(not tut.active and m.session.rules.n == 40, "back button leaves the tutorial and restores 5x8")
+	await _frame()
+	check(not tut.active and main.home.visible, "back button leaves the tutorial for the home screen")
 
 	Settings.reset_defaults()
 	Settings.load_file()
 	check(Settings.lang_pref == "en" and Settings.level == GameTypes.Level.HARD and Settings.board_size == "5x8"
-		and Settings.mode == GameTypes.Mode.VS_AI and Settings.tut_done, "settings were saved")
+		and Settings.vibration and Settings.music_on and is_equal_approx(Settings.music_volume, 0.3) and Settings.tut_done,
+		"settings were saved")

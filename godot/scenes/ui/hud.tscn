@@ -3,85 +3,62 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_136eg"]
 [ext_resource type="Script" path="res://scripts/ui/icon_glyph.gd" id="2_oj5la"]
 [ext_resource type="Script" path="res://scripts/ui/octo_icon.gd" id="3_gss2c"]
-[ext_resource type="FontFile" path="res://assets/fonts/Baloo2.ttf" id="4_h022r"]
+[ext_resource type="FontVariation" path="res://ui/fonts/font_num.tres" id="4_h022r"]
 [ext_resource type="Script" path="res://scripts/ui/score_bar.gd" id="5_4jqwt"]
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_kicr4"]
-
-[sub_resource type="FontVariation" id="FontVariation_ru0to"]
-base_font = ExtResource("4_h022r")
-variation_opentype = {
-"wght": 800
-}
-
-[node name="Hud" type="VBoxContainer" unique_id=263689728]
+[node name="Hud" type="VBoxContainer" unique_id=487170864]
 theme_override_constants/separation = 20
 script = ExtResource("1_136eg")
 
-[node name="Header" type="HBoxContainer" parent="." unique_id=1059529278]
+[node name="Header" type="HBoxContainer" parent="." unique_id=1981712393]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Brand" type="Label" parent="Header" unique_id=42095252]
+[node name="Brand" type="Label" parent="Header" unique_id=1509591356]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 54
 theme_override_colors/font_color = Color(0.078431375, 0.24705882, 0.27450982, 1)
 text = "BRAND"
 
-[node name="Tag" type="PanelContainer" parent="Header" unique_id=1836184369]
+[node name="Tag" type="PanelContainer" parent="Header" unique_id=1322699975]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"Tag"
 
-[node name="Text" type="Label" parent="Header/Tag" unique_id=1302132445]
+[node name="Text" type="Label" parent="Header/Tag" unique_id=640693182]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.9647059, 0.9882353, 0.9843137, 1)
 text = "TAG"
 
-[node name="Spacer" type="Control" parent="Header" unique_id=27052483]
+[node name="Spacer" type="Control" parent="Header" unique_id=788866297]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ModeSegBar" type="PanelContainer" parent="Header" unique_id=1520679475]
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"SegBar"
-
-[node name="ModeSeg" type="HBoxContainer" parent="Header/ModeSegBar" unique_id=618100318]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="PvpBtn" type="Button" parent="Header/ModeSegBar/ModeSeg" unique_id=971566860]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"Seg"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_kicr4")
-text = "PVP"
-metadata/key = "pvp"
-
-[node name="AiBtn" type="Button" parent="Header/ModeSegBar/ModeSeg" unique_id=1602335656]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"Seg"
-toggle_mode = true
-button_group = SubResource("ButtonGroup_kicr4")
-text = "AI"
-metadata/key = "ai"
-
-[node name="MuteBtn" type="Button" parent="Header" unique_id=1023672416]
+[node name="HomeBtn" type="Button" parent="Header" unique_id=1593754790]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(76, 72)
 layout_mode = 2
 focus_mode = 0
 
-[node name="MuteGlyph" type="Control" parent="Header/MuteBtn" unique_id=2104292327]
+[node name="Glyph" type="Control" parent="Header/HomeBtn" unique_id=1357643763]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+mouse_filter = 2
+script = ExtResource("2_oj5la")
+kind = "home"
+
+[node name="MuteBtn" type="Button" parent="Header" unique_id=702956051]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 72)
+layout_mode = 2
+focus_mode = 0
+
+[node name="MuteGlyph" type="Control" parent="Header/MuteBtn" unique_id=123228173]
 unique_name_in_owner = true
 anchors_preset = 0
 anchor_right = 1.0
@@ -90,13 +67,13 @@ offset_bottom = -4.0
 mouse_filter = 2
 script = ExtResource("2_oj5la")
 
-[node name="SettingsBtn" type="Button" parent="Header" unique_id=25950513]
+[node name="SettingsBtn" type="Button" parent="Header" unique_id=304906097]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(76, 72)
 layout_mode = 2
 focus_mode = 0
 
-[node name="Glyph" type="Control" parent="Header/SettingsBtn" unique_id=1630263535]
+[node name="Glyph" type="Control" parent="Header/SettingsBtn" unique_id=1243451600]
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -105,39 +82,39 @@ mouse_filter = 2
 script = ExtResource("2_oj5la")
 kind = "settings"
 
-[node name="Score" type="HBoxContainer" parent="." unique_id=943575787]
+[node name="Score" type="HBoxContainer" parent="." unique_id=346449242]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="RedIcon" type="Control" parent="Score" unique_id=540026466]
+[node name="RedIcon" type="Control" parent="Score" unique_id=1289621301]
 custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_gss2c")
 
-[node name="RedCol" type="VBoxContainer" parent="Score" unique_id=239521154]
+[node name="RedCol" type="VBoxContainer" parent="Score" unique_id=101375884]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_constants/separation = -6
 
-[node name="RedN" type="Label" parent="Score/RedCol" unique_id=600103641]
+[node name="RedN" type="Label" parent="Score/RedCol" unique_id=1072104350]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontVariation_ru0to")
+theme_override_fonts/font = ExtResource("4_h022r")
 theme_override_font_sizes/font_size = 40
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "0"
 
-[node name="RedLbl" type="Label" parent="Score/RedCol" unique_id=1895235594]
+[node name="RedLbl" type="Label" parent="Score/RedCol" unique_id=1857652304]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
 
-[node name="Bar" type="Control" parent="Score" unique_id=359719723]
+[node name="Bar" type="Control" parent="Score" unique_id=174123114]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
@@ -146,22 +123,22 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("5_4jqwt")
 
-[node name="BlueCol" type="VBoxContainer" parent="Score" unique_id=910257887]
+[node name="BlueCol" type="VBoxContainer" parent="Score" unique_id=1886417519]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_constants/separation = -6
 
-[node name="BlueN" type="Label" parent="Score/BlueCol" unique_id=397830377]
+[node name="BlueN" type="Label" parent="Score/BlueCol" unique_id=1104830283]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
-theme_override_fonts/font = SubResource("FontVariation_ru0to")
+theme_override_fonts/font = ExtResource("4_h022r")
 theme_override_font_sizes/font_size = 40
 theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "0"
 horizontal_alignment = 2
 
-[node name="BlueLbl" type="Label" parent="Score/BlueCol" unique_id=1095819080]
+[node name="BlueLbl" type="Label" parent="Score/BlueCol" unique_id=854146129]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
@@ -169,7 +146,7 @@ theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
 horizontal_alignment = 2
 
-[node name="BlueIcon" type="Control" parent="Score" unique_id=1353191400]
+[node name="BlueIcon" type="Control" parent="Score" unique_id=1954308497]
 custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 size_flags_vertical = 4
@@ -177,21 +154,21 @@ mouse_filter = 2
 script = ExtResource("3_gss2c")
 player = 1
 
-[node name="TurnRow" type="HBoxContainer" parent="." unique_id=218766879]
+[node name="TurnRow" type="HBoxContainer" parent="." unique_id=154398354]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Pill" type="PanelContainer" parent="TurnRow" unique_id=1882659678]
+[node name="Pill" type="PanelContainer" parent="TurnRow" unique_id=2072817799]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Pill"
 
-[node name="Row" type="HBoxContainer" parent="TurnRow/Pill" unique_id=388474803]
+[node name="Row" type="HBoxContainer" parent="TurnRow/Pill" unique_id=372908393]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TurnIcon" type="Control" parent="TurnRow/Pill/Row" unique_id=954145144]
+[node name="TurnIcon" type="Control" parent="TurnRow/Pill/Row" unique_id=670551982]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
@@ -199,7 +176,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("3_gss2c")
 
-[node name="TurnLbl" type="Label" parent="TurnRow/Pill/Row" unique_id=260838492]
+[node name="TurnLbl" type="Label" parent="TurnRow/Pill/Row" unique_id=1146715655]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
@@ -210,13 +187,13 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="UndoBtn" type="Button" parent="TurnRow" unique_id=749149607]
+[node name="UndoBtn" type="Button" parent="TurnRow" unique_id=2144435899]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "UNDO"
 
-[node name="RestartBtn" type="Button" parent="TurnRow" unique_id=335978142]
+[node name="RestartBtn" type="Button" parent="TurnRow" unique_id=1170006848]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0

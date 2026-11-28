@@ -1,7 +1,8 @@
 extends Node
-## Dev preview: walks through the tutorial, switches to English and opens settings, so screens
-## can be captured with:
-##   godot --write-movie out/f.png --fixed-fps 30 --quit-after 235 res://tests/ui_preview.tscn
+## Dev preview for eyeballing screens with --write-movie (not a test):
+##   godot --write-movie out/f.png --fixed-fps 30 --quit-after 200 res://tests/ui_preview.tscn
+## f30 home (zh, with Continue), f75 settings (zh), f125 game vs AI, f175 home (en).
+## Uses scratch settings / save files, never the player's.
 
 var main: Control
 
@@ -11,25 +12,28 @@ func _wait(s: float) -> void:
 
 
 func _ready() -> void:
-	Settings.path = "user://preview_settings.cfg"  # never touch the player's settings
+	Settings.path = "user://preview_settings.cfg"
+	SaveGame.path = "user://preview_save.json"
+	Settings.reset_defaults()
+	Settings.tut_done = true
+	Settings.lang_pref = "zh"
+	Settings.apply_locale()
+	var ses := GameSession.new(9, 6)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for k in 12:
+		ses.play(ses.rules.ai_choose(ses.st, ses.cur, ses.moves, rng, GameTypes.Level.EASY))
+	SaveGame.write(ses, GameTypes.Mode.VS_AI, 1, GameTypes.Level.MEDIUM)
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	Settings.set_value("lang_pref", "zh")
-	main.tutorial.start()            # f30: capacities
-	await _wait(1.2)
-	main.tutorial.show_step(1)       # f45: corner target
-	await _wait(0.6)
-	main.tutorial.on_tap(0)
-	await _wait(0.9)                 # f80: corner burst, post text
-	main.tutorial.show_step(4)
-	await _wait(0.4)
-	main.tutorial.on_tap(3)          # capture + chain
-	await _wait(1.0)                 # f130
-	main.tutorial.show_step(6)       # f150: practice with hint
-	await _wait(0.7)
-	Settings.set_value("lang_pref", "en")  # f170: English practice
-	await _wait(0.7)
-	main._open_settings()            # f200: settings in English
-	await _wait(1.0)
+	await _wait(1.3)
+	main._open_settings()
+	await _wait(1.5)
 	main.settings_panel.hide()
-	Settings.set_value("lang_pref", "auto")
+	main.resume_game()
+	await _wait(1.6)
+	Settings.set_value("lang_pref", "en")
+	main.show_home()
+	await _wait(1.5)
+	SaveGame.clear()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))

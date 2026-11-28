@@ -42,18 +42,22 @@
 ```
 godot/
   scenes/main.tscn            组合根：Hud + Board + CoachCard + 各弹窗（在编辑器里改布局）
-  scenes/ui/*.tscn            hud / coach_card / win_dialog / settings_panel / toast
+  scenes/ui/*.tscn            home_screen / hud / coach_card / win_dialog / settings_panel / toast
   ui/theme.tres               主题：按钮、分段按钮、卡片等样式（类型变体 Primary / Seg / Card ...）
   ui/fonts/*.tres             中文 / 英文 / 数字字体（FontVariation）
   scripts/
     core/game_rules.gd        纯规则 + AI；play_move() 一次算完整步并记录每一波
-    core/game_session.gd      一局的状态：轮次、悔棋历史、胜负（无节点、无动画）
+    core/game_session.gd      一局的状态：轮次、先手方、悔棋历史、胜负；to_dict/from_dict 存档
+    core/save_game.gd         进行中的对局存到 user://savegame.json（每步之后），首页"继续游戏"读取
+    core/game_types.gd        枚举：模式、AI 难度、先后手
     game/match_controller.gd  走子、按波回放动画、AI 线程；取消只停动画，不会让棋盘停在半途
     game/tutorial.gd          新手引导（3×3 讲解 + 陪练练习赛），驱动 MatchController 和 CoachCard
     autoload/settings.gd      Settings 自动加载：偏好、存档、语言，变化时发 changed 信号
     board/board.gd            画棋盘、章鱼、特效、引导标记；点击 → 格子序号
     board/octo_art.gd         调色板 + 矢量章鱼
-    audio/sfx.gd              合成音效
+    audio/sfx.gd              合成音效（SFX 总线）
+    audio/music.gd            背景音乐（Music 总线，循环），音乐开关和音量在设置里
+    audio/haptics.gd          震动（爆炸、吃子、点错、获胜），设置里可关
     ui/*.gd                   各界面的视图脚本（只发信号/收数据）和小控件
     main.gd                   把以上连起来；安全区、返回键、贴图烘焙
   tests/run_all.sh            跑全部无头测试（打包脚本会先跑，失败就不打包）
@@ -63,6 +67,7 @@ godot/
   tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧肉眼检查界面
   tests/perf_probe.tscn       （需窗口）测空闲/设置页/连锁时的帧率和每帧绘制调用数
   tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
+  tools/make_music.py         生成背景音乐 assets/audio/ocean_lullaby.wav（C 大调、84 BPM、16 小节无缝循环）
 ```
 
 - 数据流：点击 → `MatchController.try_play()` → `GameSession.play()` 立即提交整步，返回 `MoveResult`（每一波的爆炸格、落点、被吃的格子、中间棋盘）→ 控制器按 0.2 秒一波回放给 Board。以后做"跳过动画"只需直接显示最终棋盘
@@ -70,6 +75,8 @@ godot/
 - 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`。场景里的静态文字直接写翻译键（如 `UNDO`），Godot 自动翻译；动态文字在代码里 `tr()`
 - 新手引导：`tutorial.gd` 的 `STEPS` 表；完成后写入 `Settings.tut_done`
 - 换成正式美术：在 `main.gd` 的 `_bake_textures()` 里把 `board.textures[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
+- 流程：首次启动 → 新手引导 → 练习赛赢了直接进人机对战；之后启动 → 首页（继续游戏 / 人机对战 / 双人同屏 / 教程 / 设置）。对局中返回键或首页按钮回首页，首页按返回键退出
+- 长连锁自动加速：前 4 波每波 0.2 秒，之后每波缩短到上一波的 86%，最快 0.04 秒（68 波从 13.6 秒降到 3.9 秒）；一次连锁最多 200 波，到了就停下并提示
 - 耗电：空闲时（只有章鱼在轻轻晃）限 30 帧，走子/AI 思考/特效期间 60 帧（`main.gd` 的 IDLE_FPS / ACTIVE_FPS）；弹窗盖住时棋盘和背景不重绘；HUD 图标和棋盘都用烘焙好的章鱼贴图
 - 开发用：`godot -- --autoplay` 让 AI 自己打自己（只在 debug 构建生效）
 
