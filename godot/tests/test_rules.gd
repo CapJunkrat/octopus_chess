@@ -16,6 +16,8 @@ func _init() -> void:
 	_test_critical_mass()
 	_test_corner_explosion()
 	_test_capture()
+	_test_play_move_matches_sim()
+	_test_session_undo()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12345
 	var wins := [0, 0]
@@ -68,6 +70,57 @@ func _test_capture() -> void:
 	var r := g.sim_move(st, 0, 0, 5)  # red corner explodes into blue cell 1
 	check(st.owner[1] == 0 and st.count[1] == 2, "captured cell converts and gains one")
 	check(not r["win"], "blue still has cell 7")
+
+
+## play_move (recorded, used by the game) must give exactly the same result as sim_move (AI fast path).
+func _test_play_move_matches_sim() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var checked := 0
+	for g in 30:
+		var rules := GameRules.new(9, 6)
+		var a := rules.new_state()
+		var p := 0
+		var moves := 0
+		while moves < 3000:
+			var legal: Array[int] = []
+			for k in rules.n:
+				if rules.is_legal(a, p, k):
+					legal.append(k)
+			var i: int = legal[rng.randi_range(0, legal.size() - 1)]
+			moves += 1
+			var b := a.copy()
+			var r := rules.sim_move(b, i, p, moves)
+			var res := rules.play_move(a, i, p, moves, true)
+			checked += 1
+			check(a.owner == b.owner and a.count == b.count, "play_move and sim_move boards differ")
+			check(res.won == r["win"] and res.waves.size() == r["waves"], "play_move and sim_move results differ")
+			if not res.waves.is_empty():
+				var last: GameRules.Wave = res.waves[-1]
+				check(last.post.owner == a.owner and last.post.count == a.count, "last wave must equal the final board")
+			if res.won:
+				break
+			p = 1 - p
+	print("play_move == sim_move on %d moves" % checked)
+
+
+func _test_session_undo() -> void:
+	var ses := GameSession.new(9, 6)
+	ses.play(0)  # red
+	var after_red := ses.st.copy()
+	ses.play(53)  # blue
+	ses.play(0)  # red corner bursts
+	check(ses.moves == 3 and ses.cur == 1, "session counts moves and turns")
+	check(ses.undo(0) and ses.cur == 0 and ses.moves == 2, "undo to red's turn rolls back one red move")
+	check(ses.undo(0) and ses.moves == 0 and ses.st.count[0] == 0, "undo to red's turn skips blue's move")
+	check(not ses.undo(), "nothing left to undo")
+	ses.play(0)
+	check(ses.st.owner == after_red.owner and ses.st.count == after_red.count, "replaying after undo gives the same board")
+	var lesson := GameSession.new(3, 3, false)
+	lesson.load_seed([[3, 0, 2], [4, 1, 2], [0, 1, 1]])
+	lesson.moves = 5
+	var res := lesson.play(3)
+	check(not res.won and not lesson.over, "lessons never end on a capture")
 
 
 func _play(rows: int, cols: int, ai: Array, rng: RandomNumberGenerator) -> int:

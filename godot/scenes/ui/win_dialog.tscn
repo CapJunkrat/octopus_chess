@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/win_dialog.gd" id="1_anebs"]
+[ext_resource type="Script" path="res://scripts/ui/octo_icon.gd" id="2_y0mro"]
+
+[node name="WinDialog" type="Control" unique_id=29986319]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_anebs")
+
+[node name="Veil" type="ColorRect" parent="." unique_id=1860614420]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.055, 0.19, 0.21, 0.55)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1888905071]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center" unique_id=847946783]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="Content" type="VBoxContainer" parent="Center/Card" unique_id=2112049292]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Icon" type="Control" parent="Center/Card/Content" unique_id=1084681459]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 220)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_y0mro")
+bob = true
+
+[node name="Title" type="Label" parent="Center/Card/Content" unique_id=2132358725]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Stats" type="Label" parent="Center/Card/Content" unique_id=249784247]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Content" unique_id=1404762567]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="PrimaryBtn" type="Button" parent="Center/Card/Content/Buttons" unique_id=2015603322]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Primary"
+
+[node name="SecondaryBtn" type="Button" parent="Center/Card/Content/Buttons" unique_id=1425249914]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0

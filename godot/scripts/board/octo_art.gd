@@ -26,7 +26,6 @@ const BODY := [RED, BLUE]
 const DARK := [RED_D, BLUE_D]
 const TINT := [RED_T, BLUE_T]
 const GLOW := [Color(1.0, 0.42, 0.37, 0.45), Color(0.24, 0.48, 0.92, 0.45)]
-const NAMES := ["珊瑚红", "深海蓝"]
 
 const TENTACLES := [
 	[Vector2(30, 60), Vector2(22, 72), Vector2(14, 70), Vector2(9, 80)],

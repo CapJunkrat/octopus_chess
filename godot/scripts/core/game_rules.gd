@@ -114,7 +114,54 @@ func apply_hits(st: State, p: int, hits: PackedInt32Array) -> Dictionary:
 	return flipped
 
 
-## Plays a whole move without animation. moves_after = total placements including this one.
+## One recorded wave of a chain reaction, for replaying as animation.
+class Wave:
+	var boom: PackedInt32Array  ## cells that burst this wave
+	var hits: PackedInt32Array  ## one entry per octopus sent (cells may repeat)
+	var flipped: Dictionary     ## cells captured from the opponent (keys)
+	var mid: State              ## board after the bursting cells lost their octopi
+	var post: State             ## board after the octopi landed
+
+
+## A whole move, computed at once: the presenter only replays it.
+class MoveResult:
+	var cell: int
+	var player: int
+	var placed: State           ## board right after the octopus was added
+	var waves: Array[Wave] = []
+	var won := false            ## the chain was cut short because the opponent was wiped out
+
+
+## Plays cell i for player p on `st` (mutated to the final board) and records every wave.
+## Same rules as sim_move; with check_win the chain stops at the wave that wipes out the opponent.
+func play_move(st: State, i: int, p: int, moves_after: int, check_win := true) -> MoveResult:
+	var res := MoveResult.new()
+	res.cell = i
+	res.player = p
+	st.owner[i] = p
+	st.count[i] += 1
+	res.placed = st.copy()
+	var frontier := PackedInt32Array([i])
+	while res.waves.size() < MAX_WAVE:
+		var s := wave_step(st, frontier)
+		if s.is_empty():
+			break
+		var w := Wave.new()
+		w.boom = s["boom"]
+		w.hits = s["hits"]
+		w.mid = st.copy()
+		w.flipped = apply_hits(st, p, w.hits)
+		w.post = st.copy()
+		res.waves.append(w)
+		if check_win and moves_after >= 2 and not has_any(st, 1 - p):
+			res.won = true
+			break
+		frontier = w.boom + w.hits
+	return res
+
+
+## Plays a whole move without animation or recording (fast path for the AI).
+## moves_after = total placements including this one.
 func sim_move(st: State, i: int, p: int, moves_after: int) -> Dictionary:
 	st.owner[i] = p
 	st.count[i] += 1

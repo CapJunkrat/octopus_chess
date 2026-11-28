@@ -1,0 +1,14 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/ZCOOLKuaiLe-Regular.ttf" id="1_tad5b"]
+[ext_resource type="FontFile" path="res://assets/fonts/Baloo2.ttf" id="2_yqy5x"]
+
+[sub_resource type="FontVariation" id="FontVariation_ru0to"]
+base_font = ExtResource("2_yqy5x")
+variation_opentype = {
+"wght": 800
+}
+
+[resource]
+fallbacks = Array[Font]([SubResource("FontVariation_ru0to")])
+base_font = ExtResource("1_tad5b")

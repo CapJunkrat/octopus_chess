@@ -1,0 +1,11 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Baloo2.ttf" id="1_f3bmd"]
+[ext_resource type="FontFile" path="res://assets/fonts/ZCOOLKuaiLe-Regular.ttf" id="2_1anvu"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_1anvu")])
+base_font = ExtResource("1_f3bmd")
+variation_opentype = {
+"wght": 650
+}

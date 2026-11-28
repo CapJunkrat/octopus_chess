@@ -80,6 +80,11 @@ func set_state(p_st: GameRules.State) -> void:
 	_anim_kind.fill(Anim.NONE)
 
 
+## Swaps the displayed board without touching running effects (used while replaying waves).
+func show_state(p_st: GameRules.State) -> void:
+	st = p_st
+
+
 func clear_marks() -> void:
 	target_cell = -1
 	target_label = ""
@@ -417,7 +422,7 @@ func _draw_fx(base: Vector2) -> void:
 		var wp := cell_px * 0.5 * sc
 		_draw_octo(Transform2D(0.0, base) * Transform2D(rot, pos), Rect2(Vector2(-wp, -wp) * 0.5, Vector2(wp, wp)), f["p"], false)
 
-	# "连锁 ×N" banner
+	# "Chain ×N" banner (COMBO in i18n/strings.csv)
 	var cu := (_time - _combo_t0) / 0.7
 	if cu >= 0.0 and cu < 1.0 and font:
 		var alpha := 1.0
@@ -431,7 +436,7 @@ func _draw_fx(base: Vector2) -> void:
 		else:
 			alpha = 1.0 - (cu - 0.7) / 0.3
 			dy = -cell_px * 0.4 * (cu - 0.7) / 0.3
-		var text := "连锁 ×%d" % _combo_wave
+		var text := tr("COMBO").format([_combo_wave])
 		var fs := int(minf(28.0 + _combo_wave * 3.0, 54.0) * 2.0)
 		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var center := _origin + grid_size() * 0.5 + Vector2(0, dy)

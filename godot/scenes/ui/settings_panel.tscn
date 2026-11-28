@@ -1,0 +1,298 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="1_dbor5"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_qm286"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_i3lpr"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_5qqek"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_bbxxw"]
+
+[node name="SettingsPanel" type="Control" unique_id=1263734892]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_dbor5")
+
+[node name="Veil" type="ColorRect" parent="." unique_id=1322838455]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.055, 0.19, 0.21, 0.55)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1861913752]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Center" unique_id=1548275506]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Card" unique_id=2066340598]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Center/Card/Scroll" unique_id=1274451855]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 26
+
+[node name="Title" type="Label" parent="Center/Card/Scroll/Content" unique_id=507569371]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="DifficultyField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1936188990]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=519562611]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "DIFFICULTY"
+
+[node name="LevelSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=1872368006]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="LevelSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar" unique_id=2081888614]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Easy" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=293697817]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_qm286")
+text = "EASY"
+metadata/key = "easy"
+
+[node name="Medium" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=1384535588]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_qm286")
+text = "MEDIUM"
+metadata/key = "medium"
+
+[node name="Hard" type="Button" parent="Center/Card/Scroll/Content/DifficultyField/LevelSegBar/LevelSeg" unique_id=1650834119]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_qm286")
+text = "HARD"
+metadata/key = "hard"
+
+[node name="LanguageField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1669095843]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/LanguageField" unique_id=261312067]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "LANGUAGE"
+
+[node name="LangSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/LanguageField" unique_id=1470869269]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="LangSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar" unique_id=311663074]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Auto" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1393889451]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_i3lpr")
+text = "LANG_AUTO"
+metadata/key = "auto"
+
+[node name="Zh" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=1637628860]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_i3lpr")
+text = "中文"
+metadata/key = "zh"
+
+[node name="En" type="Button" parent="Center/Card/Scroll/Content/LanguageField/LangSegBar/LangSeg" unique_id=82927600]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_i3lpr")
+text = "English"
+metadata/key = "en"
+
+[node name="Divider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=759384455]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
+
+[node name="BoardSizeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=298130091]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1934757335]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "BOARD_SIZE"
+
+[node name="SizeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1582532305]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="SizeSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar" unique_id=871063876]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="S58" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=1866154542]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_5qqek")
+text = "5×8"
+metadata/key = "5x8"
+
+[node name="S69" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=222762475]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_5qqek")
+text = "6×9"
+metadata/key = "6x9"
+
+[node name="S812" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=468128142]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_5qqek")
+text = "8×12"
+metadata/key = "8x12"
+
+[node name="ModeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=403119058]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Center/Card/Scroll/Content/ModeField" unique_id=1867065236]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "MODE"
+
+[node name="ModeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/ModeField" unique_id=1962089966]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegBar"
+
+[node name="ModeSeg" type="HBoxContainer" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar" unique_id=194439259]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Pvp" type="Button" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar/ModeSeg" unique_id=2053555749]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_bbxxw")
+text = "PVP_LONG"
+metadata/key = "pvp"
+
+[node name="Ai" type="Button" parent="Center/Card/Scroll/Content/ModeField/ModeSegBar/ModeSeg" unique_id=1147358996]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Seg"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_bbxxw")
+text = "AI_LONG"
+metadata/key = "ai"
+
+[node name="Note" type="Label" parent="Center/Card/Scroll/Content" unique_id=1362335638]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "APPLY_NOTE"
+autowrap_mode = 3
+
+[node name="ApplyBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=998888530]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Primary"
+text = "APPLY"
+
+[node name="@ColorRect@8" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=185864750]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
+
+[node name="RulesBox" type="PanelContainer" parent="Center/Card/Scroll/Content" unique_id=673942141]
+layout_mode = 2
+theme_type_variation = &"RulesBox"
+
+[node name="Col" type="VBoxContainer" parent="Center/Card/Scroll/Content/RulesBox" unique_id=2080405545]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RulesTitle" type="Label" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=626791888]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+text = "RULES_TITLE"
+
+[node name="RulesText" type="RichTextLabel" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=1922553179]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 23
+theme_override_colors/default_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="ReplayBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1941493517]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "REPLAY_TUT"
+
+[node name="CloseBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1369122068]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "CLOSE"

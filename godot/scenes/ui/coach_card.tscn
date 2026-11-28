@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/coach_card.gd" id="1_yh16r"]
+[ext_resource type="Script" path="res://scripts/ui/mini_grid.gd" id="2_s1q7b"]
+[ext_resource type="FontFile" path="res://assets/fonts/Baloo2.ttf" id="3_viuoi"]
+[ext_resource type="Script" path="res://scripts/ui/step_dots.gd" id="4_ssrii"]
+
+[sub_resource type="FontVariation" id="FontVariation_ru0to"]
+base_font = ExtResource("3_viuoi")
+variation_opentype = {
+"wght": 800
+}
+
+[node name="CoachCard" type="PanelContainer" unique_id=1160334754]
+visible = false
+theme_type_variation = &"CoachPanel"
+script = ExtResource("1_yh16r")
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=1840371756]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Content" unique_id=1741305942]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.078431375, 0.24705882, 0.27450982, 1)
+autowrap_mode = 3
+
+[node name="Chips" type="HBoxContainer" parent="Content" unique_id=335543106]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Chip2" type="PanelContainer" parent="Content/Chips" unique_id=903779667]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Chip"
+
+[node name="Col" type="VBoxContainer" parent="Content/Chips/Chip2" unique_id=145924854]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Mini" type="Control" parent="Content/Chips/Chip2/Col" unique_id=1027644509]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_s1q7b")
+
+[node name="Num" type="Label" parent="Content/Chips/Chip2/Col" unique_id=1139145032]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_ru0to")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.7764706, 0.24705882, 0.21568628, 1)
+text = "2"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Chips/Chip2/Col" unique_id=892622265]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "CAP_2"
+horizontal_alignment = 1
+
+[node name="Chip3" type="PanelContainer" parent="Content/Chips" unique_id=1327081044]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Chip"
+
+[node name="Col" type="VBoxContainer" parent="Content/Chips/Chip3" unique_id=1413764119]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Mini" type="Control" parent="Content/Chips/Chip3/Col" unique_id=94423832]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_s1q7b")
+lit = 1
+
+[node name="Num" type="Label" parent="Content/Chips/Chip3/Col" unique_id=1581463544]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_ru0to")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.7764706, 0.24705882, 0.21568628, 1)
+text = "3"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Chips/Chip3/Col" unique_id=494128223]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "CAP_3"
+horizontal_alignment = 1
+
+[node name="Chip4" type="PanelContainer" parent="Content/Chips" unique_id=440373011]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Chip"
+
+[node name="Col" type="VBoxContainer" parent="Content/Chips/Chip4" unique_id=594546316]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Mini" type="Control" parent="Content/Chips/Chip4/Col" unique_id=1327977215]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_s1q7b")
+lit = 4
+
+[node name="Num" type="Label" parent="Content/Chips/Chip4/Col" unique_id=1754894006]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_ru0to")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.7764706, 0.24705882, 0.21568628, 1)
+text = "4"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="Content/Chips/Chip4/Col" unique_id=668959547]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
+text = "CAP_4"
+horizontal_alignment = 1
+
+[node name="Body" type="RichTextLabel" parent="Content" unique_id=167063903]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 27
+theme_override_colors/default_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="Foot" type="HBoxContainer" parent="Content" unique_id=561384307]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Dots" type="Control" parent="Content/Foot" unique_id=62990708]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("4_ssrii")
+
+[node name="Spacer" type="Control" parent="Content/Foot" unique_id=1567304861]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SkipBtn" type="Button" parent="Content/Foot" unique_id=908875068]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Link"
+text = "SKIP"
+
+[node name="NextBtn" type="Button" parent="Content/Foot" unique_id=1336968320]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Primary"

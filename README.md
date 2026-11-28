@@ -39,21 +39,34 @@
 
 ## Godot 工程（`godot/`，Godot 4.7.2，GL Compatibility）
 
-| 文件 | 作用 |
-|---|---|
-| `scripts/game_rules.gd` | 纯规则 + AI（`GameRules`），从 Web 版 engine 一比一移植，AI 在工作线程里算 |
-| `scripts/board.gd` | 画棋盘、章鱼、抖动/弹跳/翻面、飞行章鱼、墨汁水滴、连锁横幅、震屏；点击 → 格子序号 |
-| `scripts/main.gd` | 回合流程（按波次 `await` 0.2s）、胜负判定、悔棋、HUD、设置/胜利弹窗、Android 返回键 |
-| `scripts/octo_art.gd` | 调色板 + 矢量 Q 版章鱼（普通脸 / 紧张脸），启动时烘焙成贴图 |
-| `scripts/sfx.gd` | 合成音效（落子水泡、逐波升调的"啵"、同化、胜利琶音） |
-| `scripts/widgets.gd` | 比分条、图标、海水背景等小控件 |
-| `tests/test_rules.gd` | 无头规则测试：`godot --headless --script res://tests/test_rules.gd` |
+```
+godot/
+  scenes/main.tscn            组合根：Hud + Board + CoachCard + 各弹窗（在编辑器里改布局）
+  scenes/ui/*.tscn            hud / coach_card / win_dialog / settings_panel / toast
+  ui/theme.tres               主题：按钮、分段按钮、卡片等样式（类型变体 Primary / Seg / Card ...）
+  ui/fonts/*.tres             中文 / 英文 / 数字字体（FontVariation）
+  scripts/
+    core/game_rules.gd        纯规则 + AI；play_move() 一次算完整步并记录每一波
+    core/game_session.gd      一局的状态：轮次、悔棋历史、胜负（无节点、无动画）
+    game/match_controller.gd  走子、按波回放动画、AI 线程；取消只停动画，不会让棋盘停在半途
+    game/tutorial.gd          新手引导（3×3 讲解 + 陪练练习赛），驱动 MatchController 和 CoachCard
+    autoload/settings.gd      Settings 自动加载：偏好、存档、语言，变化时发 changed 信号
+    board/board.gd            画棋盘、章鱼、特效、引导标记；点击 → 格子序号
+    board/octo_art.gd         调色板 + 矢量章鱼
+    audio/sfx.gd              合成音效
+    ui/*.gd                   各界面的视图脚本（只发信号/收数据）和小控件
+    main.gd                   把以上连起来；安全区、返回键、贴图烘焙
+  tests/test_rules.gd         无头测试：godot --headless --script res://tests/test_rules.gd
+  tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧检查界面
+  tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
+```
 
+- 数据流：点击 → `MatchController.try_play()` → `GameSession.play()` 立即提交整步，返回 `MoveResult`（每一波的爆炸格、落点、被吃的格子、中间棋盘）→ 控制器按 0.2 秒一波回放给 Board。以后做"跳过动画"只需直接显示最终棋盘
 - AI 难度：`GameRules.ai_choose(..., level)`，`easy / medium / hard`，以及新手练习赛专用的 `tutor`（故意让玩家赢）
-- 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`（Godot 自动导入成翻译）；启动时按系统语言选中/英，设置里可切换
-- 新手引导：`main.gd` 的 `TUT` 表，3×3 棋盘 6 步讲解 + 1 局对 `tutor` AI 的练习赛；完成后写入 `user://settings.cfg` 的 `tut_done`
+- 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`。场景里的静态文字直接写翻译键（如 `UNDO`），Godot 自动翻译；动态文字在代码里 `tr()`
+- 新手引导：`tutorial.gd` 的 `STEPS` 表；完成后写入 `Settings.tut_done`
 - 换成正式美术：在 `main.gd` 的 `_bake_textures()` 里把 `board.textures[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
-- 开发用：`godot -- --autoplay` 让 AI 自己打自己，方便看动画
+- 开发用：`godot -- --autoplay` 让 AI 自己打自己（只在 debug 构建生效）
 
 ### 打包 APK
 

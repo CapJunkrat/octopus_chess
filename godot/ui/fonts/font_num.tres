@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Baloo2.ttf" id="1_ldmg8"]
+
+[resource]
+base_font = ExtResource("1_ldmg8")
+variation_opentype = {
+"wght": 800
+}
