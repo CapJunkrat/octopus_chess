@@ -22,7 +22,7 @@ var view: GameRules.State
 var phase := Phase.IDLE
 var mover := 0                  ## whose move is being replayed
 var ai_side := -1               ## -1 = no AI
-var ai_level := "medium"
+var ai_level := GameTypes.Level.MEDIUM
 var autoplay := false           ## dev: the AI plays both sides
 
 var _token := 0                 ## bumped to cancel a replay or a pending AI move

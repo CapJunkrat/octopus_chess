@@ -67,7 +67,7 @@ func show_step(k: int) -> void:
 	var session := GameSession.new(3, 3, practice)  # lessons never end the game on a capture
 	session.load_seed(s.get("seed", []))
 	match_ctl.ai_side = 1 if practice else -1
-	match_ctl.ai_level = "tutor"
+	match_ctl.ai_level = GameTypes.Level.TUTOR
 	board.clear_marks()
 	match_ctl.start(session)
 	if s.has("target"):

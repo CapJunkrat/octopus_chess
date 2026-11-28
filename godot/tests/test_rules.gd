@@ -32,14 +32,17 @@ func _init() -> void:
 	check(wins[1] >= 10, "AI should beat random play almost always")
 	_time_ai(12, 8, rng)
 	_time_ai(9, 6, rng)
-	var ladder := [["easy", "random", 30], ["medium", "easy", 30], ["hard", "medium", 20]]
+	var L := GameTypes.Level
+	var ladder := [[L.EASY, -1, 30], [L.MEDIUM, L.EASY, 30], [L.HARD, L.MEDIUM, 20]]
 	for m in ladder:
 		var w := 0
 		for g in m[2]:
 			if _duel(m[0], m[1], g % 2, rng) == 0:
 				w += 1
-		print("%s vs %s: %d/%d" % [m[0], m[1], w, m[2]])
-		check(w > m[2] * 0.6, "%s should beat %s" % [m[0], m[1]])
+		var na: String = GameTypes.LEVEL_KEYS[m[0]]
+		var nb: String = GameTypes.LEVEL_KEYS[m[1]] if m[1] >= 0 else "random"
+		print("%s vs %s: %d/%d" % [na, nb, w, m[2]])
+		check(w > m[2] * 0.6, "%s should beat %s" % [na, nb])
 	_test_practice(rng)
 	print("FAILURES: ", failures)
 	quit(1 if failures > 0 else 0)
@@ -131,7 +134,7 @@ func _play(rows: int, cols: int, ai: Array, rng: RandomNumberGenerator) -> int:
 	while moves < 3000:
 		var i: int
 		if ai[p]:
-			i = g.ai_choose(st, p, moves, rng, "hard")
+			i = g.ai_choose(st, p, moves, rng, GameTypes.Level.HARD)
 		else:
 			var legal: Array[int] = []
 			for k in g.n:
@@ -154,8 +157,8 @@ func _play(rows: int, cols: int, ai: Array, rng: RandomNumberGenerator) -> int:
 	return 0
 
 
-## Returns the winning side; side 0 plays level a, side 1 plays level b, `first` moves first.
-func _duel(a: String, b: String, first: int, rng: RandomNumberGenerator) -> int:
+## Returns the winning side; side 0 plays level a, side 1 plays level b (-1 = random), `first` moves first.
+func _duel(a: int, b: int, first: int, rng: RandomNumberGenerator) -> int:
 	var g := GameRules.new(9, 6)
 	var st := g.new_state()
 	var lv := [a, b]
@@ -163,7 +166,7 @@ func _duel(a: String, b: String, first: int, rng: RandomNumberGenerator) -> int:
 	var moves := 0
 	while moves < 3000:
 		var i: int
-		if lv[p] == "random":
+		if lv[p] < 0:
 			var legal: Array[int] = []
 			for k in g.n:
 				if g.is_legal(st, p, k):
@@ -196,7 +199,7 @@ func _test_practice(rng: RandomNumberGenerator) -> void:
 						legal.append(k)
 				i = legal[rng.randi_range(0, legal.size() - 1)]
 			else:
-				i = g.ai_choose(st, 1, moves, rng, "tutor")
+				i = g.ai_choose(st, 1, moves, rng, GameTypes.Level.TUTOR)
 			moves += 1
 			if g.sim_move(st, i, p, moves)["win"]:
 				if p == 0:
@@ -216,7 +219,7 @@ func _time_ai(rows: int, cols: int, rng: RandomNumberGenerator) -> void:
 	var worst := 0
 	for step in g.n * 2:
 		var t := Time.get_ticks_usec()
-		var i := g.ai_choose(st, p, moves, rng, "hard")
+		var i := g.ai_choose(st, p, moves, rng, GameTypes.Level.HARD)
 		worst = maxi(worst, Time.get_ticks_usec() - t)
 		moves += 1
 		if g.sim_move(st, i, p, moves)["win"]:

@@ -40,9 +40,9 @@ func _init() -> void:
 			used[r.get_string(1)] = f
 		for r in key_string.search_all(text):
 			used[r.get_string(1)] = f
-	var level_keys := RegEx.create_from_string("\"[a-z]+\": \"([A-Z]+)\"")
-	for r in level_keys.search_all(FileAccess.get_file_as_string("res://scripts/autoload/settings.gd")):
-		used[r.get_string(1)] = "settings.gd LEVEL_KEYS"
+	var level_names := RegEx.create_from_string("Level\\.[A-Z]+: \"([A-Z]+)\"")
+	for r in level_names.search_all(FileAccess.get_file_as_string("res://scripts/core/game_types.gd")):
+		used[r.get_string(1)] = "GameTypes.LEVEL_NAMES"
 	var scene_text := RegEx.create_from_string("(?m)^text = \"(%s)\"$" % KEY)
 	for f in _files("res://scenes", ".tscn"):
 		for r in scene_text.search_all(FileAccess.get_file_as_string(f)):

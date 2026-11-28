@@ -140,7 +140,7 @@ func _tutorial_lessons() -> void:
 
 
 func _practice_game() -> void:
-	check(tut.practice and m.ai_side == 1 and m.ai_level == "tutor", "practice game is vs the tutor AI")
+	check(tut.practice and m.ai_side == 1 and m.ai_level == GameTypes.Level.TUTOR, "practice game is vs the tutor AI")
 	var result := {"winner": -1}
 	m.game_over.connect(func(w: int) -> void: result["winner"] = w, CONNECT_ONE_SHOT)
 	for turn in 30:
@@ -161,7 +161,7 @@ func _practice_game() -> void:
 	await _press(main.win_dialog, "%PrimaryBtn")
 	check(not tut.active and Settings.tut_done, "tutorial is finished and remembered")
 	check(not tut.coach.visible and not main.board.show_cap, "tutorial marks are gone")
-	check(m.session.rules.n == 54 and m.ai_side == 1 and m.ai_level == "medium", "a 6x9 game vs the medium AI starts")
+	check(m.session.rules.n == 54 and m.ai_side == 1 and m.ai_level == GameTypes.Level.MEDIUM, "a 6x9 game vs the medium AI starts")
 
 
 func _game_vs_ai() -> void:
@@ -189,7 +189,7 @@ func _game_vs_ai() -> void:
 func _two_players() -> void:
 	var hud: Hud = main.hud
 	await _press(hud, "%PvpBtn")
-	check(Settings.mode == "pvp" and m.ai_side == -1 and m.session.moves == 0, "switching to 2 players starts a new game")
+	check(Settings.mode == GameTypes.Mode.TWO_PLAYER and m.ai_side == -1 and m.session.moves == 0, "switching to 2 players starts a new game")
 	await _tap_and_settle(0, 1)
 	check(m.session.cur == 1, "blue's turn")
 	await _tap_and_settle(53, 2)
@@ -221,7 +221,7 @@ func _settings_and_language() -> void:
 	await _frame()
 	check(sp.visible, "settings open")
 	await _press(sp, "%LevelSeg/Hard")
-	check(Settings.level == "hard" and m.ai_level == "hard", "AI level applies at once")
+	check(Settings.level == GameTypes.Level.HARD and m.ai_level == GameTypes.Level.HARD, "AI level applies at once")
 	await _press(sp, "%LangSeg/En")
 	check(Settings.lang == "en" and TranslationServer.get_locale() == "en", "language switches to English")
 	check(main.theme.default_font == main.FONT_EN and not main.hud.get_node("%Tag").visible, "English font, tag hidden")
@@ -246,5 +246,5 @@ func _settings_and_language() -> void:
 
 	Settings.reset_defaults()
 	Settings.load_file()
-	check(Settings.lang_pref == "en" and Settings.level == "hard" and Settings.board_size == "5x8"
-		and Settings.mode == "ai" and Settings.tut_done, "settings were saved")
+	check(Settings.lang_pref == "en" and Settings.level == GameTypes.Level.HARD and Settings.board_size == "5x8"
+		and Settings.mode == GameTypes.Mode.VS_AI and Settings.tut_done, "settings were saved")

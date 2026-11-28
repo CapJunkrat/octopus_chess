@@ -41,7 +41,7 @@ func _ready() -> void:
 		_toast(tr("NEW_ROUND")))
 	win_dialog.primary_pressed.connect(_on_win_primary)
 	win_dialog.secondary_pressed.connect(_on_win_secondary)
-	settings_panel.level_picked.connect(func(l: String) -> void: Settings.set_value("level", l))
+	settings_panel.level_picked.connect(func(l: GameTypes.Level) -> void: Settings.set_value("level", l))
 	settings_panel.lang_picked.connect(func(l: String) -> void: Settings.set_value("lang_pref", l))
 	settings_panel.apply_requested.connect(_on_apply_settings)
 	settings_panel.replay_tutorial.connect(func() -> void:
@@ -82,7 +82,7 @@ func new_game() -> void:
 		tutorial.stop()  # emits finished -> _on_tutorial_finished -> new_game()
 		return
 	var d := Settings.dims()
-	match_ctl.ai_side = 1 if Settings.mode == "ai" else -1
+	match_ctl.ai_side = 1 if Settings.mode == GameTypes.Mode.VS_AI else -1
 	match_ctl.ai_level = Settings.level
 	win_dialog.hide()
 	match_ctl.start(GameSession.new(d.y, d.x))
@@ -130,21 +130,21 @@ func _on_tutorial_finished(completed: bool) -> void:
 		_toast(tr("TUT_DONE_TOAST"))
 
 
-func _on_mode_picked(m: String) -> void:
+func _on_mode_picked(m: GameTypes.Mode) -> void:
 	if m == Settings.mode:
 		return
 	Settings.set_value("mode", m)
 	new_game()
-	_toast(tr("TOAST_AI").format([Settings.level_name()]) if m == "ai" else tr("TOAST_PVP"))
+	_toast(tr("TOAST_AI").format([Settings.level_name()]) if m == GameTypes.Mode.VS_AI else tr("TOAST_PVP"))
 
 
-func _on_apply_settings(board_size: String, mode: String) -> void:
+func _on_apply_settings(board_size: String, mode: GameTypes.Mode) -> void:
 	Settings.set_value("board_size", board_size)
 	Settings.set_value("mode", mode)
 	settings_panel.hide()
 	new_game()
 	var d := Settings.dims()
-	var what := "%s · %s" % [tr("AI_LONG"), Settings.level_name()] if mode == "ai" else tr("PVP_LONG")
+	var what := "%s · %s" % [tr("AI_LONG"), Settings.level_name()] if mode == GameTypes.Mode.VS_AI else tr("PVP_LONG")
 	_toast(tr("SIZE_TOAST").format([d.x, d.y, what]))
 
 

@@ -182,20 +182,21 @@ func sim_move(st: State, i: int, p: int, moves_after: int) -> Dictionary:
 
 
 ## Heuristic AI. level:
-##   "easy"   - 40% of moves are random; otherwise greedy on captures with lots of noise, ignores danger.
-##   "medium" - full one-move heuristic (captures, corners/edges, danger, charging), no look-ahead.
-##   "hard"   - medium + checks the opponent's best reply for the top candidates.
-##   "tutor"  - tutorial practice partner that is built to lose (see _tutor_choose).
-func ai_choose(st: State, p: int, moves_so_far: int, rng: RandomNumberGenerator, level := "hard") -> int:
+##   EASY   - 40% of moves are random; otherwise greedy on captures with lots of noise, ignores danger.
+##   MEDIUM - full one-move heuristic (captures, corners/edges, danger, charging), no look-ahead.
+##   HARD   - MEDIUM + checks the opponent's best reply for the top candidates.
+##   TUTOR  - tutorial practice partner that is built to lose (see _tutor_choose).
+func ai_choose(st: State, p: int, moves_so_far: int, rng: RandomNumberGenerator,
+		level := GameTypes.Level.HARD) -> int:
 	var cells := PackedInt32Array()
 	for i in n:
 		if is_legal(st, p, i):
 			cells.append(i)
 	if cells.is_empty():
 		return -1
-	if level == "tutor":
+	if level == GameTypes.Level.TUTOR:
 		return _tutor_choose(st, p, moves_so_far, cells, rng)
-	if level == "easy" and rng.randf() < 0.4:
+	if level == GameTypes.Level.EASY and rng.randf() < 0.4:
 		return cells[rng.randi_range(0, cells.size() - 1)]
 
 	var q := 1 - p
@@ -208,7 +209,7 @@ func ai_choose(st: State, p: int, moves_so_far: int, rng: RandomNumberGenerator,
 			return i
 		# 1. captures through chain reactions (eating enemy charged cells)
 		var score := (en_before - total(s1, q)) * 12.0 + float(r["waves"]) * 1.5
-		if level == "easy":
+		if level == GameTypes.Level.EASY:
 			score += rng.randf() * 30.0
 		else:
 			# 2. corners and edges first
@@ -226,10 +227,10 @@ func ai_choose(st: State, p: int, moves_so_far: int, rng: RandomNumberGenerator,
 					score -= 8.0 + s1.count[i] * 4.0
 				elif s1.count[i] == k - 1:
 					score += 4.0
-			score += rng.randf() * (2.0 if level == "hard" else 5.0)
+			score += rng.randf() * (2.0 if level == GameTypes.Level.HARD else 5.0)
 		cands.append([score, i, s1])
 	cands.sort_custom(func(a, b): return a[0] > b[0])
-	if level != "hard":
+	if level != GameTypes.Level.HARD:
 		return cands[0][1]
 
 	# hard: look at the opponent's best punish for the strongest candidates

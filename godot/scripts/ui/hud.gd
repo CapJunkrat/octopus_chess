@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Top of the screen: title, mode switch, mute / settings, score bar, turn pill, undo / restart.
 ## A pure view: it emits signals and Main pushes state into it. Layout lives in scenes/ui/hud.tscn.
 
-signal mode_picked(mode: String)
+signal mode_picked(mode: GameTypes.Mode)
 signal mute_pressed
 signal settings_pressed
 signal undo_pressed
@@ -34,8 +34,8 @@ func _ready() -> void:
 	# own copy of the pill style so its border can follow the turn colour
 	_pill_sb = (_pill.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
 	_pill.add_theme_stylebox_override("panel", _pill_sb)
-	_pvp.pressed.connect(func() -> void: mode_picked.emit("pvp"))
-	_ai.pressed.connect(func() -> void: mode_picked.emit("ai"))
+	_pvp.pressed.connect(func() -> void: mode_picked.emit(GameTypes.Mode.TWO_PLAYER))
+	_ai.pressed.connect(func() -> void: mode_picked.emit(GameTypes.Mode.VS_AI))
 	%MuteBtn.pressed.connect(mute_pressed.emit)
 	%SettingsBtn.pressed.connect(settings_pressed.emit)
 	_undo.pressed.connect(undo_pressed.emit)
@@ -80,9 +80,9 @@ func set_controls(undo_enabled: bool, locked: bool) -> void:
 	_ai.disabled = locked
 
 
-func set_mode(mode: String) -> void:
-	_pvp.set_pressed_no_signal(mode == "pvp")
-	_ai.set_pressed_no_signal(mode == "ai")
+func set_mode(mode: GameTypes.Mode) -> void:
+	_pvp.set_pressed_no_signal(mode == GameTypes.Mode.TWO_PLAYER)
+	_ai.set_pressed_no_signal(mode == GameTypes.Mode.VS_AI)
 
 
 func set_muted(muted: bool) -> void:
