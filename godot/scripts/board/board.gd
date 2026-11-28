@@ -32,6 +32,8 @@ var num_font: Font
 ## Tutorial marks: capacity numbers on every cell, one pulsing target cell with a chip label,
 ## and dashed "+1" outlines on the cells that will receive octopi.
 var show_cap := false
+## While a dialog covers the board, effects keep their timing but nothing is redrawn.
+var frozen := false
 var target_cell := -1
 var target_label := ""
 var dest_cells: Array[int] = []
@@ -43,6 +45,7 @@ var _origin := Vector2.ZERO
 var _anim_kind := PackedInt32Array()
 var _anim_t0 := PackedFloat32Array()
 var _time := 0.0
+var _busy_until := 0.0  ## effects (bursts, flyers, pops, banner, shake) run until this time
 var _fx: Array[Dictionary] = []
 var _combo_t0 := -10.0
 var _combo_wave := 0
@@ -54,6 +57,9 @@ var _sb_charge: Array[StyleBoxFlat] = []
 var _sb_frame: StyleBoxFlat
 var _sb_glow: StyleBoxFlat
 var _sb_lip: StyleBoxFlat
+var _sb_ring := StyleBoxFlat.new()
+var _sb_ring_paper := StyleBoxFlat.new()
+var _sb_chip: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -131,13 +137,15 @@ func _layout() -> void:
 	queue_redraw()
 
 
-func _box(bg: Color, radius: float, border := 0, border_col := Color.TRANSPARENT) -> StyleBoxFlat:
+## Cell styles skip their own edge smoothing (aa = false): the project's 2D MSAA already smooths
+## them, and per-shape smoothing roughly doubles the draw calls of a 54-cell board.
+func _box(bg: Color, radius: float, border := 0, border_col := Color.TRANSPARENT, aa := true) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.set_corner_radius_all(int(radius))
 	sb.set_border_width_all(border)
 	sb.border_color = border_col
-	sb.anti_aliasing = true
+	sb.anti_aliasing = aa
 	return sb
 
 
@@ -145,11 +153,11 @@ func _build_styles() -> void:
 	var rad := cell_px * 0.24
 	_sb_tile.clear()
 	for col in [OctoArt.TILE_HI, OctoArt.RED_T, OctoArt.BLUE_T]:
-		var sb := _box(col, rad)
+		var sb := _box(col, rad, 0, Color.TRANSPARENT, false)
 		sb.border_width_bottom = maxi(3, int(cell_px * 0.05))
 		sb.border_color = col.darkened(0.1)
 		_sb_tile.append(sb)
-	_sb_marker = _box(Color.TRANSPARENT, rad - 4.0, 2, Color(OctoArt.FRAME_D, 0.14))
+	_sb_marker = _box(Color.TRANSPARENT, rad - 4.0, 2, Color(OctoArt.FRAME_D, 0.14), false)
 	_sb_marker.draw_center = false
 	_sb_charge.clear()
 	for p in 2:
@@ -159,22 +167,39 @@ func _build_styles() -> void:
 	_sb_frame = _box(OctoArt.FRAME, 30.0, int(BORDER), _turn)
 	_sb_glow = _box(_glow, 40.0)
 	_sb_lip = _box(OctoArt.FRAME_D, 30.0)
+	_sb_chip = _box(OctoArt.FRAME_D, 14.0)
+	for sb in [_sb_ring, _sb_ring_paper]:
+		sb.draw_center = false
+		sb.anti_aliasing = true
+	_sb_ring_paper.border_color = OctoArt.PAPER
 
 
 # ---------------------------------------------------------------- effects API
 
+## True while something beyond the idle bobbing is moving; Main raises the frame rate for it.
+func is_animating() -> bool:
+	return _time < _busy_until
+
+
+func _hold(seconds: float) -> void:
+	_busy_until = maxf(_busy_until, _time + seconds)
+
+
 func bump(i: int, kind: int) -> void:
 	_anim_kind[i] = kind
 	_anim_t0[i] = _time
+	_hold(ANIM_DUR[kind])
 
 
 func flyer(i: int, j: int, p: int) -> void:
 	_fx.append({"k": 0, "t0": _time, "dur": wave_time - 0.01, "a": cell_center(i), "b": cell_center(j), "p": p})
+	_hold(wave_time)
 
 
 func splash(i: int, p: int) -> void:
 	var a := cell_center(i)
 	_fx.append({"k": 1, "t0": _time, "dur": 0.42, "a": a, "p": p})
+	_hold(0.42)
 	for k in 6:
 		var ang := TAU * k / 6.0 + randf() * 0.6
 		var dist := cell_px * (0.45 + randf() * 0.3)
@@ -184,6 +209,7 @@ func splash(i: int, p: int) -> void:
 func show_combo(wave: int) -> void:
 	_combo_t0 = _time
 	_combo_wave = wave
+	_hold(0.7)
 
 
 func shake(wave: int) -> void:
@@ -191,6 +217,7 @@ func shake(wave: int) -> void:
 		return
 	_shake_t0 = _time
 	_shake_mag = minf(1.0 + wave * 0.4, 5.0) * 2.0
+	_hold(0.14)
 
 
 # ---------------------------------------------------------------- frame
@@ -208,7 +235,8 @@ func _process(delta: float) -> void:
 		if _time - float(f["t0"]) < float(f["dur"]):
 			alive.append(f)
 	_fx = alive
-	queue_redraw()
+	if not frozen:
+		queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -275,7 +303,7 @@ func _draw_cell(i: int, base: Vector2) -> void:
 		var pc := Color(OctoArt.FRAME_D, 0.18)
 		if o >= 0 and x < cnt:
 			pc = OctoArt.DARK[o]
-		draw_circle(pos, pr, pc, true, -1.0, true)
+		draw_circle(pos, pr, pc)
 	if cnt <= 0:
 		return
 
@@ -341,12 +369,13 @@ func _draw_target_ring(r: Rect2) -> void:
 	var u := 0.5 + 0.5 * sin(_time * TAU)
 	var paper_w := maxf(3.0, cell_px * 0.035)
 	var spread := paper_w + lerpf(cell_px * 0.035, cell_px * 0.075, u)
-	var red := _box(Color.TRANSPARENT, cell_px * 0.24 + spread, int(spread - paper_w), Color(OctoArt.RED, lerpf(1.0, 0.4, u)))
-	red.draw_center = false
-	draw_style_box(red, r.grow(spread))
-	var paper := _box(Color.TRANSPARENT, cell_px * 0.24 + paper_w, int(paper_w), OctoArt.PAPER)
-	paper.draw_center = false
-	draw_style_box(paper, r.grow(paper_w))
+	_sb_ring.set_corner_radius_all(int(cell_px * 0.24 + spread))
+	_sb_ring.set_border_width_all(int(spread - paper_w))
+	_sb_ring.border_color = Color(OctoArt.RED, lerpf(1.0, 0.4, u))
+	draw_style_box(_sb_ring, r.grow(spread))
+	_sb_ring_paper.set_corner_radius_all(int(cell_px * 0.24 + paper_w))
+	_sb_ring_paper.set_border_width_all(int(paper_w))
+	draw_style_box(_sb_ring_paper, r.grow(paper_w))
 
 
 func _draw_dest(r: Rect2) -> void:
@@ -370,7 +399,7 @@ func _draw_chip(base: Vector2) -> void:
 	var size_c := Vector2(tw + 28.0, fs + 18.0)
 	var bob := -absf(sin(_time * PI / 0.8)) * 8.0
 	var pos := Vector2(r.get_center().x - size_c.x * 0.5, r.position.y - cell_px * 0.1 - 14.0 - size_c.y + bob)
-	draw_style_box(_box(OctoArt.FRAME_D, 14.0), Rect2(pos, size_c))
+	draw_style_box(_sb_chip, Rect2(pos, size_c))
 	var tip := Vector2(r.get_center().x, pos.y + size_c.y + 12.0)
 	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-12, -13), tip + Vector2(12, -13)]), OctoArt.FRAME_D)
 	draw_string(font, pos + Vector2(14.0, size_c.y * 0.5 + fs * 0.36), target_label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, OctoArt.PAPER)

@@ -23,6 +23,10 @@ func _init(p := 0, px := 52.0) -> void:
 	size_flags_vertical = SIZE_SHRINK_CENTER
 
 
+func _ready() -> void:
+	add_to_group("octo_icons")  # redrawn once the baked textures exist
+
+
 func _process(delta: float) -> void:
 	if bob:
 		_t += delta
@@ -34,5 +38,10 @@ func _draw() -> void:
 	var off := Vector2.ZERO
 	if bob:
 		off.y = -sin(_t * TAU / 1.6) * s * 4.0
-	draw_set_transform((size - Vector2(100, 100) * s) * 0.5 + off, 0.0, Vector2(s, s))
-	OctoArt.draw_octopus(self, OctoArt.BODY[player], OctoArt.DARK[player], nervous)
+	var origin := (size - Vector2(100, 100) * s) * 0.5 + off
+	var tex: Texture2D = OctoArt.baked[player][1 if nervous else 0]
+	if tex:
+		draw_texture_rect(tex, Rect2(origin, Vector2(100, 100) * s), false)
+	else:
+		draw_set_transform(origin, 0.0, Vector2(s, s))
+		OctoArt.draw_octopus(self, OctoArt.BODY[player], OctoArt.DARK[player], nervous)

@@ -6,6 +6,9 @@ extends Control
 const FONT_ZH := preload("res://ui/fonts/font_zh.tres")
 const FONT_EN := preload("res://ui/fonts/font_en.tres")
 const FONT_NUM := preload("res://ui/fonts/font_num.tres")
+## Frame-rate pacing (battery): only the idle bobbing moves -> IDLE_FPS; moves, AI, effects -> ACTIVE_FPS.
+const IDLE_FPS := 30
+const ACTIVE_FPS := 60
 
 @onready var match_ctl: MatchController = %Match
 @onready var tutorial: Tutorial = %Tutorial
@@ -16,6 +19,7 @@ const FONT_NUM := preload("res://ui/fonts/font_num.tres")
 @onready var settings_panel: SettingsPanel = %SettingsPanel
 @onready var toast: Toast = %Toast
 @onready var margin: MarginContainer = %Margin
+@onready var background: SeaBackground = $Background
 
 
 func _ready() -> void:
@@ -49,6 +53,8 @@ func _ready() -> void:
 		win_dialog.hide()
 		tutorial.start())
 	Settings.changed.connect(_on_setting_changed)
+	win_dialog.visibility_changed.connect(_update_covered)
+	settings_panel.visibility_changed.connect(_update_covered)
 
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_safe_area()
@@ -57,6 +63,18 @@ func _ready() -> void:
 	_bake_textures()
 	if not Settings.tut_done and not match_ctl.autoplay:
 		tutorial.start()
+
+
+func _process(_delta: float) -> void:
+	var active := match_ctl.phase != MatchController.Phase.IDLE or board.is_animating()
+	Engine.max_fps = ACTIVE_FPS if active else IDLE_FPS
+
+
+## Board and background stop redrawing while a dialog covers them.
+func _update_covered() -> void:
+	var covered := win_dialog.visible or settings_panel.visible
+	board.frozen = covered
+	background.frozen = covered
 
 
 func _notification(what: int) -> void:
@@ -260,5 +278,8 @@ func _bake_textures() -> void:
 		var img := vps[k].get_texture().get_image()
 		if img and not img.is_empty():
 			img.generate_mipmaps()
-			board.textures[k / 2][k % 2] = ImageTexture.create_from_image(img)
+			var tex := ImageTexture.create_from_image(img)
+			OctoArt.baked[k / 2][k % 2] = tex
+			board.textures[k / 2][k % 2] = tex
 		vps[k].queue_free()
+	get_tree().call_group("octo_icons", "queue_redraw")

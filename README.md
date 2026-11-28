@@ -56,8 +56,12 @@ godot/
     audio/sfx.gd              合成音效
     ui/*.gd                   各界面的视图脚本（只发信号/收数据）和小控件
     main.gd                   把以上连起来；安全区、返回键、贴图烘焙
-  tests/test_rules.gd         无头测试：godot --headless --script res://tests/test_rules.gd
-  tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧检查界面
+  tests/run_all.sh            跑全部无头测试（打包脚本会先跑，失败就不打包）
+    test_rules.gd             规则、AI 难度阶梯、play_move 与 sim_move 一致、悔棋
+    test_i18n.gd              代码/场景/运行时拼出的翻译键都在 strings.csv 里，中英都有、占位符一致
+    test_flow.tscn            在真实主场景上走完引导、练习赛、人机/双人、设置、语言、返回键（66 项检查）
+  tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧肉眼检查界面
+  tests/perf_probe.tscn       （需窗口）测空闲/设置页/连锁时的帧率和每帧绘制调用数
   tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
 ```
 
@@ -66,6 +70,7 @@ godot/
 - 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`。场景里的静态文字直接写翻译键（如 `UNDO`），Godot 自动翻译；动态文字在代码里 `tr()`
 - 新手引导：`tutorial.gd` 的 `STEPS` 表；完成后写入 `Settings.tut_done`
 - 换成正式美术：在 `main.gd` 的 `_bake_textures()` 里把 `board.textures[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
+- 耗电：空闲时（只有章鱼在轻轻晃）限 30 帧，走子/AI 思考/特效期间 60 帧（`main.gd` 的 IDLE_FPS / ACTIVE_FPS）；弹窗盖住时棋盘和背景不重绘；HUD 图标和棋盘都用烘焙好的章鱼贴图
 - 开发用：`godot -- --autoplay` 让 AI 自己打自己（只在 debug 构建生效）
 
 ### 打包 APK

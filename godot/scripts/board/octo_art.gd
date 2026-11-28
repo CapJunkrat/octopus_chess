@@ -22,6 +22,10 @@ const SEA_LO := Color("#86CBD2")
 const PUPIL := Color("#1B2140")
 const CHEEK := Color("#FF9DB4")
 
+## Baked octopus textures [player][0 idle / 1 nervous], filled by Main._bake_textures().
+## Icons and the board draw these (1 draw call) instead of the vector shapes (dozens).
+static var baked := [[null, null], [null, null]]
+
 const BODY := [RED, BLUE]
 const DARK := [RED_D, BLUE_D]
 const TINT := [RED_T, BLUE_T]

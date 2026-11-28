@@ -2,6 +2,9 @@ class_name SeaBackground
 extends Control
 ## Shallow-water gradient with slowly rising bubbles.
 
+## While a dialog covers the screen nothing is redrawn.
+var frozen := false
+
 var _t := 0.0
 var _bubbles: Array[Vector4] = []  # x fraction, speed, radius, phase
 
@@ -16,7 +19,8 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	if not frozen:
+		queue_redraw()
 
 
 func _draw() -> void:
