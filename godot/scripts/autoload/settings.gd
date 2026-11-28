@@ -19,6 +19,8 @@ var tut_done := false
 
 ## Resolved UI language ("zh" or "en").
 var lang := "zh"
+## Tests point this at a scratch file so they never touch the player's settings.
+var path := PATH
 
 
 func _ready() -> void:
@@ -52,9 +54,20 @@ func apply_locale() -> void:
 	TranslationServer.set_locale(lang)
 
 
+## Back to first-run defaults (used by tests).
+func reset_defaults() -> void:
+	muted = false
+	mode = "ai"
+	board_size = "6x9"
+	level = "medium"
+	lang_pref = "auto"
+	tut_done = false
+	apply_locale()
+
+
 func load_file() -> void:
 	var cf := ConfigFile.new()
-	if cf.load(PATH) != OK:
+	if cf.load(path) != OK:
 		return
 	muted = cf.get_value("game", "muted", false)
 	mode = "pvp" if cf.get_value("game", "mode", "ai") == "pvp" else "ai"
@@ -75,4 +88,4 @@ func save_file() -> void:
 	cf.set_value("game", "level", level)
 	cf.set_value("game", "lang", lang_pref)
 	cf.set_value("game", "tut_done", tut_done)
-	cf.save(PATH)
+	cf.save(path)

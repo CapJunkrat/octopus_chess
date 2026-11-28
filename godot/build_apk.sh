@@ -12,8 +12,7 @@ CREDS="${OCTO_KEYSTORE_CREDS:-$HOME/Library/Application Support/Godot/keystores/
 OUT="../build/octopus_chess.apk"
 mkdir -p ../build
 
-"$GODOT" --headless --import >/dev/null 2>&1 || true
-"$GODOT" --headless --script res://tests/test_rules.gd
+GODOT="$GODOT" tests/run_all.sh
 
 if [[ "${1:-release}" == "debug" ]]; then
   OUT="../build/octopus_chess-debug.apk"

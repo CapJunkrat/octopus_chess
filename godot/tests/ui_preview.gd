@@ -11,6 +11,7 @@ func _wait(s: float) -> void:
 
 
 func _ready() -> void:
+	Settings.path = "user://preview_settings.cfg"  # never touch the player's settings
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	Settings.set_value("lang_pref", "zh")
