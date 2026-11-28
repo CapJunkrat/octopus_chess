@@ -22,6 +22,8 @@ func _init() -> void:
 	_test_wave_speedup()
 	_test_first_player()
 	_test_save_roundtrip()
+	_test_save_format()
+	_test_game_code()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12345
 	var wins := [0, 0]
@@ -165,7 +167,7 @@ func _test_first_player() -> void:
 	check(ses.cur == 1 and ses.first == 1, "AI-first sessions start with blue")
 	ses.play(0)
 	check(ses.cur == 0 and ses.moves == 1, "then it is red's turn")
-	check(ses.undo(0) and ses.cur == 1 and ses.moves == 0, "undo back to the start restores blue to move")
+	check(ses.undo() and ses.cur == 1 and ses.moves == 0, "undo back to the start restores blue to move")
 
 
 func _test_save_roundtrip() -> void:
@@ -192,9 +194,79 @@ func _test_save_roundtrip() -> void:
 		check(back.st.owner == ses.st.owner and back.st.count == ses.st.count, "a loaded game plays on identically")
 	check(back.undo(0) and ses.undo(0) and back.st.count == ses.st.count, "undo works after loading")
 	var bad := ses.to_dict()
-	bad["owner"] = [0, 1]
+	bad["start_owner"] = [0, 1]
 	check(GameSession.from_dict(bad) == null, "a corrupt save is rejected")
+	var illegal := ses.to_dict()
+	illegal["played"] = [999]
+	check(GameSession.from_dict(illegal) == null, "a save with an illegal move is rejected")
 	check(GameSession.from_dict({"version": 99}) == null, "an unknown save version is rejected")
+
+
+## Saves store start + moves: small, and old (v1) saves still load.
+func _test_save_format() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	var ses := GameSession.new(12, 8)
+	var biggest := 0
+	while not ses.over and ses.moves < 400:
+		ses.play(ses.rules.ai_choose(ses.st, ses.cur, ses.moves, rng, GameTypes.Level.MEDIUM))
+		if not ses.over:
+			biggest = maxi(biggest, JSON.stringify(ses.to_dict()).length())
+	check(biggest < 2500, "an 8x12 save stays small all game (largest %d bytes, was ~85 KB)" % biggest)
+	var ai_first := GameSession.new(9, 6, true, 1)
+	ai_first.play(53)
+	check(not ai_first.can_undo(0), "an AI opening move alone cannot be undone by the player")
+	ai_first.play(0)
+	check(ai_first.can_undo(0) and ai_first.undo(0) and ai_first.moves == 1 and ai_first.cur == 0,
+		"after the player moves, undo takes back only the player's move")
+	var v1 := {"version": 1, "rows": 9, "cols": 6, "first": 0, "cur": 1, "moves": 3, "max_chain": 0,
+		"owner": [], "count": []}
+	var st := GameRules.new(9, 6).new_state()
+	st.owner[0] = 0
+	st.count[0] = 1
+	st.owner[53] = 1
+	st.count[53] = 1
+	st.owner[10] = 0
+	st.count[10] = 1
+	v1["owner"] = Array(st.owner)
+	v1["count"] = Array(st.count)
+	var old := GameSession.from_dict(v1)
+	check(old != null and old.moves == 3 and old.cur == 1 and old.st.count == st.count, "a version 1 save still loads")
+	old.play(52)
+	var again := GameSession.from_dict(JSON.parse_string(JSON.stringify(old.to_dict())))
+	check(again != null and again.st.count == old.st.count and again.moves == 4, "and re-saves in the new format")
+
+
+func _test_game_code() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for dims in [Vector2i(5, 8), Vector2i(8, 12)]:
+		var ses := GameSession.new(dims.y, dims.x, true, 1)
+		for k in 40:
+			if ses.over:
+				break
+			ses.play(ses.rules.ai_choose(ses.st, ses.cur, ses.moves, rng, GameTypes.Level.EASY))
+		var code := GameCode.encode(ses, GameTypes.Mode.VS_AI, 1, GameTypes.Level.HARD, "9.9.9")
+		var d := GameCode.decode(code)
+		check(not d.has("error"), "game code decodes (%s)" % d.get("error", "ok"))
+		if d.has("error"):
+			continue
+		var back: GameSession = d["session"]
+		check(back.st.owner == ses.st.owner and back.st.count == ses.st.count and back.moves == ses.moves
+			and back.cur == ses.cur and back.first == 1, "%dx%d game code replays the exact position" % [dims.x, dims.y])
+		check(d["mode"] == GameTypes.Mode.VS_AI and d["ai_side"] == 1 and d["ai_level"] == GameTypes.Level.HARD
+			and d["version"] == "9.9.9", "game code keeps mode, AI side, level and app version")
+		check(code.length() < 200, "game code is short (%d chars for %d moves)" % [code.length(), ses.moves])
+		var broken := code.substr(0, code.length() - 3) + ("A" if code[-3] != "A" else "B") + code.substr(code.length() - 2)
+		check(GameCode.decode(broken).has("error"), "a damaged game code is rejected")
+	# a seeded position (tutorial-style) survives too
+	var lesson := GameSession.new(3, 3, false)
+	lesson.load_seed([[3, 0, 2], [4, 1, 2], [0, 1, 1]])
+	lesson.play(3)
+	var d2 := GameCode.decode(GameCode.encode(lesson, GameTypes.Mode.TWO_PLAYER, -1, GameTypes.Level.MEDIUM, "x"))
+	check(not d2.has("error") and d2["session"].st.count == lesson.st.count and d2["ai_side"] == -1,
+		"a game code keeps a custom starting position")
+	check(GameCode.decode("hello").has("error") and GameCode.decode("OCTO1:x:!!!").has("error"), "garbage is rejected")
 
 
 func _play(rows: int, cols: int, ai: Array, rng: RandomNumberGenerator) -> int:

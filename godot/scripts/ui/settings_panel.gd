@@ -5,11 +5,15 @@ extends Control
 ## carries its value in metadata "key".
 
 signal replay_tutorial
+signal copy_code_requested
+signal paste_code_requested
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _content: VBoxContainer = %Content
 @onready var _rules: RichTextLabel = %RulesText
 @onready var _volume: HSlider = %VolumeSlider
+@onready var _sfx_volume: HSlider = %SfxSlider
+@onready var _code: Label = %CodePreview
 
 
 func _ready() -> void:
@@ -24,6 +28,13 @@ func _ready() -> void:
 		Settings.music_volume = v
 		Settings.changed.emit("music_volume"))
 	_volume.drag_ended.connect(func(_changed: bool) -> void: Settings.save_file())
+	_sfx_volume.value_changed.connect(func(v: float) -> void:
+		Settings.sfx_volume = v
+		Settings.changed.emit("sfx_volume"))
+	_sfx_volume.drag_ended.connect(func(_changed: bool) -> void: Settings.save_file())
+	%CopyCodeBtn.pressed.connect(copy_code_requested.emit)
+	%PasteCodeBtn.pressed.connect(paste_code_requested.emit)
+	%VersionLabel.text = tr("VERSION_LABEL").format([AppFlow.app_version()])
 	%ReplayBtn.pressed.connect(replay_tutorial.emit)
 	%CloseBtn.pressed.connect(hide)
 	Settings.changed.connect(func(_k: String) -> void: refresh())
@@ -34,6 +45,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_rules.text = tr("RULES")
+		%VersionLabel.text = tr("VERSION_LABEL").format([AppFlow.app_version()])
 
 
 ## Opens the sheet; `avail_h` is the height it may use before it scrolls.
@@ -56,6 +68,13 @@ func refresh() -> void:
 	_sync(%LangSeg, Settings.lang_pref)
 	_volume.set_value_no_signal(Settings.music_volume)
 	_volume.editable = Settings.music_on
+	_sfx_volume.set_value_no_signal(Settings.sfx_volume)
+
+
+## Shows the current game code (shortened); empty disables Copy.
+func set_game_code(code: String) -> void:
+	_code.text = code if code != "" else tr("NO_GAME_CODE")
+	%CopyCodeBtn.disabled = code == ""
 
 
 func _bind(seg: Node, pick: Callable) -> void:

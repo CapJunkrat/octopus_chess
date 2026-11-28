@@ -11,6 +11,7 @@ const LANGS := ["auto", "zh", "en"]
 var muted := false       ## all sound (music and effects); the speaker button in the HUD
 var music_on := true
 var music_volume := 0.6  ## 0..1
+var sfx_volume := 0.8    ## 0..1, sound effects
 var vibration := true
 var turn_order := GameTypes.TurnOrder.PLAYER_FIRST
 ## With ALTERNATE: whether the next game vs the AI starts with the AI.
@@ -75,6 +76,7 @@ func reset_defaults() -> void:
 	muted = false
 	music_on = true
 	music_volume = 0.6
+	sfx_volume = 0.8
 	vibration = true
 	turn_order = GameTypes.TurnOrder.PLAYER_FIRST
 	next_ai_first = false
@@ -102,6 +104,7 @@ func load_file() -> void:
 	tut_done = cf.get_value("game", "tut_done", false)
 	music_on = cf.get_value("audio", "music_on", true)
 	music_volume = clampf(float(cf.get_value("audio", "music_volume", 0.6)), 0.0, 1.0)
+	sfx_volume = clampf(float(cf.get_value("audio", "sfx_volume", 0.8)), 0.0, 1.0)
 	vibration = cf.get_value("game", "vibration", true)
 	turn_order = GameTypes.turn_order_from_key(cf.get_value("game", "turn_order", "player"))
 	next_ai_first = cf.get_value("game", "next_ai_first", false)
@@ -120,4 +123,5 @@ func save_file() -> void:
 	cf.set_value("game", "next_ai_first", next_ai_first)
 	cf.set_value("audio", "music_on", music_on)
 	cf.set_value("audio", "music_volume", music_volume)
+	cf.set_value("audio", "sfx_volume", sfx_volume)
 	cf.save(path)

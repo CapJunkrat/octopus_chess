@@ -8,7 +8,10 @@
 [ext_resource type="Script" path="res://scripts/game/match_controller.gd" id="6_2wyq8"]
 [ext_resource type="Script" path="res://scripts/game/tutorial.gd" id="7_vxglm"]
 [ext_resource type="Script" path="res://scripts/ui/sea_background.gd" id="8_2f3dj"]
+[ext_resource type="Script" path="res://scripts/game/app_flow.gd" id="8_dp3eg"]
+[ext_resource type="Script" path="res://scripts/audio/audio_mixer.gd" id="9_0ld40"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_yq6so"]
+[ext_resource type="Script" path="res://scripts/platform/frame_pacer.gd" id="10_gqmmt"]
 [ext_resource type="Script" path="res://scripts/board/board.gd" id="11_tel4y"]
 [ext_resource type="PackedScene" path="res://scenes/ui/coach_card.tscn" id="12_qkpxi"]
 [ext_resource type="PackedScene" path="res://scenes/ui/home_screen.tscn" id="14_dgi5k"]
@@ -18,7 +21,7 @@
 
 [node name="Main" type="Control" unique_id=573133826]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("1_yc10j")
@@ -50,6 +53,30 @@ match_ctl = NodePath("../Match")
 board = NodePath("../Margin/Column/Board")
 coach = NodePath("../Margin/Column/CoachCard")
 
+[node name="Flow" type="Node" parent="." unique_id=20285747 node_paths=PackedStringArray("match_ctl", "tutorial", "home", "win_dialog", "game_view", "sfx", "haptics")]
+unique_name_in_owner = true
+script = ExtResource("8_dp3eg")
+match_ctl = NodePath("../Match")
+tutorial = NodePath("../Tutorial")
+home = NodePath("../HomeScreen")
+win_dialog = NodePath("../WinDialog")
+game_view = NodePath("../Margin")
+sfx = NodePath("../Sfx")
+haptics = NodePath("../Haptics")
+
+[node name="Mixer" type="Node" parent="." unique_id=1398009736 node_paths=PackedStringArray("music", "sfx", "haptics")]
+unique_name_in_owner = true
+script = ExtResource("9_0ld40")
+music = NodePath("../Music")
+sfx = NodePath("../Sfx")
+haptics = NodePath("../Haptics")
+
+[node name="Pacer" type="Node" parent="." unique_id=2121740651 node_paths=PackedStringArray("match_ctl", "board")]
+unique_name_in_owner = true
+script = ExtResource("10_gqmmt")
+match_ctl = NodePath("../Match")
+board = NodePath("../Margin/Column/Board")
+
 [node name="Background" type="Control" parent="." unique_id=2102398468]
 anchors_preset = 0
 anchor_right = 1.0
@@ -79,25 +106,24 @@ script = ExtResource("11_tel4y")
 
 [node name="CoachCard" parent="Margin/Column" unique_id=1160334754 instance=ExtResource("12_qkpxi")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
 [node name="HomeScreen" parent="." unique_id=171644735 instance=ExtResource("14_dgi5k")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
+anchors_preset = 15
 
 [node name="WinDialog" parent="." unique_id=29986319 instance=ExtResource("16_kmb1v")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
+anchors_preset = 15
 
 [node name="SettingsPanel" parent="." unique_id=396082423 instance=ExtResource("18_pibwh")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Toast" parent="." unique_id=1036902817 instance=ExtResource("20_5he1u")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 0

@@ -35,10 +35,21 @@ var autoplay := false           ## dev: the AI plays both sides
 
 var _token := 0                 ## bumped to cancel a replay or a pending AI move
 var _rng := RandomNumberGenerator.new()
+## AI worker threads still running; waited for on exit so none is destroyed mid-search.
+var _threads: Array[Thread] = []
 
 
 func _ready() -> void:
 	_rng.randomize()
+
+
+## Quitting (or freeing the scene) while the AI thinks: finish the search before the thread goes away.
+func _exit_tree() -> void:
+	_token += 1
+	for t in _threads:
+		if t.is_started():
+			t.wait_to_finish()
+	_threads.clear()
 
 
 func start(p_session: GameSession) -> void:
@@ -71,8 +82,13 @@ func is_human_turn() -> bool:
 	return phase == Phase.IDLE and not session.over and session.cur != ai_side and not autoplay
 
 
+## Vs the AI the player must have a move of their own to take back.
 func can_undo() -> bool:
-	return phase != Phase.PRESENTING and not session.history.is_empty()
+	return phase != Phase.PRESENTING and session.can_undo(_human_side())
+
+
+func _human_side() -> int:
+	return -1 if ai_side < 0 else 1 - ai_side
 
 
 ## A tap from the player. Ignored when it's not their turn; an opponent cell shakes.
@@ -92,8 +108,7 @@ func try_play(i: int) -> void:
 func undo() -> bool:
 	if not can_undo():
 		return false
-	var side := -1 if ai_side < 0 else 1 - ai_side
-	if not session.undo(side):
+	if not session.undo(_human_side()):
 		return false
 	committed.emit()
 	_token += 1
@@ -179,10 +194,14 @@ func _maybe_ai() -> void:
 	var t := _token
 	var s := session  # keep this session alive while the worker runs
 	var thread := Thread.new()
+	_threads.append(thread)
 	thread.start(s.rules.ai_choose.bind(s.st.copy(), s.cur, s.moves, _rng, ai_level))
 	await get_tree().create_timer(AI_DELAY).timeout
 	while thread.is_alive():
 		await get_tree().process_frame
+	if not thread in _threads:
+		return  # already joined by _exit_tree
+	_threads.erase(thread)
 	var i: int = thread.wait_to_finish()
 	if t != _token or i < 0:
 		return

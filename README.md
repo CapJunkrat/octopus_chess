@@ -49,8 +49,11 @@ godot/
     core/game_rules.gd        纯规则 + AI；play_move() 一次算完整步并记录每一波
     core/game_session.gd      一局的状态：轮次、先手方、悔棋历史、胜负；to_dict/from_dict 存档
     core/save_game.gd         进行中的对局存到 user://savegame.json（每步之后），首页"继续游戏"读取
+                              存档 = 开局局面 + 落子序列（载入时重放），8×12 整局约 1 KB
+    core/game_code.gd         对局码 OCTO1:<版本>:<数据>：开局 + 全部落子 + 校验，设置里复制/粘贴载入
     core/game_types.gd        枚举：模式、AI 难度、先后手
-    game/match_controller.gd  走子、按波回放动画、AI 线程；取消只停动画，不会让棋盘停在半途
+    game/app_flow.gd          界面流程：首页、新局/继续/教程、结束弹窗、存档、对局码
+    game/match_controller.gd  走子、按波回放动画、AI 线程（退出时等线程结束）；取消只停动画
     game/tutorial.gd          新手引导（3×3 讲解 + 陪练练习赛），驱动 MatchController 和 CoachCard
     autoload/settings.gd      Settings 自动加载：偏好、存档、语言，变化时发 changed 信号
     board/board.gd            画棋盘、章鱼、特效、引导标记；点击 → 格子序号
@@ -58,8 +61,11 @@ godot/
     audio/sfx.gd              合成音效（SFX 总线）
     audio/music.gd            背景音乐（Music 总线，循环），音乐开关和音量在设置里
     audio/haptics.gd          震动（爆炸、吃子、点错、获胜），设置里可关
+    audio/audio_mixer.gd      把设置应用到音频总线（总静音、音乐/音效音量）和震动
+    platform/frame_pacer.gd   空闲 30 帧 / 动画 60 帧；platform/safe_area.gd 刘海屏边距
+    board/octo_baker.gd       把矢量章鱼烘焙成贴图（OctoArt.baked），换正式美术只改这里
     ui/*.gd                   各界面的视图脚本（只发信号/收数据）和小控件
-    main.gd                   把以上连起来；安全区、返回键、贴图烘焙
+    main.gd                   组合根：只负责把视图和控制器连起来（约 120 行，不要往里堆功能）
   tests/run_all.sh            跑全部无头测试（打包脚本会先跑，失败就不打包）
     test_rules.gd             规则、AI 难度阶梯、play_move 与 sim_move 一致、悔棋
     test_i18n.gd              代码/场景/运行时拼出的翻译键都在 strings.csv 里，中英都有、占位符一致
@@ -74,7 +80,9 @@ godot/
 - AI 难度：`GameRules.ai_choose(..., level)`，`easy / medium / hard`，以及新手练习赛专用的 `tutor`（故意让玩家赢）
 - 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`。场景里的静态文字直接写翻译键（如 `UNDO`），Godot 自动翻译；动态文字在代码里 `tr()`
 - 新手引导：`tutorial.gd` 的 `STEPS` 表；完成后写入 `Settings.tut_done`
-- 换成正式美术：在 `main.gd` 的 `_bake_textures()` 里把 `board.textures[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
+- 换成正式美术：在 `board/octo_baker.gd` 里把 `OctoArt.baked[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
+- 版本号：只改仓库根目录的 `VERSION`（如 0.4.0）。`build_apk.sh` 会运行 `tools/version.py sync` 同步到 project.godot 和导出设置（Android versionCode = 主×10000 + 次×100 + 修订）；测试会检查三处一致
+- 复现问题：设置 → 对局码 → 复制，贴到问题报告里；开发时用 `godot -- --game-code=OCTO1:...` 或设置里"粘贴并载入"直接回到那一步
 - 流程：首次启动 → 新手引导 → 练习赛赢了直接进人机对战；之后启动 → 首页（继续游戏 / 人机对战 / 双人同屏 / 教程 / 设置）。对局中返回键或首页按钮回首页，首页按返回键退出
 - 长连锁自动加速：前 4 波每波 0.2 秒，之后每波缩短到上一波的 86%，最快 0.04 秒（68 波从 13.6 秒降到 3.9 秒）；一次连锁最多 200 波，到了就停下并提示
 - 耗电：空闲时（只有章鱼在轻轻晃）限 30 帧，走子/AI 思考/特效期间 60 帧（`main.gd` 的 IDLE_FPS / ACTIVE_FPS）；弹窗盖住时棋盘和背景不重绘；HUD 图标和棋盘都用烘焙好的章鱼贴图

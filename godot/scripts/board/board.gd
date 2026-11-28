@@ -22,8 +22,6 @@ const ANIM_DUR := [0.0, 0.26, 0.32, 0.3]
 
 var rules: GameRules
 var st: GameRules.State
-## textures[player][0 idle, 1 nervous]. Null until baked; octopi are drawn as vectors until then.
-var textures := [[null, null], [null, null]]
 var wave_time := 0.2
 var turn_target := OctoArt.RED
 var glow_target := OctoArt.GLOW[0]
@@ -408,7 +406,7 @@ func _draw_chip(base: Vector2) -> void:
 
 
 func _draw_octo(m: Transform2D, rect: Rect2, p: int, nervous: bool) -> void:
-	var tex: Texture2D = textures[p][1 if nervous else 0]
+	var tex: Texture2D = OctoArt.baked[p][1 if nervous else 0]  # null until baked: vector fallback
 	if tex:
 		draw_set_transform_matrix(m)
 		draw_texture_rect(tex, rect, false)

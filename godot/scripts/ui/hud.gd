@@ -85,3 +85,42 @@ func set_muted(muted: bool) -> void:
 func set_lang(lang: String) -> void:
 	_tag.visible = lang == "zh"
 	_brand.add_theme_font_size_override("font_size", 54 if lang == "zh" else 48)
+
+
+func _pname(p: int) -> String:
+	return tr("NAME_%d" % p)
+
+
+## Shows a match: scores, side labels, whose turn it is and the button states.
+## `lesson` = a tutorial lesson (fixed text, red); `ai_name` labels the AI side.
+## Returns the side whose colour the board frame should show.
+func show_match(m: MatchController, lesson: bool, locked: bool, ai_name: String) -> int:
+	var ses := m.session
+	var v := m.view
+	var vs_ai := m.ai_side >= 0
+	set_scores(ses.rules.total(v, 0), ses.rules.total(v, 1),
+		tr("YOU_SIDE") if vs_ai else _pname(0),
+		tr("AI_SIDE").format([ai_name]) if vs_ai else _pname(1))
+	var presenting := m.phase == MatchController.Phase.PRESENTING
+	var thinking := m.phase == MatchController.Phase.THINKING
+	var who := ses.cur
+	var text: String
+	if lesson:
+		who = 0
+		text = tr("TUT_TURN")
+	elif presenting:
+		who = m.mover
+		text = tr("CHAINING").format([_pname(who)])
+	elif ses.over:
+		who = ses.winner
+		text = tr("WINS").format([_pname(who)])
+	elif thinking:
+		text = tr("THINKING")
+	elif vs_ai:
+		text = tr("TURN_YOU") if ses.cur != m.ai_side else tr("TURN_AI")
+	else:
+		text = tr("TURN_P").format([_pname(ses.cur)])
+	set_turn(who, text, presenting, thinking)
+	set_controls(m.can_undo() and not locked, locked)
+	set_muted(Settings.muted)
+	return who

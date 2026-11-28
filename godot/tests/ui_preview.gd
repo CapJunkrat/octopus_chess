@@ -1,7 +1,7 @@
 extends Node
 ## Dev preview for eyeballing screens with --write-movie (not a test):
 ##   godot --write-movie out/f.png --fixed-fps 30 --quit-after 200 res://tests/ui_preview.tscn
-## f30 home (zh, with Continue), f75 settings (zh), f125 game vs AI, f175 home (en).
+## f30 home (zh, with Continue), f75 settings lower half (zh), f125 game vs AI, f175 home (en).
 ## Uses scratch settings / save files, never the player's.
 
 var main: Control
@@ -28,12 +28,14 @@ func _ready() -> void:
 	add_child(main)
 	await _wait(1.3)
 	main._open_settings()
-	await _wait(1.5)
+	await _wait(0.7)
+	main.settings_panel.get_node("%Scroll").scroll_vertical = 560  # f75: lower half (sound, game code)
+	await _wait(0.8)
 	main.settings_panel.hide()
-	main.resume_game()
+	main.flow.resume_game()
 	await _wait(1.6)
 	Settings.set_value("lang_pref", "en")
-	main.show_home()
+	main.flow.show_home()
 	await _wait(1.5)
 	SaveGame.clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))

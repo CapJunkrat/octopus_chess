@@ -51,6 +51,8 @@ func _ready() -> void:
 	await _long_chains()
 	print("settings, sound, vibration, language")
 	await _settings()
+	print("game code")
+	await _game_code()
 
 	SaveGame.clear()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
@@ -98,7 +100,7 @@ func _press(root: Node, path: String) -> void:
 
 
 func _tap_and_settle(i: int, moves_after: int) -> void:
-	main._on_cell_tapped(i)
+	main.board.cell_tapped.emit(i)
 	await _until(func() -> bool: return m.session.moves >= moves_after and _idle(), "move %d to finish" % moves_after)
 
 
@@ -139,7 +141,7 @@ func _tutorial_lessons() -> void:
 	check(tut.step == 1 and board.target_cell == 0, "corner lesson targets cell 0")
 	check(_sorted(board.dest_cells) == [1, 3], "corner lesson marks its 2 neighbours")
 	check(not tut.coach.get_node("%NextBtn").visible, "Next is hidden until the target is tapped")
-	main._on_cell_tapped(4)
+	main.board.cell_tapped.emit(4)
 	await _frame()
 	check(m.session.moves == 0, "tapping a cell other than the target does nothing")
 	await _tap_and_settle(0, 1)
@@ -174,7 +176,7 @@ func _practice_game() -> void:
 		if result["winner"] >= 0:
 			break
 		var i: int = main.board.target_cell  # follow the hint when there is one
-		main._on_cell_tapped(i if i >= 0 else _first_legal())
+		main.board.cell_tapped.emit(i if i >= 0 else _first_legal())
 		await _frame()
 	check(result["winner"] == 0, "following the hints wins the practice game")
 	await _until(func() -> bool: return main.win_dialog.visible, "practice win dialog")
@@ -189,20 +191,20 @@ func _practice_game() -> void:
 func _game_vs_ai() -> void:
 	var hud: Hud = main.hud
 	check(hud.get_node("%UndoBtn").disabled, "undo is disabled before any move")
-	main._on_cell_tapped(0)
+	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply")
 	var ai_cell := -1
 	for k in m.session.rules.n:
 		if m.session.st.owner[k] == 1:
 			ai_cell = k
-	main._on_cell_tapped(ai_cell)
+	main.board.cell_tapped.emit(ai_cell)
 	await _frame()
 	check(m.session.moves == 2 and main.toast.visible, "tapping the AI's cell is rejected with a message")
 	await _press(hud, "%UndoBtn")
 	check(m.session.moves == 0 and m.session.cur == 0, "undo rolls back the AI reply and the player's move")
-	main._on_cell_tapped(10)
+	main.board.cell_tapped.emit(10)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply after undo")
-	main._on_cell_tapped(_first_legal())
+	main.board.cell_tapped.emit(_first_legal())
 	await _until(func() -> bool: return m.session.moves == 4 and m.is_human_turn(), "second AI reply")
 	var board_then := m.session.st.copy()
 
@@ -229,7 +231,7 @@ func _restart_app_and_resume() -> void:
 
 
 func _two_players() -> void:
-	main.show_home()
+	main.flow.show_home()
 	await _press(main.home, "%PvpBtn")
 	check(Settings.mode == GameTypes.Mode.TWO_PLAYER and m.ai_side == -1 and m.session.moves == 0, "2 players from the home screen")
 	await _tap_and_settle(0, 1)
@@ -243,17 +245,17 @@ func _two_players() -> void:
 	ses.load_seed([[0, 0, 1], [1, 1, 1]])
 	ses.moves = 4
 	m.start(ses)
-	main._on_cell_tapped(0)
+	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return main.win_dialog.visible, "win dialog")
 	check(ses.over and ses.winner == 0, "wiping out blue wins")
 	check(main.win_dialog.get_node("%Icon").size.x >= 220 and main.home.get_node("Margin/Center/Content/Octos/Octo0").custom_minimum_size.x == 170,
 		"scene sizes of the big octopus icons survive the script's _init")
 	check(not SaveGame.exists(), "a finished game leaves no save")
 	await _press(main.win_dialog, "%SecondaryBtn")
-	main._on_cell_tapped(20)
+	main.board.cell_tapped.emit(20)
 	await _frame()
 	check(ses.moves == 5, "a finished game ignores taps")
-	main.show_home()
+	main.flow.show_home()
 	await _frame()
 	check(not main.home.get_node("%ContinueEntry").visible, "no Continue after a finished game")
 
@@ -269,11 +271,16 @@ func _first_move() -> void:
 	check(m.session.first == 1, "the AI starts")
 	await _until(func() -> bool: return m.session.moves == 1 and m.is_human_turn(), "AI's opening move")
 	check(m.session.total(1) == 1 and m.session.total(0) == 0, "the AI placed the first octopus")
+	check(main.hud.get_node("%UndoBtn").disabled, "undo stays off until the player has moved")
+	main.board.cell_tapped.emit(_first_legal())
+	await _until(func() -> bool: return m.session.moves == 3 and m.is_human_turn(), "AI reply")
+	await _press(main.hud, "%UndoBtn")
+	check(m.session.moves == 1 and m.session.cur == 0, "undo takes back the player's move and the AI reply, not the opening")
 
 	Settings.set_value("turn_order", GameTypes.TurnOrder.ALTERNATE)
 	var firsts := []
 	for g in 3:
-		main.show_home()
+		main.flow.show_home()
 		await _press(main.home, "%AiBtn")
 		firsts.append(m.session.first)
 	check(firsts == [0, 1, 0], "alternate switches every game: %s" % [firsts])
@@ -289,7 +296,7 @@ func _long_chains() -> void:
 	big.moves = 10
 	m.ai_side = -1
 	m.start(big)
-	main._on_cell_tapped(0)
+	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return big.over and _idle(), "long chain", 30.0)
 	check(big.max_chain > 10, "a long chain plays out and wins (%d waves)" % big.max_chain)
 	await _until(func() -> bool: return main.win_dialog.visible, "win dialog after the chain")
@@ -304,7 +311,7 @@ func _long_chains() -> void:
 	var capped := {"waves": 0}
 	m.capped.connect(func(w: int) -> void: capped["waves"] = w, CONNECT_ONE_SHOT)
 	var t0 := Time.get_ticks_msec()
-	main._on_cell_tapped(0)
+	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return capped["waves"] > 0, "capped chain", 30.0)
 	var game_s := (Time.get_ticks_msec() - t0) / 1000.0 * Engine.time_scale
 	var full_pace := 200 * MatchController.WAVE_S
@@ -315,7 +322,7 @@ func _long_chains() -> void:
 
 func _settings() -> void:
 	var sp: SettingsPanel = main.settings_panel
-	main.show_home()
+	main.flow.show_home()
 	main._open_settings()
 	await _frame()
 	check(sp.visible, "settings open over the home screen")
@@ -333,6 +340,11 @@ func _settings() -> void:
 	await _frame()
 	check(is_equal_approx(Settings.music_volume, 0.3)
 		and absf(AudioServer.get_bus_volume_db(music_bus) - linear_to_db(0.3)) < 0.01, "volume slider sets the music bus")
+	sp.get_node("%SfxSlider").value = 0.5
+	await _frame()
+	var sfx_bus := AudioServer.get_bus_index(&"SFX")
+	check(is_equal_approx(Settings.sfx_volume, 0.5)
+		and absf(AudioServer.get_bus_volume_db(sfx_bus) - linear_to_db(0.5)) < 0.01, "sound-effects slider sets the SFX bus")
 	main.hud.mute_pressed.emit()
 	await _frame()
 	check(Settings.muted and AudioServer.is_bus_mute(0), "the speaker button mutes everything")
@@ -362,5 +374,31 @@ func _settings() -> void:
 	Settings.reset_defaults()
 	Settings.load_file()
 	check(Settings.lang_pref == "en" and Settings.level == GameTypes.Level.HARD and Settings.board_size == "5x8"
-		and Settings.vibration and Settings.music_on and is_equal_approx(Settings.music_volume, 0.3) and Settings.tut_done,
-		"settings were saved")
+		and Settings.vibration and Settings.music_on and is_equal_approx(Settings.music_volume, 0.3)
+		and is_equal_approx(Settings.sfx_volume, 0.5) and Settings.tut_done, "settings were saved")
+
+
+func _game_code() -> void:
+	main.flow.new_game(GameTypes.Mode.VS_AI)
+	main.board.cell_tapped.emit(0)
+	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply")
+	main.board.cell_tapped.emit(_first_legal())
+	await _until(func() -> bool: return m.session.moves == 4 and m.is_human_turn(), "AI reply")
+	var board_then := m.session.st.copy()
+	main._open_settings()
+	await _frame()
+	var sp: SettingsPanel = main.settings_panel
+	var code: String = main.flow.current_game_code()
+	check(code.begins_with("OCTO1:%s:" % AppFlow.app_version()), "settings show a game code with the app version")
+	check(sp.get_node("%CodePreview").text == code and not sp.get_node("%CopyCodeBtn").disabled, "code preview and Copy button")
+	check(sp.get_node("%VersionLabel").text.contains(AppFlow.app_version()), "settings show the version")
+	await _press(sp, "%CopyCodeBtn")
+	check(main.toast.visible, "copying confirms with a message")
+	sp.hide()
+	main.flow.new_game(GameTypes.Mode.TWO_PLAYER)
+	check(m.session.moves == 0, "a different game is on screen")
+	check(main.flow.load_game_code(code), "the copied code loads")
+	check(m.session.moves == 4 and m.session.st.count == board_then.count and m.ai_side == 1, "and reproduces the exact game")
+	check(not main.flow.load_game_code("OCTO1:0:broken"), "a bad code is refused")
+	if DisplayServer.get_name() != "headless":
+		check(DisplayServer.clipboard_get() == code, "Copy put the code on the clipboard")

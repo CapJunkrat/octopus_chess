@@ -55,6 +55,17 @@ HOME_AI_SUB,{0} · {1} board · first move: {2},{0} · {1} 棋盘 · {2}
 HOME_PVP,2 players,双人同屏
 HOME_PVP_SUB,Take turns on one phone · {0} board,一台手机轮流下 · {0} 棋盘
 HOME_TUTORIAL,Tutorial,新手教程
+SFX_VOLUME,Sound effects,音效音量
+GAME_CODE,Game code,对局码
+GAME_CODE_NOTE,Attach it to a bug report: it replays this game move by move.,提交问题时附上对局码，可以一步步完整复现这局棋。
+COPY_CODE,Copy,复制
+PASTE_CODE,Paste & load,粘贴并载入
+NO_GAME_CODE,No game yet,还没有对局
+CODE_COPIED,Game code copied,对局码已复制
+CODE_LOADED,Game loaded at move {0},已载入对局（第 {0} 手）
+CODE_LOADED_OTHER,Game loaded at move {0} (made with version {1}),已载入对局（第 {0} 手，来自版本 {1}）
+CODE_INVALID,No valid game code on the clipboard,剪贴板里没有有效的对局码
+VERSION_LABEL,Version {0},版本 {0}
 RULES_TITLE,Quick rules,规则速览
 RULES,"• Take turns adding 1 octopus to an [color=#1E5A63]empty cell[/color] or [color=#1E5A63]one of yours[/color]. Opponent cells are off limits.
 • Critical mass = number of neighbours: [color=#1E5A63]corner 2[/color], [color=#1E5A63]edge 3[/color], [color=#1E5A63]middle 4[/color]. The dots in each cell show its capacity.
