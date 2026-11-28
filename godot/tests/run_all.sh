@@ -24,6 +24,7 @@ run() {
 }
 run rules --script res://tests/test_rules.gd
 run i18n  --script res://tests/test_i18n.gd
+run art   --script res://tests/test_art.gd
 run flow  res://tests/test_flow.tscn
 # quitting while the AI is thinking must not leave its worker thread running
 leak=0

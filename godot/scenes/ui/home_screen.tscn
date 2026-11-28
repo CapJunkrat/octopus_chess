@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/home_screen.gd" id="1_losn6"]
-[ext_resource type="Script" path="res://scripts/ui/octo_icon.gd" id="2_fl3wj"]
+[ext_resource type="Texture2D" path="res://assets/art/logo_octopi.png" id="2_losn6"]
 
 [node name="HomeScreen" type="Control" unique_id=171644735]
 visible = false
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_losn6")
@@ -24,35 +24,24 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="Octos" type="HBoxContainer" parent="Margin/Center/Content" unique_id=2134570065]
-layout_mode = 2
-theme_override_constants/separation = 30
-alignment = 1
-
-[node name="Octo0" type="Control" parent="Margin/Center/Content/Octos" unique_id=1889697817]
-custom_minimum_size = Vector2(170, 170)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_fl3wj")
-bob = true
-
-[node name="Octo1" type="Control" parent="Margin/Center/Content/Octos" unique_id=1963643964]
-custom_minimum_size = Vector2(170, 170)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2_fl3wj")
-player = 1
-bob = true
-
-[node name="Title" type="Label" parent="Margin/Center/Content" unique_id=1204720177]
+[node name="Banner" type="TextureRect" parent="Margin/Center/Content" unique_id=991669214]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(720, 270)
 layout_mode = 2
+texture = ExtResource("2_losn6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Margin/Center/Content/Banner" unique_id=1204720177]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
 theme_override_font_sizes/font_size = 112
 theme_override_colors/font_color = Color(0.078431375, 0.24705882, 0.27450982, 1)
 text = "BRAND"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Tagline" type="Label" parent="Margin/Center/Content" unique_id=751129269]
 custom_minimum_size = Vector2(600, 0)

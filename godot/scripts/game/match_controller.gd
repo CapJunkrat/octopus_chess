@@ -147,7 +147,7 @@ func _present(res: GameRules.MoveResult, t: int) -> void:
 	var p := res.player
 	_show(res.placed)
 	sfx.plop()
-	board.bump(res.cell, Board.Anim.POP)
+	board.placed(res.cell)
 	changed.emit()
 	var k := 0
 	for w in res.waves:

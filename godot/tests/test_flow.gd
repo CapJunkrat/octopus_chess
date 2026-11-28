@@ -248,8 +248,9 @@ func _two_players() -> void:
 	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return main.win_dialog.visible, "win dialog")
 	check(ses.over and ses.winner == 0, "wiping out blue wins")
-	check(main.win_dialog.get_node("%Icon").size.x >= 220 and main.home.get_node("Margin/Center/Content/Octos/Octo0").custom_minimum_size.x == 170,
-		"scene sizes of the big octopus icons survive the script's _init")
+	check(main.win_dialog.get_node("%Icon").size.x >= 220, "the win screen octopus keeps its scene size")
+	check(main.win_dialog.get_node("%Icon").pose == "win" and main.win_dialog.get_node("%Icon").player == 0, "the winner is shown celebrating")
+	check(main.home.get_node("%Banner").texture != null, "the home screen shows the painted title banner")
 	check(not SaveGame.exists(), "a finished game leaves no save")
 	await _press(main.win_dialog, "%SecondaryBtn")
 	main.board.cell_tapped.emit(20)

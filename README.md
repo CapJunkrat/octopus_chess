@@ -57,7 +57,10 @@ godot/
     game/tutorial.gd          新手引导（3×3 讲解 + 陪练练习赛），驱动 MatchController 和 CoachCard
     autoload/settings.gd      Settings 自动加载：偏好、存档、语言，变化时发 changed 信号
     board/board.gd            画棋盘、章鱼、特效、引导标记；点击 → 格子序号
-    board/octo_art.gd         调色板 + 矢量章鱼
+    board/art.gd              美术注册表：取贴图 / 序列帧 / 各姿态章鱼，缺图时退回矢量
+    board/board_fx.gd         特效：飞行章鱼、墨汁、放子水泡、吃子闪光、连锁横幅、震屏
+    board/board_marks.gd      新手引导标记：目标光圈、"+1" 虚线框、"点这里"气泡
+    board/octo_art.gd         调色板 + 矢量章鱼（美术缺失时的后备）
     audio/sfx.gd              合成音效（SFX 总线）
     audio/music.gd            背景音乐（Music 总线，循环），音乐开关和音量在设置里
     audio/haptics.gd          震动（爆炸、吃子、点错、获胜），设置里可关
@@ -73,6 +76,7 @@ godot/
   tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧肉眼检查界面
   tests/perf_probe.tscn       （需窗口）测空闲/设置页/连锁时的帧率和每帧绘制调用数
   tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
+  tools/process_art.gd        art_source/ 原图 → assets/art/ 游戏用图
   tools/make_music.py         生成背景音乐 assets/audio/ocean_lullaby.wav（C 大调、84 BPM、16 小节无缝循环）
 ```
 
@@ -80,7 +84,7 @@ godot/
 - AI 难度：`GameRules.ai_choose(..., level)`，`easy / medium / hard`，以及新手练习赛专用的 `tutor`（故意让玩家赢）
 - 多语言：文案在 `i18n/make_csv.py` 里改，运行 `python3 i18n/make_csv.py` 生成 `i18n/strings.csv`。场景里的静态文字直接写翻译键（如 `UNDO`），Godot 自动翻译；动态文字在代码里 `tr()`
 - 新手引导：`tutorial.gd` 的 `STEPS` 表；完成后写入 `Settings.tut_done`
-- 换成正式美术：在 `board/octo_baker.gd` 里把 `OctoArt.baked[阵营][0 普通/1 紧张]` 换成 PNG 贴图即可
+- 美术：生成的原图放在仓库根目录 `art_source/`（不进游戏包），运行 `godot --headless --script res://tools/process_art.gd` 去掉白底/假棋盘格、切序列帧、裁剪缩放，输出到 `godot/assets/art/`。代码只通过 `board/art.gd`（`Art`）取图，缺哪张就自动退回矢量画法；`tests/test_art.gd` 检查每张图都在、背景真的透明、序列帧数正确
 - 版本号：只改仓库根目录的 `VERSION`（如 0.4.0）。`build_apk.sh` 会运行 `tools/version.py sync` 同步到 project.godot 和导出设置（Android versionCode = 主×10000 + 次×100 + 修订）；测试会检查三处一致
 - 复现问题：设置 → 对局码 → 复制，贴到问题报告里；开发时用 `godot -- --game-code=OCTO1:...` 或设置里"粘贴并载入"直接回到那一步
 - 流程：首次启动 → 新手引导 → 练习赛赢了直接进人机对战；之后启动 → 首页（继续游戏 / 人机对战 / 双人同屏 / 教程 / 设置）。对局中返回键或首页按钮回首页，首页按返回键退出

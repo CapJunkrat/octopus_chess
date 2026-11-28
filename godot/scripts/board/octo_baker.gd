@@ -2,12 +2,12 @@ class_name OctoBaker
 extends RefCounted
 ## Bakes the vector octopus into textures once (idle + nervous for each side) and stores them in
 ## OctoArt.baked, which the board and the icons draw (1 draw call instead of dozens).
-## To use painted art later, put Texture2Ds into OctoArt.baked here instead.
+## Only needed while painted octopi (assets/art/octo_*_idle / _charged) are missing; see Art.octo().
 
 
 static func bake(host: Node) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
+	if DisplayServer.get_name() == "headless" or Art.has_board_octopi():
+		return  # nothing to draw on, or the painted octopi are used instead
 	var vps: Array[SubViewport] = []
 	for p in 2:
 		for nerv in 2:

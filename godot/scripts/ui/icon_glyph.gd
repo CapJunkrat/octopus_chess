@@ -14,7 +14,16 @@ func _init(k := "sound") -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
+## Painted icon for each kind (assets/art); the line drawing below is the fallback.
+const ART := {"sound": "icon_sound_on", "muted": "icon_sound_off", "settings": "icon_settings", "home": "icon_home"}
+
+
 func _draw() -> void:
+	var art := Art.tex(ART.get(kind, ""))
+	if art:
+		var side := minf(size.x, size.y) * 0.52
+		draw_texture_rect(art, Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
+		return
 	var s := minf(size.x, size.y) * 0.5 / 24.0
 	draw_set_transform((size - Vector2(24, 24) * s) * 0.5, 0.0, Vector2(s, s))
 	var c := OctoArt.FRAME_D

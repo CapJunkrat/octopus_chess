@@ -122,4 +122,5 @@ func _update_covered() -> void:
 
 
 func _apply_safe_area() -> void:
-	SafeArea.apply(get_viewport(), [margin, home.get_node("%Margin")])
+	SafeArea.apply(get_viewport(), [margin])
+	SafeArea.apply(get_viewport(), [home.get_node("%Margin")], 0)  # the title banner runs edge to edge

@@ -1,6 +1,6 @@
 class_name SeaBackground
 extends Control
-## Shallow-water gradient with slowly rising bubbles.
+## The painted lagoon (or a gradient when the art is missing) with slowly rising bubbles.
 
 ## While a dialog covers the screen nothing is redrawn.
 var frozen := false
@@ -26,8 +26,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
-		PackedColorArray([OctoArt.SEA_HI, OctoArt.SEA_HI, OctoArt.SEA_LO, OctoArt.SEA_LO]))
+	var art := Art.tex("background")
+	if art:
+		# cover the whole screen, keeping the picture's proportions
+		var k := maxf(w / art.get_width(), h / art.get_height())
+		var sz := art.get_size() * k
+		draw_texture_rect(art, Rect2((size - sz) * 0.5, sz), false)
+	else:
+		draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)]),
+			PackedColorArray([OctoArt.SEA_HI, OctoArt.SEA_HI, OctoArt.SEA_LO, OctoArt.SEA_LO]))
 	for b in _bubbles:
 		var y := h + 30.0 - fposmod(_t * b.y + b.w, h + 60.0)
 		var x := b.x * w + sin(_t * 0.8 + b.w) * 8.0

@@ -3,8 +3,9 @@ extends RefCounted
 ## Screen margins that keep content clear of notches and system bars (phones only).
 
 
-## Applies the margins to every MarginContainer in `margins` (in canvas units).
-static func apply(viewport: Viewport, margins: Array) -> void:
+## Applies the margins to every MarginContainer in `margins` (in canvas units). `sides` is the
+## left / right margin (0 for screens whose art runs to the screen edges).
+static func apply(viewport: Viewport, margins: Array, sides := 28) -> void:
 	var top := 20.0
 	var bottom := 24.0
 	if OS.has_feature("mobile"):
@@ -17,5 +18,5 @@ static func apply(viewport: Viewport, margins: Array) -> void:
 	for m: MarginContainer in margins:
 		m.add_theme_constant_override("margin_top", int(top))
 		m.add_theme_constant_override("margin_bottom", int(bottom))
-		m.add_theme_constant_override("margin_left", 28)
-		m.add_theme_constant_override("margin_right", 28)
+		m.add_theme_constant_override("margin_left", sides)
+		m.add_theme_constant_override("margin_right", sides)

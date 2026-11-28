@@ -195,16 +195,17 @@ func _on_game_over(winner: int) -> void:
 	var ses := match_ctl.session
 	var stats := tr("STATS").format([ses.moves, ses.max_chain])
 	if tutorial.active:
-		win_dialog.open(winner, tr("PRACTICE_WIN") if winner == 0 else tr("PRACTICE_LOSE"), stats,
-			tr("START_REAL"), tr("PRACTICE_AGAIN"))
+		win_dialog.open(0, tr("PRACTICE_WIN") if winner == 0 else tr("PRACTICE_LOSE"), stats,
+			tr("START_REAL"), tr("PRACTICE_AGAIN"), "win" if winner == 0 else "sad")
 		return
 	SaveGame.clear()
-	var title: String
-	if match_ctl.ai_side >= 0:
-		title = tr("WIN_YOU") if winner != match_ctl.ai_side else tr("WIN_AI")
+	if match_ctl.ai_side >= 0 and winner == match_ctl.ai_side:
+		# lost to the AI: the player's own octopus, looking sad
+		win_dialog.open(1 - winner, tr("WIN_AI"), stats, tr("AGAIN"), tr("VIEW"), "sad")
+	elif match_ctl.ai_side >= 0:
+		win_dialog.open(winner, tr("WIN_YOU"), stats, tr("AGAIN"), tr("VIEW"))
 	else:
-		title = tr("WIN_P").format([tr("NAME_%d" % winner)])
-	win_dialog.open(winner, title, stats, tr("AGAIN"), tr("VIEW"))
+		win_dialog.open(winner, tr("WIN_P").format([tr("NAME_%d" % winner)]), stats, tr("AGAIN"), tr("VIEW"))
 
 
 func _on_win_primary() -> void:

@@ -45,6 +45,19 @@ const HEAD := [
 ]
 
 
+## Draws player p's octopus in `pose` into `rect` under transform m: the painted art when
+## present (Art.octo), otherwise the vector octopus (charged pose = nervous face).
+static func draw_pose(ci: CanvasItem, m: Transform2D, rect: Rect2, p: int, pose: String) -> void:
+	var tex := Art.octo(p, pose)
+	if tex:
+		ci.draw_set_transform_matrix(m)
+		ci.draw_texture_rect(tex, rect, false)
+	else:
+		var s := rect.size.x / 100.0
+		ci.draw_set_transform_matrix(m * Transform2D(0.0, Vector2(s, s), 0.0, rect.position))
+		draw_octopus(ci, BODY[p], DARK[p], pose == "charged")
+
+
 static func bezier(p: Array, seg := 14) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for k in seg + 1:

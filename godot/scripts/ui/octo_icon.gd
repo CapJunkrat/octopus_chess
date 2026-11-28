@@ -12,6 +12,11 @@ extends Control
 		nervous = v
 		queue_redraw()
 @export var bob := false
+## Painted pose to show (idle, charged, fly, win, sad); `nervous` overrides it with charged.
+@export_enum("idle", "charged", "fly", "win", "sad") var pose := "idle":
+	set(v):
+		pose = v
+		queue_redraw()
 
 var _t := 0.0
 
@@ -42,9 +47,7 @@ func _draw() -> void:
 	if bob:
 		off.y = -sin(_t * TAU / 1.6) * s * 4.0
 	var origin := (size - Vector2(100, 100) * s) * 0.5 + off
-	var tex: Texture2D = null
-	if not Engine.is_editor_hint():  # the baked textures only exist in the running game
-		tex = OctoArt.baked[player][1 if nervous else 0]
+	var tex := Art.octo(player, "charged" if nervous else pose)
 	if tex:
 		draw_texture_rect(tex, Rect2(origin, Vector2(100, 100) * s), false)
 	else:

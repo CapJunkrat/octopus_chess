@@ -34,6 +34,8 @@ func _ready() -> void:
 	_pill_sb = (_pill.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
 	_pill.add_theme_stylebox_override("panel", _pill_sb)
 	_home.pressed.connect(home_pressed.emit)
+	_undo.icon = Art.tex("icon_undo")
+	_restart.icon = Art.tex("icon_restart")
 	%MuteBtn.pressed.connect(mute_pressed.emit)
 	%SettingsBtn.pressed.connect(settings_pressed.emit)
 	_undo.pressed.connect(undo_pressed.emit)

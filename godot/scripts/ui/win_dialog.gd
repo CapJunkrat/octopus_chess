@@ -18,8 +18,10 @@ func _ready() -> void:
 	_secondary.pressed.connect(secondary_pressed.emit)
 
 
-func open(player: int, title: String, stats: String, primary_text: String, secondary_text: String) -> void:
+## `pose` is the octopus shown: "win" for the winner, "sad" when the player lost to the AI.
+func open(player: int, title: String, stats: String, primary_text: String, secondary_text: String, pose := "win") -> void:
 	_icon.player = player
+	_icon.pose = pose
 	_title.text = title
 	_stats.text = stats
 	_primary.text = primary_text
