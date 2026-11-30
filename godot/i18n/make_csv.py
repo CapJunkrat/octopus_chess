@@ -1,9 +1,9 @@
 """Generates i18n/strings.csv (Godot translation table). Edit the STRINGS table, then run:
     python3 i18n/make_csv.py
-<b>..</b> marks emphasis; it becomes a colour tag (red in tutorial text, teal in the rules)."""
+<b>..</b> marks emphasis; it becomes a red colour tag."""
 import csv, os
 
-RED, TEAL = "#C63F37", "#1E5A63"
+RED = "#C63F37"
 S = {
  "BRAND": ("Octo Chain", "章鱼棋"), "TAG": ("Critical Mass", "临界值"),
  "UNDO": ("Undo", "悔棋"), "RESTART": ("Restart", "重开"),
@@ -44,18 +44,6 @@ S = {
  "CODE_LOADED_OTHER": ("Game loaded at move {0} (made with version {1})", "已载入对局（第 {0} 手，来自版本 {1}）"),
  "CODE_INVALID": ("No valid game code on the clipboard", "剪贴板里没有有效的对局码"),
  "VERSION_LABEL": ("Version {0}", "版本 {0}"),
- "RULES_TITLE": ("Quick rules", "规则速览"),
- "RULES": ("\n".join([
-    "• Take turns adding 1 octopus to an <b>empty cell</b> or <b>one of yours</b>. Opponent cells are off limits.",
-    "• Critical mass = number of neighbours: <b>corner 2</b>, <b>edge 3</b>, <b>middle 4</b>. The dots in each cell show its capacity.",
-    "• At critical mass a cell bursts, sending 1 octopus up, down, left and right and <b>turning every enemy octopus there your colour</b>.",
-    "• Bursts chain wave after wave. Once both sides have moved, wipe out every enemy octopus to win.",
-    "• A trembling octopus bursts with one more."]), "\n".join([
-    "• 轮流在<b>空格</b>或<b>自己的格子</b>放 1 只章鱼，不能下在对手格子上。",
-    "• 临界值 = 相邻格数：<b>角落 2</b>、<b>边缘 3</b>、<b>中间 4</b>。右上角小圆点是格子的容量。",
-    "• 达到临界值就爆炸，向上下左右各分出 1 只，并把那里的敌方章鱼<b>全部染成你的颜色</b>。",
-    "• 连锁会一波一波传下去。双方都下过一手后，把对手章鱼清零即获胜。",
-    "• 章鱼在颤抖 = 再加 1 只就会爆炸。"])),
  "CAP_2": ("Corner", "角落"), "CAP_3": ("Edge", "边缘"), "CAP_4": ("Middle", "中间"),
  "SIZE_TOAST": ("{0}×{1} · {2}", "{0}×{1} · {2}"),
  # tutorial
@@ -102,6 +90,6 @@ with open(out, "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["keys", "en", "zh"])
     for k, (en, zh) in S.items():
-        col = TEAL if k == "RULES" else RED
+        col = RED
         w.writerow([k, color(en, col), color(zh, col)])
 print(f"wrote {len(S)} keys to {out}")

@@ -66,16 +66,6 @@ CODE_LOADED,Game loaded at move {0},已载入对局（第 {0} 手）
 CODE_LOADED_OTHER,Game loaded at move {0} (made with version {1}),已载入对局（第 {0} 手，来自版本 {1}）
 CODE_INVALID,No valid game code on the clipboard,剪贴板里没有有效的对局码
 VERSION_LABEL,Version {0},版本 {0}
-RULES_TITLE,Quick rules,规则速览
-RULES,"• Take turns adding 1 octopus to an [color=#1E5A63]empty cell[/color] or [color=#1E5A63]one of yours[/color]. Opponent cells are off limits.
-• Critical mass = number of neighbours: [color=#1E5A63]corner 2[/color], [color=#1E5A63]edge 3[/color], [color=#1E5A63]middle 4[/color]. The dots in each cell show its capacity.
-• At critical mass a cell bursts, sending 1 octopus up, down, left and right and [color=#1E5A63]turning every enemy octopus there your colour[/color].
-• Bursts chain wave after wave. Once both sides have moved, wipe out every enemy octopus to win.
-• A trembling octopus bursts with one more.","• 轮流在[color=#1E5A63]空格[/color]或[color=#1E5A63]自己的格子[/color]放 1 只章鱼，不能下在对手格子上。
-• 临界值 = 相邻格数：[color=#1E5A63]角落 2[/color]、[color=#1E5A63]边缘 3[/color]、[color=#1E5A63]中间 4[/color]。右上角小圆点是格子的容量。
-• 达到临界值就爆炸，向上下左右各分出 1 只，并把那里的敌方章鱼[color=#1E5A63]全部染成你的颜色[/color]。
-• 连锁会一波一波传下去。双方都下过一手后，把对手章鱼清零即获胜。
-• 章鱼在颤抖 = 再加 1 只就会爆炸。"
 CAP_2,Corner,角落
 CAP_3,Edge,边缘
 CAP_4,Middle,中间

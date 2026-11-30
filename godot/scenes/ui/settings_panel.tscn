@@ -74,6 +74,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "DIFFICULTY"
 
 [node name="LevelSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/DifficultyField" unique_id=2096583842]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -122,6 +123,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "TURN_ORDER"
 
 [node name="OrderSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/TurnOrderField" unique_id=416326142]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -170,6 +172,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "BOARD_SIZE"
 
 [node name="SizeSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/BoardSizeField" unique_id=1474133329]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -214,6 +217,7 @@ text = "NEXT_GAME_NOTE"
 autowrap_mode = 3
 
 [node name="Divider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=954471736]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
@@ -236,6 +240,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "MUSIC"
 
 [node name="MusicSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/MusicField" unique_id=1293495785]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -315,6 +320,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "VIBRATION"
 
 [node name="VibrationSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/VibrationField" unique_id=774681621]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -343,6 +349,7 @@ text = "OFF"
 metadata/key = "off"
 
 [node name="@ColorRect@4" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=795873246]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
@@ -359,6 +366,7 @@ theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
 text = "LANGUAGE"
 
 [node name="LangSegBar" type="PanelContainer" parent="Center/Card/Scroll/Content/LanguageField" unique_id=1999169039]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"SegBar"
@@ -396,6 +404,7 @@ text = "English"
 metadata/key = "en"
 
 [node name="@ColorRect@5" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=1104774557]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
@@ -441,34 +450,10 @@ focus_mode = 0
 text = "PASTE_CODE"
 
 [node name="CodeDivider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=1585293745]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
-
-[node name="RulesBox" type="PanelContainer" parent="Center/Card/Scroll/Content" unique_id=636613525]
-layout_mode = 2
-theme_type_variation = &"RulesBox"
-
-[node name="Col" type="VBoxContainer" parent="Center/Card/Scroll/Content/RulesBox" unique_id=1968797204]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="RulesTitle" type="Label" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=572003127]
-layout_mode = 2
-theme_override_font_sizes/font_size = 27
-theme_override_colors/font_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
-text = "RULES_TITLE"
-
-[node name="RulesText" type="RichTextLabel" parent="Center/Card/Scroll/Content/RulesBox/Col" unique_id=1678097800]
-unique_name_in_owner = true
-auto_translate_mode = 2
-layout_mode = 2
-theme_override_constants/line_separation = 6
-theme_override_font_sizes/normal_font_size = 23
-theme_override_colors/default_color = Color(0.07058824, 0.22745098, 0.2509804, 1)
-bbcode_enabled = true
-fit_content = true
-scroll_active = false
 
 [node name="ReplayBtn" type="Button" parent="Center/Card/Scroll/Content" unique_id=1863039330]
 unique_name_in_owner = true

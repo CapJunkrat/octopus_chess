@@ -124,6 +124,30 @@ func _first_legal() -> int:
 	return -1
 
 
+## An empty cell with no occupied neighbours, as far as possible from every octopus: a move
+## there can't burst and the reply can't capture it, so a vs-AI test never ends early by chance.
+func _quiet_cell() -> int:
+	var ses := m.session
+	var best := -1
+	var best_d := -1
+	for i in ses.rules.n:
+		if not ses.is_legal(i) or ses.st.owner[i] != -1:
+			continue
+		var calm := true
+		for j in ses.rules.nb[i]:
+			calm = calm and ses.st.owner[j] == -1
+		if not calm:
+			continue
+		var d := 1000
+		for k in ses.rules.n:
+			if ses.st.owner[k] != -1:
+				d = mini(d, absi(k / ses.rules.cols - i / ses.rules.cols) + absi(k % ses.rules.cols - i % ses.rules.cols))
+		if d > best_d:
+			best_d = d
+			best = i
+	return best if best >= 0 else _first_legal()
+
+
 func _in_game() -> bool:
 	return not main.home.visible and main.margin.visible
 
@@ -204,7 +228,7 @@ func _game_vs_ai() -> void:
 	check(m.session.moves == 0 and m.session.cur == 0, "undo rolls back the AI reply and the player's move")
 	main.board.cell_tapped.emit(10)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply after undo")
-	main.board.cell_tapped.emit(_first_legal())
+	main.board.cell_tapped.emit(_quiet_cell())
 	await _until(func() -> bool: return m.session.moves == 4 and m.is_human_turn(), "second AI reply")
 	var board_then := m.session.st.copy()
 
@@ -273,7 +297,7 @@ func _first_move() -> void:
 	await _until(func() -> bool: return m.session.moves == 1 and m.is_human_turn(), "AI's opening move")
 	check(m.session.total(1) == 1 and m.session.total(0) == 0, "the AI placed the first octopus")
 	check(main.hud.get_node("%UndoBtn").disabled, "undo stays off until the player has moved")
-	main.board.cell_tapped.emit(_first_legal())
+	main.board.cell_tapped.emit(_quiet_cell())
 	await _until(func() -> bool: return m.session.moves == 3 and m.is_human_turn(), "AI reply")
 	await _press(main.hud, "%UndoBtn")
 	check(m.session.moves == 1 and m.session.cur == 0, "undo takes back the player's move and the AI reply, not the opening")
@@ -327,6 +351,16 @@ func _settings() -> void:
 	main._open_settings()
 	await _frame()
 	check(sp.visible, "settings open over the home screen")
+	# a drag that starts anywhere on the sheet must reach the scroll container: only buttons and
+	# sliders may capture touches inside it (a text block used to swallow them)
+	var blockers := []
+	var stack: Array[Node] = [sp.get_node("%Content")]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if n is Control and n.mouse_filter == Control.MOUSE_FILTER_STOP and not (n is BaseButton or n is Slider):
+			blockers.append(n.name)
+	check(blockers.is_empty(), "nothing but buttons and sliders blocks scrolling in settings %s" % [blockers])
 	await _press(sp, "%VibrationSeg/Off")
 	check(not Settings.vibration and not main.haptics.enabled, "vibration off")
 	await _press(sp, "%VibrationSeg/On")
@@ -383,7 +417,7 @@ func _game_code() -> void:
 	main.flow.new_game(GameTypes.Mode.VS_AI)
 	main.board.cell_tapped.emit(0)
 	await _until(func() -> bool: return m.session.moves == 2 and m.is_human_turn(), "AI reply")
-	main.board.cell_tapped.emit(_first_legal())
+	main.board.cell_tapped.emit(_quiet_cell())
 	await _until(func() -> bool: return m.session.moves == 4 and m.is_human_turn(), "AI reply")
 	var board_then := m.session.st.copy()
 	main._open_settings()

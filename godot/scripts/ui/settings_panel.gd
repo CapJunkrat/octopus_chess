@@ -10,7 +10,6 @@ signal paste_code_requested
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _content: VBoxContainer = %Content
-@onready var _rules: RichTextLabel = %RulesText
 @onready var _volume: HSlider = %VolumeSlider
 @onready var _sfx_volume: HSlider = %SfxSlider
 @onready var _code: Label = %CodePreview
@@ -38,13 +37,11 @@ func _ready() -> void:
 	%ReplayBtn.pressed.connect(replay_tutorial.emit)
 	%CloseBtn.pressed.connect(hide)
 	Settings.changed.connect(func(_k: String) -> void: refresh())
-	_rules.text = tr("RULES")
 	refresh()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_rules.text = tr("RULES")
 		%VersionLabel.text = tr("VERSION_LABEL").format([AppFlow.app_version()])
 
 
