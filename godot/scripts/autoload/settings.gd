@@ -21,6 +21,8 @@ var board_size := "6x9"  ## key of SIZES
 var level := GameTypes.Level.MEDIUM  ## one of GameTypes.PLAYER_LEVELS
 var lang_pref := "auto"  ## auto | zh | en
 var tut_done := false
+## TapTap build only: the player agreed to the privacy policy (TapSDK starts after this).
+var privacy_ok := false
 
 ## Resolved UI language ("zh" or "en").
 var lang := "zh"
@@ -85,6 +87,7 @@ func reset_defaults() -> void:
 	level = GameTypes.Level.MEDIUM
 	lang_pref = "auto"
 	tut_done = false
+	privacy_ok = false
 	apply_locale()
 
 
@@ -102,6 +105,7 @@ func load_file() -> void:
 	var lp: String = cf.get_value("game", "lang", "auto")
 	lang_pref = lp if lp in LANGS else "auto"
 	tut_done = cf.get_value("game", "tut_done", false)
+	privacy_ok = cf.get_value("game", "privacy_ok", false)
 	music_on = cf.get_value("audio", "music_on", true)
 	music_volume = clampf(float(cf.get_value("audio", "music_volume", 0.6)), 0.0, 1.0)
 	sfx_volume = clampf(float(cf.get_value("audio", "sfx_volume", 0.8)), 0.0, 1.0)
@@ -118,6 +122,7 @@ func save_file() -> void:
 	cf.set_value("game", "level", GameTypes.level_key(level))
 	cf.set_value("game", "lang", lang_pref)
 	cf.set_value("game", "tut_done", tut_done)
+	cf.set_value("game", "privacy_ok", privacy_ok)
 	cf.set_value("game", "vibration", vibration)
 	cf.set_value("game", "turn_order", GameTypes.turn_order_key(turn_order))
 	cf.set_value("game", "next_ai_first", next_ai_first)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Godot Android plugin v2 registration: the singleton is named "TapTapGate". -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.TapTapGate"
+            android:value="com.johnz.octochain.taptapgate.TapTapGatePlugin" />
+    </application>
+</manifest>

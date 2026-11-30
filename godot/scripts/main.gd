@@ -4,6 +4,7 @@ extends Control
 ##   game/app_flow.gd          screens, new game / continue / tutorial, saving, game codes
 ##   game/match_controller.gd  moves, wave replay, AI
 ##   game/tutorial.gd          tutorial lessons and practice game
+##   game/store_gate.gd        TapTap build only: privacy consent, login, 实名认证/防沉迷
 ##   audio/audio_mixer.gd      sound and vibration settings
 ##   platform/frame_pacer.gd   frame-rate pacing; platform/safe_area.gd; board/octo_baker.gd
 
@@ -23,6 +24,8 @@ const FONT_NUM := preload("res://ui/fonts/font_num.tres")
 @onready var win_dialog: WinDialog = %WinDialog
 @onready var settings_panel: SettingsPanel = %SettingsPanel
 @onready var toast: Toast = %Toast
+@onready var gate: StoreGate = %Gate
+@onready var gate_screen: GateScreen = %GateScreen
 @onready var margin: MarginContainer = %Margin
 @onready var background: SeaBackground = $Background
 
@@ -68,7 +71,8 @@ func _ready() -> void:
 	_apply_safe_area()
 	_apply_language()
 	OctoBaker.bake(self)
-	flow.launch()
+	_wire_gate()
+	gate.begin()  # launches the game once the player may play (at once outside the TapTap build)
 
 
 func _notification(what: int) -> void:
@@ -78,12 +82,28 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
 			flow.save()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			if settings_panel.visible:
+			if gate_screen.visible:
+				if not gate_screen.close_debug():
+					get_tree().quit()
+			elif settings_panel.visible:
 				settings_panel.hide()
 			elif win_dialog.visible:
 				win_dialog.hide()
 			elif not flow.back():
 				get_tree().quit()
+
+
+func _wire_gate() -> void:
+	gate.state_changed.connect(gate_screen.show_state)
+	gate.passed.connect(flow.launch, CONNECT_ONE_SHOT)  # later passes only lift a 防沉迷 block
+	gate.quit_requested.connect(get_tree().quit)
+	gate_screen.agree_pressed.connect(gate.agree)
+	gate_screen.decline_pressed.connect(gate.decline)
+	gate_screen.login_pressed.connect(gate.login)
+	gate_screen.retry_pressed.connect(gate.retry)
+	gate_screen.privacy_pressed.connect(func() -> void: OS.shell_open(StoreGate.PRIVACY_URL))
+	gate_screen.debug_requested.connect(func() -> void: gate_screen.show_debug(gate.debug_report()))
+	gate_screen.debug_copy_pressed.connect(DisplayServer.clipboard_set)
 
 
 func _refresh_hud() -> void:

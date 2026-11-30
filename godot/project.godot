@@ -58,3 +58,7 @@ anti_aliasing/quality/msaa_2d=2
 environment/defaults/default_clear_color=Color(0.525, 0.796, 0.824, 1)
 textures/canvas_textures/default_texture_filter=2
 textures/vram_compression/import_etc2_astc=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/taptap_gate/plugin.cfg")

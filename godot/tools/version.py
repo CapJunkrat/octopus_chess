@@ -51,7 +51,8 @@ def main():
             sys.exit(f"{os.path.basename(path)}: no line matching {pattern}")
         if cmd == "sync":
             open(path, "w").write(re.sub(pattern, repl, text, flags=re.M))
-        elif not re.search("^" + re.escape(repl) + "$", text, flags=re.M):
+        elif any(line != repl for line in re.findall(pattern, text, flags=re.M)):
+            # every match must agree: export_presets.cfg has one block per preset
             bad.append(f"{os.path.basename(path)} is not {repl}")
     if cmd == "sync":
         print(f"synced {v} (versionCode {code})")

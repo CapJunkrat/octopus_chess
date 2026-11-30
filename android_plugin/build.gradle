@@ -1,0 +1,44 @@
+// Builds taptap_gate-{debug,release}.aar and copies them to godot/addons/taptap_gate/bin/.
+//   ./gradlew assemble      (build_apk.sh runs this for the TapTap build)
+// The versions match Godot 4.7.2's Android build template (config.gradle there).
+plugins {
+    id "com.android.library" version "8.6.1"
+}
+
+ext {
+    godotVersion = "4.7.2.stable"
+    // TapTap's official TapSDK for Android (Maven Central). The same coordinates are listed in
+    // godot/addons/taptap_gate/taptap_gate_export.gd, which adds them to the TapTap APK.
+    tapSdkVersion = "4.11.1"
+}
+
+android {
+    namespace "com.johnz.octochain.taptapgate"
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // provided at runtime by the Godot app and by the APK's own dependencies
+    compileOnly "org.godotengine:godot:$godotVersion"
+    compileOnly "androidx.annotation:annotation:1.9.1"
+    compileOnly "com.taptap.sdk:tap-core:$tapSdkVersion"
+    compileOnly "com.taptap.sdk:tap-login:$tapSdkVersion"
+    compileOnly "com.taptap.sdk:tap-compliance:$tapSdkVersion"
+}
+
+def addonBin = file("../godot/addons/taptap_gate/bin")
+["Debug", "Release"].each { variant ->
+    def copy = tasks.register("copy${variant}AarToAddon", Copy) {
+        from(layout.buildDirectory.dir("outputs/aar"))
+        include("taptap_gate-${variant.toLowerCase()}.aar")
+        into(addonBin)
+    }
+    afterEvaluate { tasks.named("assemble${variant}").configure { finalizedBy(copy) } }
+}

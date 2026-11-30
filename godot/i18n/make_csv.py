@@ -80,6 +80,24 @@ S = {
  "TUT_DONE_PRE": ("A trembling octopus bursts with one more. Once both sides have moved, wipe out every enemy octopus to win. Now try a game against the coach AI!",
                   "颤抖的章鱼 = 再放 1 只就爆炸。双方各下一手后，把对手章鱼清零就赢了。来和陪练 AI 下一局吧！"),
  "TUT_PRACTICE_TITLE": ("Practice: win your first game!", "练习赛：赢下第一局！"),
+ # TapTap build only (game/store_gate.gd, ui/gate_screen.gd)
+ "GATE_CONSENT_BODY": ("Before you play, please read and agree to our Privacy Policy. This version uses TapTap login and TapTap's real-name verification and play-time limits (TapSDK by 易玩（上海）网络科技有限公司).",
+                       "开始游戏前，请阅读并同意《隐私政策》。本版本使用 TapTap 登录和 TapTap 实名认证与防沉迷服务（TapSDK，由易玩（上海）网络科技有限公司提供）。"),
+ "GATE_AGREE": ("Agree and continue", "同意并继续"), "GATE_DECLINE": ("Disagree and quit", "不同意并退出"),
+ "GATE_PRIVACY": ("Privacy Policy", "查看隐私政策"),
+ "GATE_LOGIN": ("Log in with TapTap", "TapTap 登录"),
+ "GATE_LOGIN_HINT": ("Log in with TapTap to complete real-name verification, as required for minors' play-time protection.", "按照未成年人防沉迷要求，请先用 TapTap 登录并完成实名认证。"),
+ "GATE_LOGIN_FAILED": ("TapTap login failed. Please try again.", "TapTap 登录失败，请重试。"),
+ "GATE_LOGGING_IN": ("Logging in…", "正在登录…"), "GATE_VERIFYING": ("Checking real-name verification…", "正在进行实名认证…"),
+ "GATE_RETRY": ("Try again", "重试"),
+ "GATE_PERIOD": ("Under the rules for minors, games are only open at certain times. Please come back then.", "根据未成年人防沉迷规定，当前时段无法游戏，请在允许的时段再来。"),
+ "GATE_DURATION": ("You have used up today's play time under the rules for minors.", "根据未成年人防沉迷规定，今日游戏时长已用完。"),
+ "GATE_AGE": ("This game isn't available for your age.", "你的年龄不满足本游戏的适龄要求。"),
+ "GATE_REALNAME_STOP": ("Real-name verification is needed before you can play.", "需要完成实名认证后才能开始游戏。"),
+ "GATE_ERR_NETWORK": ("Can't reach TapTap's verification service. Check your network and try again.", "无法连接 TapTap 认证服务，请检查网络后重试。"),
+ "GATE_ERR_TIMEOUT": ("Real-name verification isn't responding. Check your network and try again.", "实名认证没有响应，请检查网络后重试。"),
+ "GATE_ERR_CONFIG": ("This build is missing its TapTap configuration (Client ID).", "此安装包缺少 TapTap 配置（Client ID），无法认证。"),
+ "GATE_ERR_PLUGIN": ("The TapTap component is missing from this build.", "此安装包缺少 TapTap 组件，无法认证。"),
 }
 
 def color(text, col):

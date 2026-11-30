@@ -1,0 +1,16 @@
+// Godot Android plugin that wraps TapTap's official TapSDK (login + 实名认证/防沉迷).
+// Only the TapTap build includes it; see README.md and godot/addons/taptap_gate/.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "taptap_gate"

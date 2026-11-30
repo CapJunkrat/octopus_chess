@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/win_dialog.tscn" id="16_kmb1v"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="18_pibwh"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="20_5he1u"]
+[ext_resource type="Script" path="res://scripts/game/store_gate.gd" id="21_gate"]
+[ext_resource type="PackedScene" path="res://scenes/ui/gate_screen.tscn" id="22_gatescr"]
 
 [node name="Main" type="Control" unique_id=573133826]
 layout_mode = 3
@@ -63,6 +65,10 @@ win_dialog = NodePath("../WinDialog")
 game_view = NodePath("../Margin")
 sfx = NodePath("../Sfx")
 haptics = NodePath("../Haptics")
+
+[node name="Gate" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("21_gate")
 
 [node name="Mixer" type="Node" parent="." unique_id=1398009736 node_paths=PackedStringArray("music", "sfx", "haptics")]
 unique_name_in_owner = true
@@ -127,3 +133,7 @@ grow_vertical = 2
 [node name="Toast" parent="." unique_id=1036902817 instance=ExtResource("20_5he1u")]
 unique_name_in_owner = true
 layout_mode = 0
+
+[node name="GateScreen" parent="." instance=ExtResource("22_gatescr")]
+unique_name_in_owner = true
+layout_mode = 1

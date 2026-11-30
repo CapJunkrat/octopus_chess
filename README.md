@@ -96,19 +96,40 @@ godot/
 
 ### 打包 APK
 
+两个版本，用同一套代码：
+
+| 版本 | 命令 | 输出 | 包名 | 说明 |
+|---|---|---|---|---|
+| 离线版 | `./build_apk.sh` | `build/octopus_chess.apk` | `com.johnz.octopuschess` | 不联网，没有任何 TapTap 代码 |
+| TapTap 版 | `./build_apk.sh taptap` | `build/octopus_chess-taptap.apk` | `com.johnz.octochain` | 加了 TapTap 登录 + 实名认证/防沉迷 |
+
 ```bash
-cd godot && ./build_apk.sh          # 跑测试 + 导出签名 release APK → build/octopus_chess.apk
-./build_apk.sh debug                # 调试包
+cd godot && ./build_apk.sh          # 跑测试 + 离线版 release APK
+./build_apk.sh taptap               # TapTap 版（Gradle 构建，第一次会下载依赖）
+./build_apk.sh all                  # 两个都打
+./build_apk.sh taptap debug         # 调试包
 adb install -r ../build/octopus_chess.apk
 ```
 
-- 包名 `com.johnz.octopuschess`，版本号在 `export_presets.cfg` 的 `version/code`、`version/name`
+- 版本号在仓库根目录 `VERSION`（两个版本共用）
 - Release 签名用 `~/Library/Application Support/Godot/keystores/octopus_chess-release.keystore`，密码在同目录 `octopus_chess-release-credentials.txt`，通过环境变量传给 Godot，不进工程文件。**这个 keystore 要备份**：上架后丢了就无法再更新同一个应用
+- TapTap 版调试：登录页上连续点章鱼图标 5 次，弹出诊断日志（本游戏 + TapSDK 的 logcat，Client ID/Token 和令牌已遮盖），点「复制」后贴出来即可，不用连电脑。实名认证 20 秒没有结果会提示重试
+- 两个版本都只打 64 位（arm64-v8a）：去掉 32 位后包小了约 25 MB（离线版约 36 MB，TapTap 版约 39 MB），代价是只支持 32 位的老手机装不上
+- 打完包脚本会检查：离线版不能申请联网权限、不能有 TapTap 内容；TapTap 版必须带上插件；两个版本都不能带 arm64-v8a 以外的 .so
+
+#### TapTap 版是怎么接上的
+
+- `android_plugin/`：我们自己写的 Godot Android 插件（Java），只调用 TapTap 官方 TapSDK 4.11.1（Maven Central 的 `com.taptap.sdk:tap-core / tap-login / tap-compliance`），不做判断
+- `godot/addons/taptap_gate/`：导出插件。导出预设里勾了 `taptap_gate/enabled` 才会加入插件 AAR、TapSDK 依赖、`taptap` 功能标签和 Client ID；离线版预设不勾，什么都不加
+- `scripts/game/store_gate.gd`：流程和判断（同意隐私政策 → 初始化 TapSDK → TapTap 登录 → 实名认证/防沉迷 → 放行或拦下）。只有 TapTap 版（`taptap` 功能标签）有这道门，其他构建、桌面和测试直接放行
+- `scripts/ui/gate_screen.gd`：门的界面，只显示状态、上报点击
+- TapTap 的 Client ID / Client Token 放在仓库根目录的 `octopus_chess-taptap.txt`（已加入 .gitignore；也可放在 `~/Library/Application Support/Godot/keystores/`）：`client_id=…`、`client_token=…`，来自开发者中心 → 游戏服务 → 应用配置。文件里的 `server_secret` 只给服务器用，打包时不会读取，脚本还会检查 APK 里绝不包含它。没有这个文件也能打包，但文件名会带 `-unconfigured`，游戏里只会显示"缺少 TapTap 配置"
+- 测试：`tests/test_gate.tscn` 用一个假的 TapTap 后端走完所有结果码；真正的登录和实名只能在手机上验证
 
 ## 上架
 
 - TapTap：填写资料和上传包说明见 `docs/taptap/LISTING.md`；上传包生成在 `build/taptap/`
-- 隐私政策：`docs/privacy.html`，GitHub Pages 发布在 https://capjunkrat.github.io/octopus_chess/privacy.html
+- 隐私政策：离线版 `docs/privacy.html`（https://capjunkrat.github.io/octopus_chess/privacy.html），TapTap 版 `docs/privacy-taptap.html`（https://capjunkrat.github.io/octopus_chess/privacy-taptap.html），由 GitHub Pages 发布
 
 ## 美术
 
