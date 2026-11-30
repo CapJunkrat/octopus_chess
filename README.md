@@ -77,6 +77,8 @@ godot/
   tests/perf_probe.tscn       （需窗口）测空闲/设置页/连锁时的帧率和每帧绘制调用数
   tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
   tools/process_art.gd        art_source/ 原图 → assets/art/ 游戏用图
+  tools/store_capture.tscn    商店素材：图标/横幅/封面（-- art）、截图（-- shots）、录屏帧（-- video）
+  tools/encode_video.swift    录屏帧 + 音频 → mp4（macOS AVFoundation，无需 ffmpeg）
   tools/make_music.py         生成背景音乐 assets/audio/ocean_lullaby.wav（C 大调、84 BPM、16 小节无缝循环）
 ```
 
@@ -100,8 +102,13 @@ cd godot && ./build_apk.sh          # 跑测试 + 导出签名 release APK → b
 adb install -r ../build/octopus_chess.apk
 ```
 
-- 包名 `com.octochain.octopuschess`，版本号在 `export_presets.cfg` 的 `version/code`、`version/name`
+- 包名 `com.johnz.octopuschess`，版本号在 `export_presets.cfg` 的 `version/code`、`version/name`
 - Release 签名用 `~/Library/Application Support/Godot/keystores/octopus_chess-release.keystore`，密码在同目录 `octopus_chess-release-credentials.txt`，通过环境变量传给 Godot，不进工程文件。**这个 keystore 要备份**：上架后丢了就无法再更新同一个应用
+
+## 上架
+
+- TapTap：填写资料和上传包说明见 `docs/taptap/LISTING.md`；上传包生成在 `build/taptap/`
+- 隐私政策：`docs/privacy.html`，GitHub Pages 发布在 https://capjunkrat.github.io/octopus_chess/privacy.html
 
 ## 美术
 

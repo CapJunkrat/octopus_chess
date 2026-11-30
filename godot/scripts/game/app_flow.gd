@@ -51,8 +51,6 @@ func launch() -> void:
 
 ## A new game in `mode` with the board size, AI level and first move from Settings.
 func new_game(mode: GameTypes.Mode) -> void:
-	if tutorial.active:
-		tutorial.stop(false, false)
 	var d := Settings.dims()
 	var vs_ai := mode == GameTypes.Mode.VS_AI
 	var ai_first := vs_ai and Settings.take_ai_first()
@@ -97,7 +95,10 @@ func back() -> bool:
 	return true
 
 
+## Every way into a game (new, continue, game code) ends a running tutorial here.
 func _start_match(session: GameSession, mode: GameTypes.Mode, ai_side: int, level: GameTypes.Level) -> void:
+	if tutorial.active:
+		tutorial.stop(false, false)
 	_hide_home()
 	win_dialog.hide()
 	Settings.set_value("mode", mode)
@@ -174,8 +175,6 @@ func load_game_code(code: String) -> bool:
 	if data.has("error"):
 		push_warning("game code rejected: %s" % data["error"])
 		return false
-	if tutorial.active:
-		tutorial.stop(false, false)
 	_start_match(data["session"], data["mode"], data["ai_side"], data["ai_level"])
 	var ses: GameSession = data["session"]
 	if data["version"] != app_version():
