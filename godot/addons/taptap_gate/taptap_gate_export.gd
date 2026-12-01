@@ -5,7 +5,8 @@ extends EditorExportPlugin
 ##   - the plugin AAR (bin/, built from ../android_plugin) and the TapSDK Maven dependencies,
 ##   - the "taptap" feature tag, which scripts/game/store_gate.gd checks,
 ##   - the Client ID / Client Token as manifest <meta-data>, read from the environment
-##     variables TAPTAP_CLIENT_ID / TAPTAP_CLIENT_TOKEN at export time (build_apk.sh sets them
+##     variables OCTOPUS_TAPTAP_EXPORT_CLIENT_ID / OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN
+##     at export time (build_apk.sh sets them
 ##     from a file outside the repo), so they never land in git.
 ## The TapTap preset needs gradle_build/use_gradle_build=true.
 
@@ -62,10 +63,10 @@ func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) ->
 func _get_android_manifest_application_element_contents(_platform: EditorExportPlatform, _debug: bool) -> String:
 	if not _enabled():
 		return ""
-	var id := OS.get_environment("TAPTAP_CLIENT_ID")
-	var token := OS.get_environment("TAPTAP_CLIENT_TOKEN")
+	var id := OS.get_environment("OCTOPUS_TAPTAP_EXPORT_CLIENT_ID")
+	var token := OS.get_environment("OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN")
 	if id == "" or token == "":
-		push_warning("TapTap Gate: TAPTAP_CLIENT_ID / TAPTAP_CLIENT_TOKEN are not set; the game will show a configuration error.")
+		push_warning("TapTap Gate: export credentials are not set; the game will show a configuration error.")
 	return '<meta-data android:name="%s" android:value="%s" />\n<meta-data android:name="%s" android:value="%s" />\n' % [
 		META_ID, id.xml_escape(), META_TOKEN, token.xml_escape()]
 

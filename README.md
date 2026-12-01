@@ -5,6 +5,8 @@
 ## 试玩 Demo
 
 - 直接用浏览器打开 `web_demo/index.html`（手机上可用 Chrome/Safari 的设备模拟，或用下面的 Artifact 链接）
+- 引导原型：`web_demo/tutorial_v2.html`（新版新手引导，只点棋盘）、`web_demo/puzzles.html`（解谜：进阶 8 关 + 大师 6 关）。
+  两页共用 `web_demo/kit/octo_kit.{js,css}`（规则引擎、棋盘视图、手指/箭头标记、音效）
 - `web_demo/game.html` 是同一份内容去掉了 `<html>/<head>` 外壳，用于发布成 claude.ai Artifact
   - 修改后重新生成 index：在项目根目录运行
     `{ printf '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">\n</head>\n<body>\n'; cat web_demo/game.html; printf '\n</body>\n</html>\n'; } > web_demo/index.html`
@@ -52,14 +54,22 @@ godot/
                               存档 = 开局局面 + 落子序列（载入时重放），8×12 整局约 1 KB
     core/game_code.gd         对局码 OCTO1:<版本>:<数据>：开局 + 全部落子 + 校验，设置里复制/粘贴载入
     core/game_types.gd        枚举：模式、AI 难度、先后手
+    core/unlocks.gd           难度阶梯：棋盘 5×5 → 6×9 → 8×12、高级 AI 需先赢中等（纯规则）
+    core/tutor_hints.gd       练习赛里手指指向的建议落点（纯规则）
+    core/puzzle_data.gd       解谜关卡数据：进阶 8 关 + 大师 6 关（原型与求解验证见 web_demo/puzzles.html）
+    core/puzzle_judge.gd      解谜判定：蓝方最优应对、哪一步还能赢、提示落点、成功/失败（纯规则）
     game/app_flow.gd          界面流程：首页、新局/继续/教程、结束弹窗、存档、对局码
     game/match_controller.gd  走子、按波回放动画、AI 线程（退出时等线程结束）；取消只停动画
-    game/tutorial.gd          新手引导（3×3 讲解 + 陪练练习赛），驱动 MatchController 和 CoachCard
+    game/tutorial.gd          新手引导：只点棋盘，5 课（角/边/中/吃子/清零获胜）自动推进 + 陪练练习赛
+                              原型见 web_demo/tutorial_v2.html
+    game/unlock_gate.gd       记录赢过的棋盘大小/难度；跳级选择（含未通关进阶就进大师）时弹"高手，懂？"提醒
+    game/puzzle_mode.gd       解谜挑战：只点棋盘，答错自动复位，提示/手指，多步关卡可"重来"
     autoload/settings.gd      Settings 自动加载：偏好、存档、语言，变化时发 changed 信号
-    board/board.gd            画棋盘、章鱼、特效、引导标记；点击 → 格子序号
+    board/board.gd            棋盘布局、点击 → 格子序号、特效 API；每格由 board/cell_painter.gd 绘制
     board/art.gd              美术注册表：取贴图 / 序列帧 / 各姿态章鱼，缺图时退回矢量
     board/board_fx.gd         特效：飞行章鱼、墨汁、放子水泡、吃子闪光、连锁横幅、震屏
-    board/board_marks.gd      新手引导标记：目标光圈、"+1" 虚线框、"点这里"气泡
+    board/board_marks.gd      新手引导标记：目标光圈、点按的手指、飞向邻格的箭头 + 幽灵章鱼、容量槽（圆点 + 爆炸星）
+    board/trophy_art.gd       矢量奖杯（引导里清零获胜时出现）
     board/octo_art.gd         调色板 + 矢量章鱼（美术缺失时的后备）
     audio/sfx.gd              合成音效（SFX 总线）
     audio/music.gd            背景音乐（Music 总线，循环），音乐开关和音量在设置里
@@ -69,10 +79,19 @@ godot/
     board/octo_baker.gd       把矢量章鱼烘焙成贴图（OctoArt.baked），换正式美术只改这里
     ui/*.gd                   各界面的视图脚本（只发信号/收数据）和小控件
     main.gd                   组合根：只负责把视图和控制器连起来（约 120 行，不要往里堆功能）
-  tests/run_all.sh            跑全部无头测试（打包脚本会先跑，失败就不打包）
-    test_rules.gd             规则、AI 难度阶梯、play_move 与 sim_move 一致、悔棋
+  tests/run_tests.sh          跑无头测试：不带参数 = 快速集（约 6 秒，打包脚本会先跑，失败就不打包）；
+                              changed = 只跑和未提交改动相关的测试；all = 全部（约 20 秒，提交到 main / 发版前跑）；
+                              也可以点名，如 tests/run_tests.sh rules flow。tests/run_all.sh = all
+    test_rules.gd             规则、play_move 与 sim_move 一致、悔棋、存档、对局码、随机对局的不变量（快）
+    test_ai.gd                AI 难度阶梯、AI 胜随机、每步耗时、陪练 AI 会输（慢，约 8 秒；改 game_rules.gd 时跑）
     test_i18n.gd              代码/场景/运行时拼出的翻译键都在 strings.csv 里，中英都有、占位符一致
-    test_flow.tscn            在真实主场景上走完引导、练习赛、人机/双人、设置、语言、返回键（66 项检查）
+    test_art.gd               处理后的美术图存在、透明度和帧数正确
+    flow_harness.gd           端到端测试的公共部分（启动主场景、等待、按按钮）
+    test_flow.tscn            在真实主场景上走完引导、练习赛、人机/双人、设置、语言、对局码、返回键
+    test_puzzles.tscn         每关唯一解、提示路线能赢；解谜界面：答错复位、提示、重来、进大师提醒、进度保存
+    test_ladder.tscn          难度阶梯：旧 5×8 设置迁移、哪些胜利会记录、跳级选择时的提醒弹窗；练习赛提示
+    test_chains.tscn          长连锁打完并获胜、200 波上限、越连越快（慢，约 5 秒；改连锁/回放时跑）
+    test_gate.tscn            TapTap 版的隐私同意、登录、实名认证结果码、超时、调试日志面板
   tests/ui_preview.tscn       走一遍引导 + 设置，用 --write-movie 录帧肉眼检查界面
   tests/perf_probe.tscn       （需窗口）测空闲/设置页/连锁时的帧率和每帧绘制调用数
   tools/make_icons.gd         SVG 图标 → 安卓启动图标 PNG
@@ -101,7 +120,9 @@ godot/
 | 版本 | 命令 | 输出 | 包名 | 说明 |
 |---|---|---|---|---|
 | 离线版 | `./build_apk.sh` | `build/octopus_chess.apk` | `com.johnz.octopuschess` | 不联网，没有任何 TapTap 代码 |
-| TapTap 版 | `./build_apk.sh taptap` | `build/octopus_chess-taptap.apk` | `com.johnz.octochain` | 加了 TapTap 登录 + 实名认证/防沉迷 |
+| TapTap 版 | `./build_apk.sh taptap` | `build/octopus_chess-taptap.apk` | `com.johnz.octopuschess` | 加了 TapTap 登录 + 实名认证/防沉迷 |
+
+`build/` 只放当前这一套两个 APK。打包时如果 `build/` 里已有别的版本的 APK，`build_apk.sh` 会先把它移到 `releases/`（不进 git），文件名形如 `octopus_chess-offline-0.5.0-v500.apk`、`octopus_chess-taptap-0.6.0-v600.apk`。
 
 ```bash
 cd godot && ./build_apk.sh          # 跑测试 + 离线版 release APK
@@ -129,7 +150,7 @@ adb install -r ../build/octopus_chess.apk
 ## 上架
 
 - TapTap：填写资料和上传包说明见 `docs/taptap/LISTING.md`；上传包生成在 `build/taptap/`
-- 隐私政策：离线版 `docs/privacy.html`（https://capjunkrat.github.io/octopus_chess/privacy.html），TapTap 版 `docs/privacy-taptap.html`（https://capjunkrat.github.io/octopus_chess/privacy-taptap.html），由 GitHub Pages 发布
+- 隐私政策：离线版 `docs/privacy.md`（https://capjunkrat.github.io/octopus_chess/privacy.html），TapTap 版 `docs/privacy-taptap.md`（https://capjunkrat.github.io/octopus_chess/privacy-taptap.html），由 GitHub Pages 发布
 
 ## 美术
 

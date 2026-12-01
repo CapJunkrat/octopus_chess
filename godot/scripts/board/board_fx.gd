@@ -1,7 +1,8 @@
 class_name BoardFx
 extends RefCounted
 ## Effects layered over the board: flying octopi, ink splashes, bubble pops on placement,
-## capture sparkles, the "Chain ×N" banner and the screen shake. Board owns one, feeds it events
+## capture sparkles, the "Chain ×N" banner, the screen shake, the tutorial's win trophy and the
+## puzzles' "wrong answer" cross. Board owns one, feeds it events
 ## and calls draw() from its _draw(). Uses the painted art when present (Art), shapes otherwise.
 
 var time := 0.0
@@ -11,6 +12,8 @@ var _combo_t0 := -10.0
 var _combo_wave := 0
 var _shake_t0 := -10.0
 var _shake_mag := 0.0
+var _trophy_t0 := -1.0  ## < 0: no trophy
+var _cross_t0 := -1.0   ## < 0: no cross
 
 enum Kind { FLYER, INK, DROP, BUBBLES, SPARKLE }
 
@@ -18,6 +21,20 @@ enum Kind { FLYER, INK, DROP, BUBBLES, SPARKLE }
 func clear() -> void:
 	_fx.clear()
 	_combo_t0 = -10.0
+	_trophy_t0 = -1.0
+	_cross_t0 = -1.0
+
+
+## A big cross pops up over the board centre (a wrong puzzle answer) and stays until clear().
+func cross() -> void:
+	_cross_t0 = time
+	_busy_until = maxf(_busy_until, time + 0.3)
+
+
+## A trophy pops up over the board centre and stays until clear().
+func trophy() -> void:
+	_trophy_t0 = time
+	_busy_until = maxf(_busy_until, time + 0.6)
 
 
 func update(delta: float) -> void:
@@ -99,7 +116,36 @@ func draw(ci: CanvasItem, base: Vector2, cell_px: float, font: Font, banner_at: 
 		if kind != Kind.INK and kind != Kind.DROP:
 			_draw_one(ci, f, base, cell_px)
 	_draw_banner(ci, base, cell_px, font, banner_at)
+	_draw_trophy(ci, base, cell_px, banner_at)
+	_draw_cross(ci, base, cell_px, banner_at)
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_cross(ci: CanvasItem, base: Vector2, cell_px: float, at: Vector2) -> void:
+	if _cross_t0 < 0.0:
+		return
+	var u := clampf((time - _cross_t0) / 0.3, 0.0, 1.0)
+	var s := lerpf(0.3, 1.1, u / 0.6) if u < 0.6 else lerpf(1.1, 1.0, (u - 0.6) / 0.4)
+	var r := cell_px * 0.7 * s
+	ci.draw_set_transform(base + at)
+	for pass_i in 2:
+		var col := OctoArt.PAPER if pass_i == 0 else OctoArt.RED_D
+		var w := cell_px * (0.3 if pass_i == 0 else 0.2)
+		ci.draw_line(Vector2(-r, -r), Vector2(r, r), Color(col, u), w, true)
+		ci.draw_line(Vector2(r, -r), Vector2(-r, r), Color(col, u), w, true)
+
+
+func _draw_trophy(ci: CanvasItem, base: Vector2, cell_px: float, at: Vector2) -> void:
+	if _trophy_t0 < 0.0:
+		return
+	var u := clampf((time - _trophy_t0) / 0.5, 0.0, 1.0)
+	var s := lerpf(0.0, 1.15, u / 0.7) if u < 0.7 else lerpf(1.15, 1.0, (u - 0.7) / 0.3)
+	var rot := lerpf(-0.35, 0.1, u / 0.7) if u < 0.7 else lerpf(0.1, 0.0, (u - 0.7) / 0.3)
+	ci.draw_set_transform(base)
+	TrophyArt.draw_rays(ci, at, cell_px * 1.6, time, u)
+	var size := cell_px * 1.5 * s
+	var m := Transform2D(0.0, base) * Transform2D(rot, Vector2(size, size) / 100.0, 0.0, at) * Transform2D(0.0, -Vector2(50, 50))
+	TrophyArt.draw(ci, m)
 
 
 func _draw_one(ci: CanvasItem, f: Dictionary, base: Vector2, cell_px: float) -> void:

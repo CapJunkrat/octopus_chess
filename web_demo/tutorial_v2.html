@@ -1,0 +1,296 @@
+<title>章鱼棋新手引导</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="kit/octo_kit.css">
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+    <button class="pill" id="langBtn" aria-label="Language">EN</button>
+    <button class="pill" id="skipBtn"></button>
+  </header>
+  <section class="cap" id="cap" aria-live="polite">
+    <div class="pic" id="pic"></div>
+    <div class="ctext" id="ctext"></div>
+  </section>
+  <main class="stage" id="stage">
+    <div class="board" id="board"><div class="grid" id="grid"></div></div>
+  </main>
+</div>
+
+<div class="veil" id="endVeil" hidden>
+  <div class="card">
+    <div id="endArt"></div>
+    <h2 id="endTitle"></h2>
+    <div class="btns">
+      <button class="btn primary" id="endMain"></button>
+      <button class="btn" id="endAlt"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="kit/octo_kit.js"></script>
+
+<script id="lessons">
+/* ===== Tutorial script (pure data + hint choice, no DOM) -> tutorial.gd =====
+   Cells on the 3x3 board: 0 1 2 / 3 4 5 / 6 7 8.  seed = [cell, player, count].
+   Every lesson is one tap on the marked cell; the step advances by itself after the chain plays. */
+const Lessons = (() => {
+  const STEPS = [
+    { id: 'corner', seed: [[0, 0, 1]], target: 0 },
+    { id: 'edge', seed: [[1, 0, 2]], target: 1 },
+    { id: 'center', seed: [[4, 0, 3]], target: 4 },
+    { id: 'capture', seed: [[3, 0, 2], [4, 1, 2], [0, 1, 1], [8, 1, 1]], target: 3 },
+    { id: 'win', seed: [[0, 0, 1], [1, 1, 1], [3, 1, 1], [8, 0, 1]], target: 0, winCheck: true },
+    { id: 'practice' },
+  ];
+
+  // Practice: always point at one cell. A winning move, else the biggest capture,
+  // else a safe corner early on, else a safe cell to charge, else any legal cell.
+  function hint(B, st, moves) {
+    const E = Engine, enemy = E.total(st, 1);
+    const danger = i => B.NB[i].some(j => st.owner[j] === 1 && st.count[j] === B.CRIT[j] - 1);
+    let capCell = -1, capN = 0, first = -1;
+    for (let i = 0; i < B.N; i++) {
+      if (!E.legal(st, 0, i)) continue;
+      if (first < 0) first = i;
+      const s1 = E.clone(st);
+      if (E.simMove(B, s1, i, 0, moves + 1).win) return { cell: i, kind: 'win' };
+      const c = enemy - E.total(s1, 1);
+      if (c > capN) { capN = c; capCell = i; }
+    }
+    if (capCell >= 0) return { cell: capCell, kind: 'capture' };
+    if (moves < 2) for (let i = 0; i < B.N; i++)
+      if (B.CRIT[i] === 2 && st.owner[i] === -1 && !danger(i)) return { cell: i, kind: 'corner' };
+    for (let i = 0; i < B.N; i++)
+      if (st.owner[i] === 0 && st.count[i] < B.CRIT[i] - 1 && !danger(i)) return { cell: i, kind: 'charge' };
+    for (let i = 0; i < B.N; i++)
+      if (st.owner[i] === -1 && !danger(i)) return { cell: i, kind: 'charge' };
+    return { cell: first, kind: 'charge' };
+  }
+  return { STEPS, hint };
+})();
+</script>
+
+<script id="strings">
+const STR = {
+  zh: {
+    corner: '角落 · <b>2</b> 只就爆', edge: '边上 · <b>3</b> 只就爆', center: '中间 · <b>4</b> 只就爆',
+    capture: '炸到蓝章鱼 → <b>变红</b>', win: '蓝色<b>清零</b>就赢', practice: '赢下陪练！',
+    skip: '跳过', combo: '连锁 ×{0}',
+    won: '你赢了！', lost: '差一点！', skipped: '准备好了？',
+    play: '开始对战', replay: '重看引导', retry: '再来一局',
+    demoEnd: 'Demo 到此结束：这里会进入正式对局',
+  },
+  en: {
+    corner: 'Corner bursts at <b>2</b>', edge: 'Edge bursts at <b>3</b>', center: 'Middle bursts at <b>4</b>',
+    capture: 'Bursts turn blue <b>red</b>', win: 'No blue left = <b>win</b>', practice: 'Beat the coach!',
+    skip: 'Skip', combo: 'Chain ×{0}',
+    won: 'You won!', lost: 'So close!', skipped: 'Ready?',
+    play: 'Start playing', replay: 'Replay tutorial', retry: 'Try again',
+    demoEnd: 'End of demo: the real game starts here',
+  },
+};
+let LANG = 'zh';
+const t = (k, ...a) => (STR[LANG][k] || STR.zh[k]).replace(/\{(\d)\}/g, (_, n) => a[+n]);
+</script>
+
+<script id="view">
+/* Caption strip: a pictogram for the idea, then a handful of words. Replaces the coach card. */
+const Caption = (() => {
+  const cap = $('cap'), pic = $('pic'), txt = $('ctext');
+  const octo = (cls, x, y, s, extra = '') => `<g class="${cls}" ${extra}><use href="#octo" x="${x}" y="${y}" width="${s}" height="${s}"/></g>`;
+  const B3 = Engine.makeBoard(3, 3);
+
+  // mini board: highlighted cell with arrows to each neighbour = "bursts into N"
+  function miniGrid(target) {
+    const s = 18, g = 3, cc = i => ({ x: (i % 3) * (s + g) + s / 2, y: Math.floor(i / 3) * (s + g) + s / 2 });
+    let o = '<svg class="pg" viewBox="-5 -5 70 70"><rect class="mgbg" x="-5" y="-5" width="70" height="70" rx="12"/>';
+    for (let i = 0; i < 9; i++) {
+      const c = cc(i), cls = i === target ? 't' : B3.NB[target].includes(i) ? 'n' : '';
+      o += `<rect class="mg ${cls}" x="${c.x - s / 2}" y="${c.y - s / 2}" width="${s}" height="${s}" rx="5"/>`;
+    }
+    const c = cc(target);
+    o += octo('r', c.x - 8, c.y - 8.5, 16);
+    for (const j of B3.NB[target]) {
+      const d = cc(j), ux = Math.sign(d.x - c.x), uy = Math.sign(d.y - c.y);
+      const a = arrow(c.x + ux * 9, c.y + uy * 9, d.x - ux * 1, d.y - uy * 1, 5);
+      o += `<path class="pa" d="${a.line}"/><path class="pah" d="${a.head}"/>`;
+    }
+    return o + '</svg>';
+  }
+  // red octopus flies into a blue one, which becomes red
+  function capturePic() {
+    const f = arrow(42, 24, 58, 24, 6);
+    return `<svg class="pg" viewBox="0 0 172 48">${octo('r', 0, 4, 40)}<path class="pfly" d="${f.line}"/><path class="pfh" d="${f.head}"/>` +
+      `${octo('b', 60, 4, 40)}<path class="pbig" d="M104 17h12v-7l14 14-14 14v-7h-12z"/>${octo('r', 132, 4, 40)}</svg>`;
+  }
+  // live blue count, then a trophy
+  function winPic(blue) {
+    return `<svg class="pg" viewBox="0 0 148 48">${octo('b', 0, 4, 40)}<text class="pn ${blue ? '' : 'zero'}" x="42" y="34">×${blue}</text>` +
+      `<path class="pbig" d="M84 17h10v-7l14 14-14 14v-7h-10z"/><use href="#trophy" x="108" y="2" width="44" height="44" opacity="${blue ? .45 : 1}"/></svg>`;
+  }
+  // live score red : blue, with a marker under whoever moves
+  function practicePic(d) {
+    let o = `<svg class="pg" viewBox="0 0 170 52">${octo('r', 0, 2, 40)}<text class="pn" x="44" y="32">${d.red}</text>` +
+      `<text class="pn" x="85" y="31" text-anchor="middle">:</text>` +
+      `<text class="pn" x="126" y="32" text-anchor="end">${d.blue}</text>${octo('b', 130, 2, 40)}`;
+    if (d.cur === 0) o += `<rect class="pturn" x="8" y="46" width="24" height="5" rx="2.5"/>`;
+    else o += `<g class="pdots"><circle cx="142" cy="48" r="2.6"/><circle cx="150" cy="48" r="2.6"/><circle cx="158" cy="48" r="2.6"/></g>`;
+    return o + '</svg>';
+  }
+  function picFor(id, d) {
+    if (id === 'corner') return miniGrid(0);
+    if (id === 'edge') return miniGrid(1);
+    if (id === 'center') return miniGrid(4);
+    if (id === 'capture') return capturePic();
+    if (id === 'win') return winPic(d.blue);
+    return practicePic(d);
+  }
+  let cur = null;
+  function show(id, d) {
+    cur = id;
+    pic.innerHTML = picFor(id, d);
+    txt.innerHTML = t(id);
+    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+  }
+  function update(d) { if (cur && (cur === 'win' || cur === 'practice')) pic.innerHTML = picFor(cur, d); }
+  function check() {
+    pic.insertAdjacentHTML('beforeend', '<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
+  }
+  const relabel = () => { if (cur) txt.innerHTML = t(cur); };
+  return { show, update, check, relabel };
+})();
+
+</script>
+
+<script id="flow">
+/* ===== Tutorial controller: owns the tutorial state, decides what happens on each board tap. ===== */
+const Flow = (() => {
+  const E = Engine, STEPS = Lessons.STEPS, NEXT_MS = 800, AI_MS = 700;
+  const S = { step: 0, phase: 'idle', gen: 0, B: E.makeBoard(3, 3), st: null, moves: 0, cur: 0, timer: 0 };
+  const data = () => ({ red: E.total(S.st, 0), blue: E.total(S.st, 1), cur: S.cur });
+
+  function start() {
+    $('endVeil').hidden = true;
+    BoardView.build(S.B);
+    Progress.build(STEPS.length);
+    showStep(0);
+  }
+  function showStep(k) {
+    clearTimeout(S.timer); S.gen++;
+    $('endVeil').hidden = true;
+    const s = STEPS[k];
+    Object.assign(S, { step: k, moves: 0, cur: 0, st: E.newState(S.B) });
+    for (const [i, p, n] of s.seed || []) { S.st.owner[i] = p; S.st.count[i] = n; }
+    BoardView.reset(S.st); BoardView.setTurn(0);
+    Progress.set(k);
+    Caption.show(s.id, data());
+    if (s.id === 'practice') yourTurn();
+    else { S.phase = 'wait'; BoardView.showMark(s.target, true); }
+  }
+  function next() { if (S.step + 1 < STEPS.length) showStep(S.step + 1); }
+
+  // the only input: a tap on the board (i = -1 when it lands between cells)
+  function tap(i) {
+    Sfx.unlock();
+    const s = STEPS[S.step];
+    if (S.phase === 'done') { clearTimeout(S.timer); next(); return; }
+    if (i < 0) return;
+    if (s.id === 'practice') { practiceTap(i); return; }
+    if (S.phase !== 'wait') return;
+    if (i !== s.target) { BoardView.deny(i); BoardView.nudge(); Sfx.deny(); return; }
+    lesson(i, s);
+  }
+  async function lesson(i, s) {
+    S.phase = 'busy'; BoardView.clearMarks();
+    const gen = S.gen;
+    const res = await play(i, 0, gen, !!s.winCheck);
+    if (!res) return;
+    S.phase = 'done';
+    Caption.check();
+    if (res.won) { BoardView.trophy(); Sfx.win(); } else Sfx.ding();
+    Progress.run(S.step, NEXT_MS);
+    S.timer = setTimeout(() => { if (gen === S.gen) next(); }, NEXT_MS);
+  }
+
+  // practice: real game vs the coach AI; the hand always points at a suggested move
+  function yourTurn() {
+    S.phase = 'you'; S.cur = 0; BoardView.setTurn(0);
+    const h = Lessons.hint(S.B, S.st, S.moves);
+    const bursts = S.st.count[h.cell] + 1 >= S.B.CRIT[h.cell];
+    BoardView.showMark(h.cell, bursts);
+    Caption.update(data());
+  }
+  function practiceTap(i) {
+    if (S.phase !== 'you') return;
+    if (!E.legal(S.st, 0, i)) { BoardView.deny(i); BoardView.nudge(); Sfx.deny(); return; }
+    practiceMove(i, 0);
+  }
+  async function practiceMove(i, p) {
+    S.phase = 'busy'; BoardView.clearMarks();
+    const gen = S.gen;
+    S.moves++;
+    const res = await play(i, p, gen, S.moves >= 2);
+    if (!res) return;
+    if (res.won) {
+      S.phase = 'over';
+      if (p === 0) { BoardView.trophy(); Sfx.win(); }
+      S.timer = setTimeout(() => { if (gen === S.gen) end(p === 0 ? 'won' : 'lost'); }, 1300);
+      return;
+    }
+    S.cur = 1 - p; BoardView.setTurn(S.cur); Caption.update(data());
+    if (S.cur === 0) { yourTurn(); return; }
+    S.phase = 'ai';
+    S.timer = setTimeout(() => {
+      if (gen !== S.gen) return;
+      const j = E.tutorChoose(S.B, S.st, 1, S.moves);
+      BoardView.aiFlash(j);
+      S.timer = setTimeout(() => { if (gen === S.gen) practiceMove(j, 1); }, 300);
+    }, AI_MS);
+  }
+
+  // one placement plus its chain, animated on the board (kit). null if the step changed meanwhile.
+  function play(i, p, gen, checkWin) {
+    return playOnBoard(S.B, S.st, i, p, {
+      checkWin, alive: () => gen === S.gen, onWave: () => Caption.update(data()), comboText: w => t('combo', w),
+    });
+  }
+
+  // end card: the only buttons, and they leave the tutorial
+  function end(kind) {
+    clearTimeout(S.timer); S.gen++; S.phase = 'idle';
+    BoardView.clearMarks();
+    $('endArt').innerHTML = kind === 'lost'
+      ? '<svg class="big b" viewBox="0 0 100 100"><use href="#octo"/></svg>'
+      : '<svg class="big" viewBox="0 0 100 100"><use href="#trophy"/></svg>';
+    $('endTitle').textContent = t(kind === 'won' ? 'won' : kind === 'lost' ? 'lost' : 'skipped');
+    $('endMain').textContent = t(kind === 'lost' ? 'retry' : 'play');
+    $('endMain').onclick = kind === 'lost' ? () => showStep(STEPS.length - 1) : () => toast(t('demoEnd'));
+    $('endAlt').textContent = t('replay');
+    $('endAlt').onclick = start;
+    $('endVeil').hidden = false;
+    S.endKind = kind;
+  }
+  function relabel() { Caption.relabel(); if (!$('endVeil').hidden) end(S.endKind); }
+  return { start, tap, end, relabel };
+})();
+
+/* ===== Wiring ===== */
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  $('langBtn').textContent = LANG === 'zh' ? 'EN' : '中文';
+  $('skipBtn').textContent = t('skip');
+}
+$('board').addEventListener('click', e => {
+  const c = e.target.closest('.cell');
+  Flow.tap(c ? +c.dataset.i : -1);
+});
+$('skipBtn').onclick = () => Flow.end('skipped');
+$('langBtn').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; applyLang(); Flow.relabel(); };
+applyLang();
+Flow.start();
+</script>

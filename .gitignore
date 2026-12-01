@@ -1,5 +1,7 @@
 # build output (APKs, logs)
 /build/
+# earlier released APKs (godot/build_apk.sh moves an older version here before building over it)
+/releases/
 # Godot editor cache / Android build template
 /godot/.godot/
 /godot/android/

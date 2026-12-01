@@ -107,7 +107,7 @@ func _shots() -> void:
 	await _grab("1_home")
 
 	main.flow.start_tutorial()
-	main.tutorial.show_step(1)
+	main.tutorial.show_step(0)  # corner lesson
 	await _wait(0.9)
 	await _grab("2_tutorial")
 

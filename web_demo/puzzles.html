@@ -1,0 +1,433 @@
+<title>章鱼棋进阶解谜</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="kit/octo_kit.css">
+<style>
+/* Puzzle page extras: level title + goal under the picture, a shaking caption on a wrong answer. */
+.cap{min-height:132px}
+.ptitle{font:400 25px/1.1 var(--f-display); color:var(--frame-d)}
+:root[lang="en"] .ptitle{font-weight:800; font-size:23px}
+.pgoal{font:700 15px/1.3 var(--f-body); color:var(--ink-soft)}
+.pgoal b{color:var(--red-d)}
+.ptip{font:600 13px/1.35 var(--f-body); color:var(--frame); background:rgba(255,255,255,.55); padding:4px 10px; border-radius:99px}
+.cap.shake{animation:capShake .4s}
+@keyframes capShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.shield{fill:var(--ok); opacity:.16; stroke:var(--ok); stroke-width:2.5}
+.pstep{fill:rgba(20,63,70,.18)} .pstep.on{fill:var(--frame-d)}
+.pstep-t{font:800 9px var(--f-num); fill:#fff; text-anchor:middle}
+.lvl{font:800 12px/1 var(--f-num); color:var(--paper); background:var(--frame); padding:4px 7px; border-radius:7px; letter-spacing:.04em}
+.grow{flex:1}
+.rbtn{display:flex; align-items:center; gap:5px; padding:6px 11px}
+.rbtn svg{width:14px; height:14px}
+.rbtn:disabled{opacity:.4; cursor:default}
+.chap{display:flex; background:rgba(20,63,70,.12); border-radius:99px; padding:3px; gap:2px}
+.chap button{border:0; background:transparent; color:var(--frame-d); font-weight:800; font-size:14px; padding:7px 14px; border-radius:99px; cursor:pointer; white-space:nowrap}
+.chap button.on{background:var(--frame-d); color:var(--paper)}
+.chap button.m.on{background:var(--gold-d); color:#fff}
+.app.master .lvl{background:var(--gold-d)}
+.app.master .board{border-color:var(--gold-d); box-shadow:0 0 0 5px rgba(224,154,18,.4), 0 10px 0 var(--frame-d)}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="chap" id="chap" role="tablist">
+      <button id="chAdv" data-ch="0" role="tab"></button>
+      <button id="chMaster" data-ch="1" role="tab" class="m"></button>
+    </div>
+    <span class="grow"></span>
+    <button class="pill" id="langBtn" aria-label="Language">EN</button>
+  </header>
+  <div class="top">
+    <span class="lvl" id="lvl">1/8</span>
+    <div class="prog" id="prog" aria-label="Levels"></div>
+    <button class="pill rbtn" id="restartBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="restartLbl"></span></button>
+  </div>
+  <section class="cap" id="cap" aria-live="polite">
+    <div class="pic" id="pic"></div>
+    <div class="ptitle" id="ptitle"></div>
+    <div class="pgoal" id="pgoal"></div>
+    <div class="ptip" id="ptip" hidden></div>
+  </section>
+  <main class="stage" id="stage">
+    <div class="board" id="board"><div class="grid" id="grid"></div></div>
+  </main>
+</div>
+
+<div class="veil" id="endVeil" hidden>
+  <div class="card">
+    <svg class="big" viewBox="0 0 100 100" style="width:110px;height:110px"><use href="#trophy"/></svg>
+    <h2 id="endTitle"></h2>
+    <div class="btns">
+      <button class="btn primary" id="endMain"></button>
+      <button class="btn" id="endAlt"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="kit/octo_kit.js"></script>
+
+<script id="puzzles">
+/* ===== Puzzle levels (pure data) =====
+   Cells are row-major (index = row * cols + col). seed = [cell, player, count].
+   goal: win (wipe out blue in `moves` red moves; blue answers in between with its most damaging move),
+         capture (capture at least `need` blue octopi in one move),
+         safe (after your move, blue's best reply captures nothing).
+   answer: the one first move that works (checked by a solver: every other move fails). */
+const PUZZLES = [
+  { id: 'spark', rows: 3, cols: 3, goal: 'win', answer: 0,
+    seed: [[0, 0, 1], [8, 0, 1], [1, 1, 2], [2, 1, 1], [4, 1, 1]] },
+  { id: 'first', rows: 3, cols: 3, goal: 'win', answer: 1,
+    seed: [[1, 0, 2], [6, 0, 1], [4, 1, 3], [5, 1, 2]] },
+  { id: 'safe', rows: 4, cols: 4, goal: 'safe', answer: 5,
+    seed: [[10, 1, 3], [0, 1, 1], [11, 1, 2], [12, 1, 1], [3, 1, 1]] },
+  { id: 'corner', rows: 4, cols: 4, goal: 'capture', need: 6, answer: 0,
+    seed: [[0, 0, 1], [1, 1, 2], [2, 1, 1], [4, 1, 2], [8, 1, 1], [10, 0, 3], [11, 1, 1], [14, 1, 1], [15, 1, 1]] },
+  { id: 'relay', rows: 4, cols: 4, goal: 'win', answer: 0,
+    seed: [[0, 0, 1], [1, 1, 2], [2, 1, 2], [3, 1, 1], [7, 1, 2], [11, 1, 1], [12, 0, 1], [9, 0, 3]] },
+  { id: 'defuse', rows: 5, cols: 5, goal: 'safe', answer: 8,
+    seed: [[9, 0, 1], [18, 0, 3], [8, 0, 3], [21, 0, 2], [7, 1, 3], [24, 1, 1], [11, 1, 1], [13, 1, 1]] },
+  { id: 'patience', rows: 3, cols: 3, goal: 'win', moves: 2, answer: 5,
+    seed: [[3, 0, 1], [5, 0, 1], [8, 0, 1], [4, 0, 3], [7, 1, 1], [6, 1, 1]] },
+  { id: 'finale', rows: 5, cols: 5, goal: 'win', answer: 0,
+    seed: [[0, 0, 1], [1, 1, 2], [2, 1, 2], [3, 1, 2], [4, 1, 1], [9, 1, 2], [14, 1, 2], [19, 1, 2], [24, 1, 1],
+      [23, 1, 2], [22, 1, 2], [21, 1, 2], [12, 0, 3], [17, 1, 1], [10, 0, 2]] },
+];
+
+/* Master chapter: solutions that are hard to see. Each was checked against perfect defence:
+   the answer is the only first move that wins whatever blue does. */
+const MASTER = [
+  { id: 'squeeze', rows: 3, cols: 3, goal: 'win', moves: 2, answer: 4,   // fill the last hole: blue must stack on itself
+    seed: [[0, 0, 1], [2, 0, 1], [5, 0, 2], [1, 0, 2], [8, 0, 1], [6, 1, 1], [3, 1, 1], [7, 1, 1]] },
+  { id: 'sacrifice', rows: 3, cols: 3, goal: 'win', moves: 2, answer: 5, // blue eats 5, and is overloaded by it
+    seed: [[8, 0, 1], [1, 0, 2], [4, 0, 2], [3, 0, 2], [2, 1, 1], [7, 1, 1], [6, 1, 1]] },
+  { id: 'lastone', rows: 3, cols: 3, goal: 'win', moves: 2, answer: 4,   // blue eats all but one corner, which wins
+    seed: [[8, 0, 1], [2, 0, 1], [4, 0, 2], [1, 0, 1], [7, 1, 2], [6, 1, 1], [0, 1, 1]] },
+  { id: 'twins', rows: 4, cols: 4, goal: 'win', moves: 2, answer: 1,     // two captures look the same; one leaves blue a safe hole
+    seed: [[1, 0, 2], [0, 0, 1], [11, 0, 2], [13, 0, 2], [15, 0, 1], [4, 0, 1], [3, 0, 1], [2, 0, 1], [5, 1, 3], [8, 1, 2], [14, 1, 1]] },
+  { id: 'gift', rows: 3, cols: 3, goal: 'win', moves: 3, answer: 1,      // the first move feeds a trembling corner
+    seed: [[4, 0, 2], [5, 0, 1], [7, 0, 2], [2, 0, 1], [0, 1, 1], [8, 1, 1], [6, 1, 1]] },
+  { id: 'retreat', rows: 3, cols: 3, goal: 'win', moves: 3, answer: 4,   // give up two octopi, win in three
+    seed: [[5, 0, 1], [8, 0, 1], [2, 0, 1], [7, 0, 1], [3, 1, 2], [6, 1, 1], [0, 1, 1]] },
+];
+/* tipAfter / handAfter: misses before the tip and the hand show up. */
+const CHAPTERS = [
+  { id: 'adv', levels: PUZZLES, tipAfter: 1, handAfter: 2 },
+  { id: 'master', levels: MASTER, tipAfter: 2, handAfter: 3 },
+];
+
+/* Judging and blue's reply (pure). Positions count as late game: wiping out a side wins. */
+const Judge = (() => {
+  const E = Engine, LATE = 99;
+  const after = (B, st, i, p) => { const s = E.clone(st); const r = E.simMove(B, s, i, p, LATE); return { s, win: r.win }; };
+  // red (to move) can wipe out blue within n red moves whatever blue does
+  function forced(B, st, n) {
+    for (let i = 0; i < B.N; i++) if (E.legal(st, 0, i) && after(B, st, i, 0).win) return true;
+    if (n <= 1) return false;
+    for (let i = 0; i < B.N; i++) if (E.legal(st, 0, i) && everyReplyLoses(B, after(B, st, i, 0).s, n - 1)) return true;
+    return false;
+  }
+  function everyReplyLoses(B, st, n) {
+    for (let j = 0; j < B.N; j++) {
+      if (!E.legal(st, 1, j)) continue;
+      const a = after(B, st, j, 1);
+      if (a.win || !forced(B, a.s, n)) return false;
+    }
+    return true;
+  }
+  // red moves that keep a forced win within n moves (the hand points at the first one)
+  function keeps(B, st, n) {
+    const out = [];
+    for (let i = 0; i < B.N; i++) {
+      if (!E.legal(st, 0, i)) continue;
+      const a = after(B, st, i, 0);
+      if (a.win || (n > 1 && everyReplyLoses(B, a.s, n - 1))) out.push(i);
+    }
+    return out;
+  }
+  // blue's best reply: a win, else (with nLeft red moves still to come) one after which red
+  // cannot force a win, then the most red octopi captured (first cell on ties)
+  function blueReply(B, st, nLeft) {
+    const red0 = E.total(st, 0); let best = null;
+    for (let j = 0; j < B.N; j++) {
+      if (!E.legal(st, 1, j)) continue;
+      const a = after(B, st, j, 1);
+      let sc = a.win ? 1e9 : red0 - E.total(a.s, 0);
+      if (!a.win && nLeft > 0 && !forced(B, a.s, nLeft)) sc += 1e6;
+      if (!best || sc > best.sc) best = { cell: j, sc };
+    }
+    return best ? best.cell : -1;
+  }
+  return { LATE, blueReply, forced, keeps };
+})();
+</script>
+
+<script id="strings">
+const STR = {
+  zh: {
+    t_spark: '一触即发', t_first: '先下手为强', t_safe: '别送上门', t_corner: '角落最划算',
+    t_relay: '借力打力', t_defuse: '拆弹', t_patience: '留一手', t_finale: '终极连锁',
+    g_win1: '一步清空<b>蓝色</b>', g_win2: '<b>两步</b>清空蓝色', g_capture: '一步吃掉 <b>{0}</b> 只',
+    g_safe: '放一只，<b>别被吃</b>', g_defuse: '<b>保住</b>你的章鱼',
+    tip_spark: '被吃掉的格子满了，会接着爆', tip_first: '谁先爆，谁就吃掉对方',
+    tip_safe: '别贴着发抖的蓝章鱼', tip_corner: '角落 2 只就爆，最省',
+    tip_relay: '吃来的章鱼也会帮你爆', tip_defuse: '最好的防守是先炸掉它',
+    tip_patience: '这一步先别炸，蓄好力', tip_finale: '找到能一路烧到底的起点',
+    t_squeeze: '逼它走', t_sacrifice: '弃子', t_lastone: '孤子翻盘', t_twins: '看似一样', t_gift: '送你一口', t_retreat: '以退为进',
+    tip_squeeze: '填满最后一格，蓝色只能往自己身上堆', tip_sacrifice: '让它吃。吞下去的章鱼会把它自己撑爆',
+    tip_lastone: '只要角落里还剩一只，就能翻盘', tip_twins: '吃完以后，别给蓝色留一个你够不着的空角',
+    tip_gift: '第一步看起来像是在送子', tip_retreat: '丢两只也没关系，三步之内收官',
+    g_win3: '<b>三步</b>清空蓝色', ch_adv: '进阶', ch_master: '大师', restart: '重来',
+    advDone: '进阶全部通关！', toMaster: '挑战大师', masterDone: '大师级通关！',
+    combo: '连锁 ×{0}', allDone: '全部通关！', play: '开始对战', again: '从头再来',
+    demoEnd: 'Demo 到此结束：这里会进入正式对局',
+  },
+  en: {
+    t_spark: 'Spark', t_first: 'Strike first', t_safe: 'Stay out of reach', t_corner: 'Corners are cheap',
+    t_relay: 'Borrowed power', t_defuse: 'Defuse', t_patience: 'Hold back', t_finale: 'Grand chain',
+    g_win1: 'Wipe out <b>blue</b> in one move', g_win2: 'Wipe out blue in <b>two</b> moves', g_capture: 'Capture <b>{0}</b> in one move',
+    g_safe: 'Place one, <b>don\'t get eaten</b>', g_defuse: '<b>Save</b> your octopi',
+    tip_spark: 'A captured cell that fills up bursts too', tip_first: 'Whoever bursts first eats the other',
+    tip_safe: 'Stay away from trembling blue octopi', tip_corner: 'Corners burst at 2: the cheapest attack',
+    tip_relay: 'Captured octopi burst for you', tip_defuse: 'The best defence is to burst it first',
+    tip_patience: 'Don\'t burst yet: charge up', tip_finale: 'Find the start that burns all the way',
+    t_squeeze: 'Squeeze', t_sacrifice: 'Sacrifice', t_lastone: 'Last one standing', t_twins: 'Twins', t_gift: 'A gift', t_retreat: 'Step back',
+    tip_squeeze: 'Fill the last hole: blue has to stack on itself', tip_sacrifice: 'Let it eat: what it swallows overloads it',
+    tip_lastone: 'One octopus left in a corner is enough', tip_twins: 'After capturing, don\'t leave blue a corner you can\'t reach',
+    tip_gift: 'The first move looks like a gift', tip_retreat: 'Losing two is fine: you win in three',
+    g_win3: 'Wipe out blue in <b>three</b> moves', ch_adv: 'Advanced', ch_master: 'Master', restart: 'Restart',
+    advDone: 'Advanced: all solved!', toMaster: 'Try Master', masterDone: 'Master: all solved!',
+    combo: 'Chain ×{0}', allDone: 'All solved!', play: 'Start playing', again: 'Play again',
+    demoEnd: 'End of demo: the real game starts here',
+  },
+};
+let LANG = 'zh';
+const t = (k, ...a) => (STR[LANG][k] || STR.zh[k]).replace(/\{(\d)\}/g, (_, n) => a[+n]);
+</script>
+
+<script id="caption">
+/* Caption: goal picture, level title, goal line, and a tip after the first miss. A view. */
+const Caption = (() => {
+  const cap = $('cap'), pic = $('pic');
+  function winPic(blue, step, steps) {
+    let s = `<svg class="pg" viewBox="0 0 148 ${steps > 1 ? 62 : 48}">${picOcto('b', 0, 4, 40)}` +
+      `<text class="pn ${blue ? '' : 'zero'}" x="42" y="34">×${blue}</text>${FAT_ARROW(84)}` +
+      `<use href="#trophy" x="108" y="2" width="44" height="44" opacity="${blue ? .45 : 1}"/>`;
+    if (steps > 1) for (let k = 0; k < steps; k++)
+      s += `<rect class="pstep ${k <= step ? 'on' : ''}" x="${56 + k * 20}" y="50" width="16" height="12" rx="6"/><text class="pstep-t" x="${64 + k * 20}" y="59">${k + 1}</text>`;
+    return s + '</svg>';
+  }
+  function capturePic(got, need) {
+    return `<svg class="pg" viewBox="0 0 150 48">${picOcto('r', 0, 4, 40)}${FAT_ARROW(44)}${picOcto('b', 74, 4, 40)}` +
+      `<text class="pn ${got >= need ? 'zero' : ''}" x="116" y="34">${got}/${need}</text></svg>`;
+  }
+  function safePic() {
+    return `<svg class="pg" viewBox="0 0 120 48">${picOcto('b', 0, 8, 34)}${FAT_ARROW(38)}` +
+      `<path class="shield" d="M90 2 L114 10 V24 C114 36 104 44 90 47 C76 44 66 36 66 24 V10 Z"/>${picOcto('r', 72, 8, 36)}</svg>`;
+  }
+  function picFor(P, d) {
+    if (P.goal === 'capture') return capturePic(d.captured, P.need);
+    if (P.goal === 'safe') return safePic();
+    return winPic(d.blue, d.step, P.moves || 1);
+  }
+  function goalText(P) {
+    if (P.goal === 'capture') return t('g_capture', P.need);
+    if (P.goal === 'safe') return t(P.id === 'defuse' ? 'g_defuse' : 'g_safe');
+    return t('g_win' + Math.min(P.moves || 1, 3));
+  }
+  let P = null;
+  function show(p, d) {
+    P = p;
+    pic.innerHTML = picFor(P, d);
+    $('ptitle').textContent = t('t_' + P.id);
+    $('pgoal').innerHTML = goalText(P);
+    $('ptip').hidden = true;
+    cap.classList.remove('in', 'shake'); void cap.offsetWidth; cap.classList.add('in');
+  }
+  const update = d => { if (P) pic.innerHTML = picFor(P, d); };
+  function check() {
+    pic.insertAdjacentHTML('beforeend', '<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');
+  }
+  function miss() { cap.classList.remove('in', 'shake'); void cap.offsetWidth; cap.classList.add('shake'); }
+  function tip() { $('ptip').textContent = t('tip_' + P.id); $('ptip').hidden = false; }
+  function relabel() { if (P) { $('ptitle').textContent = t('t_' + P.id); $('pgoal').innerHTML = goalText(P); if (!$('ptip').hidden) $('ptip').textContent = t('tip_' + P.id); } }
+  return { show, update, check, miss, tip, relabel };
+})();
+</script>
+
+<script id="flow">
+/* ===== Puzzle controller: owns the level state, decides what a board tap does. =====
+   Only the board is tapped: a wrong answer plays out, shows ✕ and resets by itself (or on a tap);
+   after a few misses (fewer in Advanced) a tip and then the hand appear. Two chapters: Advanced,
+   then Master. Solved levels are remembered on this device. */
+const Flow = (() => {
+  const E = Engine, NEXT_MS = 800, RESET_MS = 1200, BLUE_MS = 450;
+  const S = { ch: 0, k: 0, gen: 0, B: null, st: null, phase: 'idle', step: 0, misses: 0, blue0: 0, timer: 0, solved: new Set() };
+
+  const store = {
+    get() { try { return new Set(JSON.parse(localStorage.getItem('octo.puzzles.solved') || '[]')); } catch (e) { return new Set(); } },
+    put(s) { try { localStorage.setItem('octo.puzzles.solved', JSON.stringify([...s])); } catch (e) {} },
+  };
+  const CH = () => CHAPTERS[S.ch];
+  const LV = () => CH().levels;
+  const P = () => LV()[S.k];
+  const reach = () => { const lv = LV(); let r = 0; while (r < lv.length - 1 && S.solved.has(lv[r].id)) r++; return r; };
+  const data = () => ({ blue: E.total(S.st, 1), captured: Math.max(0, S.blue0 - E.total(S.st, 1)), step: S.step });
+
+  function start() {
+    S.solved = store.get();
+    chapter(0);
+  }
+  function chapter(c) {
+    S.ch = c;
+    $('app').classList.toggle('master', c === 1);
+    $('chAdv').classList.toggle('on', c === 0); $('chMaster').classList.toggle('on', c === 1);
+    $('chAdv').setAttribute('aria-selected', c === 0); $('chMaster').setAttribute('aria-selected', c === 1);
+    Progress.build(LV().length, k => load(k));
+    load(reach());
+  }
+  function load(k) {
+    clearTimeout(S.timer); S.gen++;
+    $('endVeil').hidden = true;
+    const p = LV()[k];
+    Object.assign(S, { k, phase: 'wait', step: 0, misses: 0 });
+    S.B = E.makeBoard(p.rows, p.cols);
+    S.st = E.seeded(S.B, p.seed);
+    S.blue0 = E.total(S.st, 1);
+    BoardView.build(S.B);
+    BoardView.reset(S.st); BoardView.setTurn(0);
+    Progress.set(k, reach());
+    LV().forEach((q, x) => { if (S.solved.has(q.id)) Progress.markDone(x); });
+    $('lvl').textContent = `${k + 1}/${LV().length}`;
+    $('restartBtn').hidden = (p.moves || 1) < 2;  // only levels with more than one move
+    $('restartBtn').disabled = true;
+    Caption.show(p, data());
+  }
+  // same level again; the miss count, tip and (after two misses) the hand carry over
+  function retry() {
+    const misses = S.misses;
+    load(S.k);
+    S.misses = misses;
+    if (misses >= CH().tipAfter) Caption.tip();
+    if (misses >= CH().handAfter) hint();
+  }
+
+  function tap(i) {
+    Sfx.unlock();
+    if (S.phase === 'done') { clearTimeout(S.timer); next(); return; }
+    if (S.phase === 'failed') { clearTimeout(S.timer); retry(); return; }
+    if (S.phase !== 'wait' || i < 0) return;
+    if (!E.legal(S.st, 0, i)) { BoardView.deny(i); Sfx.deny(); BoardView.nudge(); return; }
+    move(i);
+  }
+
+  async function move(i) {
+    const p = P(), gen = S.gen, steps = p.moves || 1;
+    S.phase = 'busy'; BoardView.clearMarks();
+    $('restartBtn').disabled = false;
+    const res = await play(i, 0, gen, p.goal === 'win');
+    if (!res) return;
+    if (p.goal === 'win') {
+      if (res.won) return solved(true);
+      if (S.step + 1 >= steps) return failed();
+      // blue answers, then the next red move
+      await blueTurn(gen);
+      if (gen !== S.gen) return;
+      if (!E.hasAny(S.st, 0)) return failed();
+      S.step++; Caption.update(data());
+      S.phase = 'wait';
+      if (S.misses >= CH().handAfter) hint();
+      return;
+    }
+    if (p.goal === 'capture') return S.blue0 - E.total(S.st, 1) >= p.need ? solved(false) : failed();
+    // safe: blue tries its best attack; any red octopus lost = fail
+    const red = E.total(S.st, 0);
+    await blueTurn(gen);
+    if (gen !== S.gen) return;
+    return E.total(S.st, 0) >= red && E.hasAny(S.st, 0) ? solved(false) : failed();
+  }
+
+  async function blueTurn(gen) {
+    BoardView.setTurn(1);
+    await sleep(BLUE_MS);
+    if (gen !== S.gen) return;
+    const j = Judge.blueReply(S.B, S.st, P().goal === 'win' ? (P().moves || 1) - S.step - 1 : 0);
+    if (j >= 0) {
+      BoardView.aiFlash(j);
+      await sleep(300);
+      if (gen !== S.gen) return;
+      await play(j, 1, gen, true);
+    }
+    BoardView.setTurn(0);
+  }
+
+  function play(i, p, gen, checkWin) {
+    return playOnBoard(S.B, S.st, i, p, {
+      checkWin, alive: () => gen === S.gen, onWave: () => Caption.update(data()), comboText: w => t('combo', w),
+    });
+  }
+
+  function solved(withTrophy) {
+    S.phase = 'done';
+    Caption.check();
+    if (withTrophy) { BoardView.trophy(); Sfx.win(); } else Sfx.ding();
+    S.solved.add(P().id); store.put(S.solved);
+    Progress.markDone(S.k);
+    Progress.run(S.k, NEXT_MS);
+    const gen = S.gen;
+    S.timer = setTimeout(() => { if (gen === S.gen) next(); }, NEXT_MS + 200);
+  }
+  function failed() {
+    S.phase = 'failed';
+    S.misses++;
+    BoardView.bigCross(); Sfx.fail();
+    Caption.miss();
+    if (S.misses >= CH().tipAfter) Caption.tip();
+    const gen = S.gen;
+    S.timer = setTimeout(() => { if (gen === S.gen) retry(); }, RESET_MS);
+  }
+  // the hand points at the answer (or, on a later step, at a move that still wins)
+  function hint() {
+    const p = P();
+    const cell = S.step === 0 ? p.answer : (Judge.keeps(S.B, S.st, (p.moves || 1) - S.step)[0] ?? -1);
+    if (cell >= 0) BoardView.showMark(cell, S.st.count[cell] + 1 >= S.B.CRIT[cell]);
+  }
+  function next() {
+    if (S.k + 1 < LV().length) load(S.k + 1);
+    else end();
+  }
+  function end() {
+    S.gen++; S.phase = 'idle';
+    if (S.ch === 0) {
+      $('endTitle').textContent = t('advDone');
+      $('endMain').textContent = t('toMaster'); $('endMain').onclick = () => chapter(1);
+    } else {
+      $('endTitle').textContent = t('masterDone');
+      $('endMain').textContent = t('play'); $('endMain').onclick = () => toast(t('demoEnd'));
+    }
+    $('endAlt').textContent = t('again'); $('endAlt').onclick = () => load(0);
+    $('endVeil').hidden = false;
+  }
+  function relabel() { Caption.relabel(); if (!$('endVeil').hidden) end(); }
+  return { start, tap, relabel, retry, chapter };
+})();
+
+/* ===== Wiring ===== */
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  $('langBtn').textContent = LANG === 'zh' ? 'EN' : '中文';
+  $('chAdv').textContent = t('ch_adv'); $('chMaster').textContent = t('ch_master');
+  $('restartLbl').textContent = t('restart');
+}
+$('restartBtn').onclick = () => Flow.retry();  // the level from its first move; misses, tip and hand carry over
+$('chap').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Flow.chapter(+b.dataset.ch); });
+$('board').addEventListener('click', e => {
+  const c = e.target.closest('.cell');
+  Flow.tap(c ? +c.dataset.i : -1);
+});
+$('langBtn').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; applyLang(); Flow.relabel(); };
+applyLang();
+Flow.start();
+</script>

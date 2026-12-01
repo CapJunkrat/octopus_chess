@@ -110,4 +110,4 @@ swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../b
 | 剪贴板 | 只有玩家点"复制"时写入对局码，点"粘贴并载入"时才读取 |
 | 适龄 | 无暴力、无血腥、无社交、无付费，建议 8+ / 全年龄（以后台问卷为准） |
 
-隐私政策页面源文件在仓库 `docs/privacy.html`，由 GitHub Pages 发布。
+隐私政策页面源文件在仓库 `docs/privacy.md`（Markdown），由 GitHub Pages 发布为 privacy.html；TapTap 版的是 `docs/privacy-taptap.md`（privacy-taptap.html）。

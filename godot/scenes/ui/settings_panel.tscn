@@ -57,12 +57,14 @@ text = "SETTINGS"
 horizontal_alignment = 1
 
 [node name="GroupGame" type="Label" parent="Center/Card/Scroll/Content" unique_id=310820626]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
 text = "GROUP_GAME"
 
 [node name="DifficultyField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=118489034]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -112,6 +114,7 @@ text = "HARD"
 metadata/key = "hard"
 
 [node name="TurnOrderField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1903821298]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -161,6 +164,7 @@ text = "ORDER_ALT"
 metadata/key = "alternate"
 
 [node name="BoardSizeField" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1404253124]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
@@ -182,14 +186,14 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="S58" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=586780045]
+[node name="S55" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=586780045]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Seg"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_5qqek")
-text = "5×8"
-metadata/key = "5x8"
+text = "5×5"
+metadata/key = "5x5"
 
 [node name="S69" type="Button" parent="Center/Card/Scroll/Content/BoardSizeField/SizeSegBar/SizeSeg" unique_id=560663119]
 layout_mode = 2
@@ -210,13 +214,15 @@ text = "8×12"
 metadata/key = "8x12"
 
 [node name="Note" type="Label" parent="Center/Card/Scroll/Content" unique_id=1610814992]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
 text = "NEXT_GAME_NOTE"
 autowrap_mode = 3
 
-[node name="Divider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=954471736]
+[node name="GameDivider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=954471736]
+unique_name_in_owner = true
 mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
@@ -410,6 +416,7 @@ layout_mode = 2
 color = Color(0.078431375, 0.24705882, 0.27450982, 0.14)
 
 [node name="GameCode" type="Label" parent="Center/Card/Scroll/Content" unique_id=2023430245]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
@@ -426,6 +433,7 @@ clip_text = true
 text_overrun_behavior = 3
 
 [node name="CodeNote" type="Label" parent="Center/Card/Scroll/Content" unique_id=2008607853]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.30588236, 0.45490196, 0.4745098, 1)
@@ -433,6 +441,7 @@ text = "GAME_CODE_NOTE"
 autowrap_mode = 3
 
 [node name="CodeButtons" type="HBoxContainer" parent="Center/Card/Scroll/Content" unique_id=1874694307]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
@@ -450,6 +459,7 @@ focus_mode = 0
 text = "PASTE_CODE"
 
 [node name="CodeDivider" type="ColorRect" parent="Center/Card/Scroll/Content" unique_id=1585293745]
+unique_name_in_owner = true
 mouse_filter = 2
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2

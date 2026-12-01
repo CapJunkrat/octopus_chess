@@ -2,9 +2,19 @@ class_name SettingsPanel
 extends Control
 ## Settings sheet. Edits Settings directly (Main reacts to Settings.changed); every choice
 ## applies at once, board size and first move from the next game. Each segmented button
-## carries its value in metadata "key".
+## carries its value in metadata "key". AI level and board size are only requested
+## (level_picked / size_picked): UnlockGate may ask the player first.
+## It shows only the options that apply to the screen it is opened from (open()):
+##   home          game options (they apply to the next game); no game code / replay tutorial
+##   game vs AI    everything
+##   2 players     no AI level / first move (there is no AI)
+##   tutorial      no game options, game code or replay (they don't apply to the lessons)
+##   puzzles       no game options or game code; replay tutorial
+## Sound, language, close and version are always there.
 
 signal replay_tutorial
+signal level_picked(level: int)
+signal size_picked(key: String)
 signal copy_code_requested
 signal paste_code_requested
 
@@ -13,12 +23,19 @@ signal paste_code_requested
 @onready var _volume: HSlider = %VolumeSlider
 @onready var _sfx_volume: HSlider = %SfxSlider
 @onready var _code: Label = %CodePreview
+## Rows that need an AI, game options, and the game code section.
+@onready var _ai_rows: Array[Control] = [%DifficultyField, %TurnOrderField]
+@onready var _game_rows: Array[Control] = [%GroupGame, %BoardSizeField, %Note, %GameDivider]
+@onready var _code_rows: Array[Control] = [%GameCode, %CodePreview, %CodeNote, %CodeButtons, %CodeDivider]
+
+## The screen the sheet was last opened from.
+var screen := GameTypes.Screen.HOME
 
 
 func _ready() -> void:
-	_bind(%LevelSeg, func(k: String) -> void: Settings.set_value("level", GameTypes.level_from_key(k)))
+	_bind(%LevelSeg, func(k: String) -> void: level_picked.emit(GameTypes.level_from_key(k)))
 	_bind(%OrderSeg, func(k: String) -> void: Settings.set_value("turn_order", GameTypes.turn_order_from_key(k)))
-	_bind(%SizeSeg, func(k: String) -> void: Settings.set_value("board_size", k))
+	_bind(%SizeSeg, func(k: String) -> void: size_picked.emit(k))
 	_bind(%MusicSeg, func(k: String) -> void: Settings.set_value("music_on", k == "on"))
 	_bind(%VibrationSeg, func(k: String) -> void: Settings.set_value("vibration", k == "on"))
 	_bind(%LangSeg, func(k: String) -> void: Settings.set_value("lang_pref", k))
@@ -45,8 +62,18 @@ func _notification(what: int) -> void:
 		%VersionLabel.text = tr("VERSION_LABEL").format([AppFlow.app_version()])
 
 
-## Opens the sheet; `avail_h` is the height it may use before it scrolls.
-func open(avail_h: float) -> void:
+## Opens the sheet over `p_screen`; `avail_h` is the height it may use before it scrolls.
+func open(avail_h: float, p_screen := GameTypes.Screen.HOME) -> void:
+	screen = p_screen
+	var in_game := screen in [GameTypes.Screen.GAME_VS_AI, GameTypes.Screen.GAME_TWO_PLAYER]
+	for c in _ai_rows:
+		c.visible = screen in [GameTypes.Screen.HOME, GameTypes.Screen.GAME_VS_AI]
+	for c in _game_rows:
+		c.visible = screen in [GameTypes.Screen.HOME, GameTypes.Screen.GAME_VS_AI, GameTypes.Screen.GAME_TWO_PLAYER]
+	for c in _code_rows:
+		c.visible = in_game
+	%ReplayBtn.visible = in_game or screen == GameTypes.Screen.PUZZLES
+	%Note.text = {GameTypes.Screen.HOME: "NOTE_HOME", GameTypes.Screen.GAME_VS_AI: "NEXT_GAME_NOTE"}.get(screen, "NOTE_TWO_PLAYER")
 	refresh()
 	_scroll.scroll_vertical = 0
 	_scroll.custom_minimum_size.y = avail_h
@@ -74,9 +101,13 @@ func set_game_code(code: String) -> void:
 	%CopyCodeBtn.disabled = code == ""
 
 
+## The segments show the stored value again after every pick: a pick that is still being
+## asked about (or was declined) must not look chosen.
 func _bind(seg: Node, pick: Callable) -> void:
 	for b: Button in seg.get_children():
-		b.pressed.connect(func() -> void: pick.call(b.get_meta("key")))
+		b.pressed.connect(func() -> void:
+			pick.call(b.get_meta("key"))
+			refresh())
 
 
 func _sync(seg: Node, key: String) -> void:

@@ -1,0 +1,208 @@
+/* Shared look for the tutorial demos (tutorial_v2.html, puzzles.html).
+   Layout: one-screen portrait column: progress bar, pictogram caption, board. Same tide-pool toy look as the game; single light theme by choice. */
+:root{
+  color-scheme: light;
+  --sea-hi:#C9EEEA; --sea-lo:#86CBD2;
+  --ink:#123A40; --ink-soft:#4E7479;
+  --paper:#F6FCFB; --tile:#E2F3F1; --tile-hi:#F4FBFA;
+  --frame:#1E5A63; --frame-d:#143F46;
+  --red:#FF6B5E; --red-d:#C63F37; --red-t:#FFE1DB;
+  --blue:#3E7BEA; --blue-d:#2147A6; --blue-t:#DAE6FF;
+  --gold:#FFC845; --gold-d:#E09A12; --ok:#2E9E6B;
+  --turn:var(--red); --turn-glow:rgba(255,107,94,.45);
+  --f-display:'ZCOOL KuaiLe','Baloo 2',"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-num:'Baloo 2',ui-rounded,system-ui,sans-serif;
+  --f-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+:root[lang="en"]{ --f-display:'Baloo 2',ui-rounded,system-ui,sans-serif; }
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%}
+body{
+  height:100%; margin:0; overflow:hidden; color:var(--ink); font-family:var(--f-body);
+  background-color:var(--sea-lo);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.35) 0 6px, transparent 7px),
+    radial-gradient(circle at 88% 30%, rgba(255,255,255,.28) 0 4px, transparent 5px),
+    radial-gradient(circle at 80% 82%, rgba(255,255,255,.25) 0 9px, transparent 10px),
+    radial-gradient(circle at 6% 70%, rgba(255,255,255,.22) 0 5px, transparent 6px),
+    linear-gradient(180deg, var(--sea-hi), var(--sea-lo));
+  -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+}
+button{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--frame-d); outline-offset:2px}
+.r{--b:var(--red); --bd:var(--red-d)}
+.b{--b:var(--blue); --bd:var(--blue-d)}
+.app{
+  height:100%; max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:10px;
+  padding-block:12px 16px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.app.blue{--turn:var(--blue); --turn-glow:rgba(62,123,234,.45)}
+
+/* ---------- top: progress + skip ---------- */
+.top{display:flex; align-items:center; gap:8px}
+.prog{flex:1; display:flex; gap:5px; min-width:0}
+.prog i{flex:1; height:9px; border-radius:99px; background:rgba(20,63,70,.16); position:relative; overflow:hidden}
+.prog i b{position:absolute; inset:0 auto 0 0; width:0; background:var(--frame-d); border-radius:inherit}
+.prog i.done b{width:100%}
+.prog i.cur{background:rgba(20,63,70,.3); box-shadow:0 0 0 2px var(--paper)}
+.pill{border:0; background:rgba(20,63,70,.12); color:var(--frame-d); font-weight:800; font-size:13px; padding:7px 11px; border-radius:99px; cursor:pointer; white-space:nowrap}
+
+/* ---------- caption: pictogram first, a few words under it ---------- */
+.cap{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:118px; text-align:center}
+.pic{position:relative; height:68px; display:flex; align-items:center}
+.pic svg.pg{height:68px; width:auto; overflow:visible; display:block}
+.ctext{font:400 25px/1.15 var(--f-display); color:var(--frame-d); text-wrap:balance}
+:root[lang="en"] .ctext{font-weight:800; font-size:23px}
+.ctext b{color:var(--red-d); font-family:var(--f-num); font-weight:800}
+.cap.in .pic,.cap.in .ctext{animation:capIn .35s ease-out both}
+.cap.in .ctext{animation-delay:.06s}
+@keyframes capIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+.ok{position:absolute; right:-16px; top:-10px; width:28px; height:28px; border-radius:50%; background:var(--ok); color:#fff;
+  display:grid; place-items:center; box-shadow:0 0 0 3px var(--paper); animation:okPop .35s cubic-bezier(.3,1.6,.5,1) both}
+.ok svg{width:16px; height:16px}
+@keyframes okPop{from{transform:scale(0)}to{transform:scale(1)}}
+/* pictogram parts */
+.mgbg{fill:var(--frame)}
+.mg{fill:var(--tile-hi)}
+.mg.t{fill:var(--red-t)}
+.mg.n{fill:var(--tile-hi); stroke:var(--red-d); stroke-width:1.6; stroke-dasharray:3 2}
+.pa{stroke:var(--red-d); stroke-width:2.6; fill:none; stroke-linecap:round}
+.pah{fill:var(--red-d)}
+.pfly{stroke:var(--ink-soft); stroke-width:3; fill:none; stroke-linecap:round; stroke-dasharray:4 5}
+.pfh{fill:var(--ink-soft)}
+.pbig{fill:var(--red)}
+.pn{font:800 24px var(--f-num); fill:var(--frame-d)}
+.pn.zero{fill:var(--ok)}
+.pturn{fill:var(--frame-d)}
+.pdots circle{fill:var(--blue-d); animation:dot 1s infinite}
+.pdots circle:nth-child(2){animation-delay:.15s}.pdots circle:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}
+
+/* ---------- board ---------- */
+.stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding-bottom:18px}
+.board{
+  padding:10px; border-radius:22px; background:var(--frame); cursor:pointer;
+  border:3px solid var(--turn); box-shadow:0 0 0 5px var(--turn-glow), 0 10px 0 var(--frame-d);
+  transition:border-color .3s, box-shadow .3s;
+}
+.grid{--cell:96px; position:relative; display:grid; gap:6px; grid-template-columns:repeat(var(--cols,3), var(--cell)); grid-auto-rows:var(--cell)}
+.cell{
+  position:relative; border-radius:24%; touch-action:manipulation; --b:var(--red); --bd:var(--red-d);
+  background:linear-gradient(160deg, var(--tile-hi), var(--tile));
+  box-shadow:inset 0 -3px 0 rgba(20,63,70,.12); transition:background-color .2s;
+}
+.cell.r{background:var(--red-t)}
+.cell.b{background:var(--blue-t); --b:var(--blue); --bd:var(--blue-d)}
+.cell .oc{position:absolute; left:9%; top:3%; width:82%; height:74%; overflow:visible}
+.o{transform-box:fill-box; transform-origin:50% 70%; animation:bob 2.6s ease-in-out infinite}
+.o1{animation-delay:-.9s}.o2{animation-delay:-1.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.cell.charged .o{animation:jitter .3s linear infinite}
+.cell.charged .o1{animation-delay:-.1s}.cell.charged .o2{animation-delay:-.2s}
+@keyframes jitter{
+  0%{transform:translate(0,0) rotate(0) scale(1.04)}
+  25%{transform:translate(-2px,1px) rotate(-5deg) scale(1.09)}
+  50%{transform:translate(2px,-1px) rotate(4deg) scale(1.05)}
+  75%{transform:translate(-1px,-1px) rotate(-3deg) scale(1.1)}
+  100%{transform:translate(0,0) rotate(0) scale(1.04)}
+}
+.badge circle{fill:var(--bd)} .badge text{fill:#fff; font:800 16px var(--f-num); text-anchor:middle}
+/* capacity slots: one dot per octopus the cell can hold, the last one is the burst star */
+.slots{position:absolute; left:0; right:0; bottom:7%; display:flex; justify-content:center; align-items:center; gap:calc(var(--cell) * .035); pointer-events:none}
+.slots i{width:calc(var(--cell) * .095); height:calc(var(--cell) * .095); border-radius:50%; background:rgba(20,63,70,.1); box-shadow:inset 0 0 0 1.5px rgba(20,63,70,.25)}
+.slots i.on{background:var(--b); box-shadow:inset 0 0 0 1.5px var(--bd)}
+.slots svg{width:calc(var(--cell) * .17); height:calc(var(--cell) * .17); overflow:visible}
+.slots svg path{fill:rgba(20,63,70,.08); stroke:rgba(20,63,70,.35); stroke-width:7; stroke-linejoin:round}
+.slots svg.hot path{fill:var(--b); stroke:var(--bd); fill-opacity:.35}
+.slots svg.hot{animation:hot .5s ease-in-out infinite alternate}
+@keyframes hot{from{transform:scale(.9) rotate(0)}to{transform:scale(1.2) rotate(12deg)}}
+
+.cell.pop .oc{animation:pop .26s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cell.flip .oc{animation:flip .32s ease-out}
+@keyframes flip{0%{transform:scaleX(-.2) scale(.8)}60%{transform:scaleX(1.1) scale(1.12)}100%{transform:none}}
+.cell.deny{animation:deny .3s}
+@keyframes deny{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.cell.target{z-index:2; animation:target 1s ease-in-out infinite}
+@keyframes target{0%,100%{box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--red)}50%{box-shadow:0 0 0 3px var(--paper), 0 0 0 11px rgba(255,107,94,.35)}}
+.cell.ailast{animation:ailast 1.1s ease-out}
+@keyframes ailast{0%{box-shadow:0 0 0 3px var(--paper), 0 0 0 7px var(--blue)}100%{box-shadow:0 0 0 3px transparent, 0 0 0 14px transparent}}
+
+/* overlay layers inside the grid */
+.fx,.marks{position:absolute; inset:0; pointer-events:none; overflow:visible}
+.marks{z-index:4}
+.fx{z-index:5}
+.arrows{position:absolute; left:0; top:0; overflow:visible}
+.arrows .al{stroke:var(--red-d); fill:none; stroke-linecap:round; animation:march .7s linear infinite}
+.arrows .ah{fill:var(--red-d)}
+@keyframes march{to{stroke-dashoffset:-1em}}
+.ghost{position:absolute; opacity:.6; animation:ghost 1.3s ease-in-out infinite}
+.ghost svg{width:100%; height:100%; display:block}
+@keyframes ghost{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.hand{position:absolute; left:0; top:0; z-index:6; filter:drop-shadow(0 3px 0 rgba(20,63,70,.35))}
+.hand svg{width:100%; height:100%; display:block; transform-origin:33% 3%; animation:tap 1.3s ease-in-out infinite}
+.hand.nudge svg{animation:nudge .45s ease-in-out}
+@keyframes tap{
+  0%,100%{transform:translate(14%,12%) rotate(-6deg)}
+  42%{transform:translate(0,0) rotate(0)}
+  52%{transform:translate(0,2%) scale(.9)}
+  64%{transform:translate(0,0) scale(1)}
+}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translate(-10%,-6%) rotate(-10deg)}50%{transform:translate(6%,4%)}75%{transform:translate(-5%,-3%) rotate(-5deg)}}
+.ripple{position:absolute; border-radius:50%; border:3px solid var(--paper); animation:ripple 1.3s ease-out infinite}
+@keyframes ripple{0%,46%{opacity:0; transform:scale(.2)}52%{opacity:.95; transform:scale(.3)}100%{opacity:0; transform:scale(1.5)}}
+
+.flyer{position:absolute; left:0; top:0; will-change:transform}
+.flyer svg{width:100%; height:100%; display:block}
+.ink{position:absolute; left:0; top:0; border-radius:50%; background:radial-gradient(circle, var(--b) 0 30%, transparent 68%); opacity:0}
+.drop{position:absolute; left:0; top:0; width:8px; height:8px; border-radius:50%; background:var(--bd)}
+.nomark{position:absolute; font:800 34px/1 var(--f-num); color:var(--red-d); -webkit-text-stroke:2px var(--paper); paint-order:stroke fill; transform:translate(-50%,-50%)}
+.combo{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:7;
+  font:400 34px/1 var(--f-display); color:#fff; white-space:nowrap; pointer-events:none;
+  -webkit-text-stroke:2px var(--frame-d); paint-order:stroke fill; text-shadow:0 4px 0 var(--frame-d); opacity:0;
+}
+:root[lang="en"] .combo{font-weight:800}
+.trophy{position:absolute; left:50%; top:50%; z-index:8; filter:drop-shadow(0 6px 0 rgba(20,63,70,.4))}
+.trophy svg{width:100%; height:100%; display:block}
+.rays{position:absolute; left:50%; top:50%; z-index:7; border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,200,69,.55) 0 12deg, transparent 12deg 30deg);
+  -webkit-mask:radial-gradient(circle, #000 30%, transparent 70%); mask:radial-gradient(circle, #000 30%, transparent 70%);
+  animation:spin 6s linear infinite}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ---------- end card ---------- */
+.veil{position:fixed; inset:0; background:rgba(14,48,54,.55); display:grid; place-items:center; z-index:20;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.card{width:min(100%, 360px); background:var(--paper); border:3px solid var(--frame-d); border-radius:22px;
+  box-shadow:0 8px 0 var(--frame-d); padding:22px 20px 20px; display:flex; flex-direction:column; gap:14px; align-items:center;
+  animation:okPop .3s cubic-bezier(.3,1.4,.5,1) both}
+.card h2{margin:0; font:400 30px/1.1 var(--f-display); color:var(--frame-d); text-align:center}
+:root[lang="en"] .card h2{font-weight:800}
+.card .big{width:110px; height:110px}
+.btns{display:flex; flex-direction:column; gap:10px; align-self:stretch}
+.btn{border:2px solid var(--frame-d); background:var(--paper); border-radius:14px; box-shadow:0 3px 0 var(--frame-d); cursor:pointer;
+  color:var(--frame-d); padding:11px 14px; font-weight:800; font-size:16px; transition:transform .08s, box-shadow .08s}
+.btn:active{transform:translateY(3px); box-shadow:0 0 0 var(--frame-d)}
+.btn.primary{background:var(--red); color:#fff}
+.toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+  background:var(--frame-d); color:var(--paper); padding:9px 14px; border-radius:12px; font-weight:700; font-size:13px;
+  z-index:30; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap}
+.toast.show{opacity:1}
+
+@media (prefers-reduced-motion: reduce){
+  .o,.cell.charged .o,.slots svg.hot,.ghost,.rays,.arrows .al{animation:none}
+  .cell.target{animation:none; box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--red)}
+  .hand svg{animation:none; transform:translate(6%,6%)}
+  .ripple{display:none}
+}
+
+/* ---------- puzzle extras ---------- */
+.prog i.pick{cursor:pointer}
+.prog i.solved b{width:100%; background:var(--ok)}
+.prog i.solved.cur b{background:var(--ok)}
+.bigx{position:absolute; left:50%; top:50%; z-index:8; transform:translate(-50%,-50%);
+  font:800 calc(var(--cell) * 1.6)/1 var(--f-num); color:var(--red-d); -webkit-text-stroke:6px var(--paper); paint-order:stroke fill}

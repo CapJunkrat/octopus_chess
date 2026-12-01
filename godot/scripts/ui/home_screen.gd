@@ -1,12 +1,13 @@
 class_name HomeScreen
 extends Control
 ## Start screen: continue the saved game, start a game vs the AI or for 2 players,
-## the tutorial and settings. Main fills in the summaries and listens to the signals.
+## the tutorial, the puzzles and settings. Main fills in the summaries and listens to the signals.
 
 signal continue_pressed
 signal ai_pressed
 signal pvp_pressed
 signal tutorial_pressed
+signal puzzles_pressed
 signal settings_pressed
 
 @onready var _continue: Control = %ContinueEntry
@@ -20,6 +21,7 @@ func _ready() -> void:
 	%AiBtn.pressed.connect(ai_pressed.emit)
 	%PvpBtn.pressed.connect(pvp_pressed.emit)
 	%TutorialBtn.pressed.connect(tutorial_pressed.emit)
+	%PuzzlesBtn.pressed.connect(puzzles_pressed.emit)
 	%SettingsBtn.pressed.connect(settings_pressed.emit)
 
 

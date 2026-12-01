@@ -14,6 +14,9 @@ const LEVEL_NAMES := {Level.EASY: "EASY", Level.MEDIUM: "MEDIUM", Level.HARD: "H
 ## Levels the player can pick in settings.
 const PLAYER_LEVELS := [Level.EASY, Level.MEDIUM, Level.HARD]
 
+## What is on screen (settings show only the options that apply to it).
+enum Screen { HOME, GAME_VS_AI, GAME_TWO_PLAYER, TUTORIAL, PUZZLES }
+
 ## Who moves first in a game vs the AI. ALTERNATE switches every new game.
 enum TurnOrder { PLAYER_FIRST, AI_FIRST, ALTERNATE }
 const TURN_ORDER_KEYS := {TurnOrder.PLAYER_FIRST: "player", TurnOrder.AI_FIRST: "ai", TurnOrder.ALTERNATE: "alternate"}

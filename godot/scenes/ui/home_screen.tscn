@@ -131,6 +131,12 @@ layout_mode = 2
 focus_mode = 0
 text = "HOME_TUTORIAL"
 
+[node name="PuzzlesBtn" type="Button" parent="Margin/Center/Content/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "HOME_PUZZLES"
+
 [node name="SettingsBtn" type="Button" parent="Margin/Center/Content/Row" unique_id=1000895788]
 unique_name_in_owner = true
 layout_mode = 2

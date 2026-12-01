@@ -2,8 +2,7 @@ extends SceneTree
 ## Translation table checks. Run: godot --headless --script res://tests/test_i18n.gd
 ## - every key in i18n/strings.csv has English and Chinese text with the same {n} placeholders
 ## - every key the game uses exists: tr("KEY") in scripts, translation keys used as text in
-##   scenes, HINT_* / level keys passed around as strings, and keys built at runtime
-##   (TUT_<step>_TITLE/_PRE/_POST, NAME_<p>, CAP_<n>).
+##   scenes, level keys passed around as strings, and keys built at runtime (TUT_<step>, NAME_<p>, PZ_T_/PZ_TIP_<level>, PZ_GOAL_WIN<n>).
 ## Exits 1 on failure; unused keys are only listed.
 
 const KEY := "[A-Z][A-Z0-9_]*"
@@ -33,12 +32,9 @@ func _init() -> void:
 
 	var used := {}  # key -> where it is used
 	var tr_call := RegEx.create_from_string("tr\\(\"(%s)\"\\)" % KEY)
-	var key_string := RegEx.create_from_string("\"((?:HINT)_[A-Z_]+)\"")
 	for f in _files("res://scripts", ".gd"):
 		var text := FileAccess.get_file_as_string(f)
 		for r in tr_call.search_all(text):
-			used[r.get_string(1)] = f
-		for r in key_string.search_all(text):
 			used[r.get_string(1)] = f
 	var level_names := RegEx.create_from_string("Level\\.[A-Z]+: \"([A-Z]+)\"")
 	for r in level_names.search_all(FileAccess.get_file_as_string("res://scripts/core/game_types.gd")):
@@ -49,18 +45,23 @@ func _init() -> void:
 			used[r.get_string(1)] = f
 
 	# keys built at runtime
-	var step := RegEx.create_from_string("\\{\"id\": \"([A-Z]+)\"([^}]*)\\}")
+	var step := RegEx.create_from_string("\\{\"id\": \"([A-Z]+)\"")
 	for r in step.search_all(FileAccess.get_file_as_string("res://scripts/game/tutorial.gd")):
-		var id := r.get_string(1)
-		used["TUT_%s_TITLE" % id] = "tutorial step " + id
-		if id != "PRACTICE":
-			used["TUT_%s_PRE" % id] = "tutorial step " + id
-		if r.get_string(2).contains("\"target\""):
-			used["TUT_%s_POST" % id] = "tutorial step " + id
+		used["TUT_%s" % r.get_string(1)] = "tutorial step " + r.get_string(1)
 	for p in 2:
 		used["NAME_%d" % p] = "pname()"
-	for n in [2, 3, 4]:
-		used["CAP_%d" % n] = "coach chips"
+	var level_id := RegEx.create_from_string("\\{\"id\": \"([a-z]+)\", \"rows\"")
+	for r in level_id.search_all(FileAccess.get_file_as_string("res://scripts/core/puzzle_data.gd")):
+		var id := r.get_string(1).to_upper()
+		used["PZ_T_" + id] = "puzzle " + id
+		used["PZ_TIP_" + id] = "puzzle " + id
+	for n in [1, 2, 3]:
+		used["PZ_GOAL_WIN%d" % n] = "puzzle goal"
+	# keys kept as plain strings and translated by the node that shows them
+	var plain_key := RegEx.create_from_string("\"((?:PZ_GOAL|NOTE)_[A-Z0-9_]+)\"")
+	for f in _files("res://scripts", ".gd"):
+		for r in plain_key.search_all(FileAccess.get_file_as_string(f)):
+			used[r.get_string(1)] = f
 
 	for k in used:
 		check(table.has(k), "%s is used in %s but missing from strings.csv" % [k, used[k]])

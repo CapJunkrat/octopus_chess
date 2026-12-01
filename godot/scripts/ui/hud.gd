@@ -72,11 +72,12 @@ func set_turn(player: int, text: String, nervous := false, thinking := false) ->
 		_turn_lbl.text = text
 
 
-## `locked` greys out the controls that don't apply during the tutorial.
-func set_controls(undo_enabled: bool, locked: bool) -> void:
+## `locked` greys out restart and home during the tutorial; `home_ok` keeps home usable
+## (puzzles).
+func set_controls(undo_enabled: bool, locked: bool, home_ok := false) -> void:
 	_undo.disabled = not undo_enabled
 	_restart.disabled = locked
-	_home.disabled = locked
+	_home.disabled = locked and not home_ok
 
 
 func set_muted(muted: bool) -> void:
@@ -94,9 +95,10 @@ func _pname(p: int) -> String:
 
 
 ## Shows a match: scores, side labels, whose turn it is and the button states.
-## `lesson` = a tutorial lesson (fixed text, red); `ai_name` labels the AI side.
-## Returns the side whose colour the board frame should show.
-func show_match(m: MatchController, lesson: bool, locked: bool, ai_name: String) -> int:
+## `lesson` = fixed turn text for a tutorial lesson or a puzzle (""= a real game); the side shown
+## is red except while blue's move plays. `ai_name` labels the AI side. `home_ok` keeps the home
+## button usable while `locked`. Returns the side whose colour the board frame should show.
+func show_match(m: MatchController, lesson: String, locked: bool, ai_name: String, home_ok := false) -> int:
 	var ses := m.session
 	var v := m.view
 	var vs_ai := m.ai_side >= 0
@@ -107,9 +109,9 @@ func show_match(m: MatchController, lesson: bool, locked: bool, ai_name: String)
 	var thinking := m.phase == MatchController.Phase.THINKING
 	var who := ses.cur
 	var text: String
-	if lesson:
-		who = 0
-		text = tr("TUT_TURN")
+	if lesson != "":
+		who = m.mover if presenting else 0
+		text = lesson
 	elif presenting:
 		who = m.mover
 		text = tr("CHAINING").format([_pname(who)])
@@ -123,6 +125,6 @@ func show_match(m: MatchController, lesson: bool, locked: bool, ai_name: String)
 	else:
 		text = tr("TURN_P").format([_pname(ses.cur)])
 	set_turn(who, text, presenting, thinking)
-	set_controls(m.can_undo() and not locked, locked)
+	set_controls(m.can_undo() and not locked, locked, home_ok)
 	set_muted(Settings.muted)
 	return who

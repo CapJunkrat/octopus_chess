@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the signed APKs into ../build/.
 #   ./build_apk.sh               plain APK      ../build/octopus_chess.apk          (com.johnz.octopuschess)
-#   ./build_apk.sh taptap        TapTap APK     ../build/octopus_chess-taptap.apk   (com.johnz.octochain)
+#   ./build_apk.sh taptap        TapTap APK     ../build/octopus_chess-taptap.apk   (com.johnz.octopuschess; same package and key as the plain APK)
 #   ./build_apk.sh all           both
 #   add "debug" for debug builds (Godot's debug keystore), e.g. ./build_apk.sh taptap debug
 #
@@ -44,7 +44,9 @@ done
 mkdir -p ../build
 
 python3 tools/version.py sync   # VERSION (repo root) is the only place the version is set
-GODOT="$GODOT" tests/run_all.sh
+IFS=. read -r V_MAJOR V_MINOR V_PATCH < ../VERSION
+VERSION_CODE=$((V_MAJOR * 10000 + V_MINOR * 100 + V_PATCH))
+GODOT="$GODOT" tests/run_tests.sh   # quick set; `tests/run_tests.sh all` adds the slow ai / chains tests
 
 if [[ "$MODE" == release ]]; then
   [[ -f "$CREDS" ]] || { echo "Missing keystore credentials: $CREDS" >&2; exit 1; }
@@ -59,6 +61,7 @@ export_preset() {  # <preset name> <output apk> [extra godot args...]
   local preset="$1" out="$2"; shift 2
   "$GODOT" --headless "$@" "--export-$MODE" "$preset" "$out"
   [[ -f "$out" ]] || { echo "export of '$preset' produced no APK" >&2; exit 1; }
+  rm -f "$out.idsig"   # v4 signature for adb incremental installs; not shipped, keep ../build to the APKs
 }
 
 # Capture aapt2 output before grepping: `aapt2 ... | grep -q` lets grep exit early, aapt2 then
@@ -72,8 +75,25 @@ check_abi() {
   [[ -z "$other" ]] || { echo "APK has non-arm64 native libraries:" >&2; echo "$other" >&2; rm -f "$1"; exit 1; }
 }
 
+# ../build holds only the current pair of APKs. Before building over one from another version,
+# move it to ../releases/ as octopus_chess-<flavor>-<versionName>-v<versionCode>.apk.
+archive_old() {  # <apk> <flavor>
+  local apk="$1" flavor="$2" info name code
+  [[ -f "$apk" ]] || return 0
+  info="$("$AAPT2" dump badging "$apk" 2>/dev/null || true)"   # no `| head`: see manifest() above
+  code="$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$info")"
+  name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$info")"
+  if [[ "$code" == "$VERSION_CODE" ]]; then
+    rm -f "$apk"; return 0   # same version: just rebuilt
+  fi
+  mkdir -p ../releases
+  mv -f "$apk" "../releases/octopus_chess-$flavor-${name:-unknown}-v${code:-0}.apk"
+  echo "archived the $name $flavor APK to ../releases/"
+}
+
 build_plain() {
   local out="../build/octopus_chess$(suffix).apk"
+  archive_old "$out" offline
   export_preset "Android" "$out"
   # the plain build must stay offline and free of TapTap code
   local perms man
@@ -92,12 +112,13 @@ build_plain() {
 
 build_taptap() {
   local out="../build/octopus_chess-taptap$(suffix).apk"
-  unset TAPTAP_CLIENT_ID TAPTAP_CLIENT_TOKEN
+  archive_old "$out" taptap
+  unset OCTOPUS_TAPTAP_EXPORT_CLIENT_ID OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN
   if [[ -f "$TAPTAP_CREDS" ]]; then
-    export TAPTAP_CLIENT_ID="$(grep '^client_id=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
-    export TAPTAP_CLIENT_TOKEN="$(grep '^client_token=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
+    export OCTOPUS_TAPTAP_EXPORT_CLIENT_ID="$(grep '^client_id=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
+    export OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN="$(grep '^client_token=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
   fi
-  if [[ -z "${TAPTAP_CLIENT_ID:-}" || -z "${TAPTAP_CLIENT_TOKEN:-}" ]]; then
+  if [[ -z "${OCTOPUS_TAPTAP_EXPORT_CLIENT_ID:-}" || -z "${OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN:-}" ]]; then
     out="../build/octopus_chess-taptap$(suffix)-unconfigured.apk"
     echo "WARNING: no TapTap Client ID / Client Token ($TAPTAP_CREDS); building $out" >&2
   fi
@@ -112,7 +133,7 @@ build_taptap() {
   fi
   export_preset "Android TapTap" "$out" ${extra[@]+"${extra[@]}"}
   check_abi "$out"
-  [[ "$(package_name "$out")" == com.johnz.octochain ]] || { echo "TapTap APK has the wrong package name" >&2; exit 1; }
+  [[ "$(package_name "$out")" == com.johnz.octopuschess ]] || { echo "TapTap APK has the wrong package name" >&2; exit 1; }
   grep -q "org.godotengine.plugin.v2.TapTapGate" <<<"$(manifest "$out")" || { echo "TapTap APK is missing the TapTapGate plugin" >&2; exit 1; }
   # the server secret is for servers only: it must never ship inside the APK
   local secret=""
@@ -120,7 +141,7 @@ build_taptap() {
   if [[ -n "$secret" ]] && unzip -p "$out" | LC_ALL=C grep -a -q -F "$secret"; then
     echo "TapTap APK contains the server secret; refusing it" >&2; rm -f "$out"; exit 1
   fi
-  echo "TapTap APK ok: com.johnz.octochain, TapTapGate plugin + TapSDK"
+  echo "TapTap APK ok: com.johnz.octopuschess, TapTapGate plugin + TapSDK"
   permissions "$out" | grep "uses-permission" | sed 's/^/  /'
   ls -lh "$out"
 }

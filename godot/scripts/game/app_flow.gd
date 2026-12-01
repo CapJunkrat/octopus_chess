@@ -1,15 +1,17 @@
 class_name AppFlow
 extends Node
 ## Which screen is showing and what happens between games: first launch, home screen,
-## new game / continue / tutorial, the end-of-game dialog, saving after every move and
+## new game / continue / tutorial / puzzles, the end-of-game dialog, saving after every move and
 ## game codes. Main only wires views to these entry points.
 
 signal message(text: String)  ## a short notice for the toast
 
 @export var match_ctl: MatchController
 @export var tutorial: Tutorial
+@export var puzzles: PuzzleMode
 @export var home: HomeScreen
 @export var win_dialog: WinDialog
+@export var confirm: ConfirmDialog
 @export var game_view: Control  ## HUD + board column, hidden behind the home screen
 @export var sfx: Sfx
 @export var haptics: Haptics
@@ -25,6 +27,8 @@ func _ready() -> void:
 	home.ai_pressed.connect(func() -> void: new_game(GameTypes.Mode.VS_AI))
 	home.pvp_pressed.connect(func() -> void: new_game(GameTypes.Mode.TWO_PLAYER))
 	home.tutorial_pressed.connect(start_tutorial)
+	home.puzzles_pressed.connect(start_puzzles)
+	puzzles.finished.connect(show_home)
 	win_dialog.primary_pressed.connect(_on_win_primary)
 	win_dialog.secondary_pressed.connect(_on_win_secondary)
 	Settings.changed.connect(_on_setting_changed)
@@ -69,14 +73,24 @@ func resume_game() -> void:
 
 
 func start_tutorial() -> void:
+	puzzles.stop()
 	win_dialog.hide()
 	_hide_home()
 	tutorial.start()
 
 
+func start_puzzles() -> void:
+	if tutorial.active:
+		tutorial.stop(false, false)
+	win_dialog.hide()
+	_hide_home()
+	puzzles.start()
+
+
 func show_home() -> void:
 	if tutorial.active:
 		tutorial.stop(false, false)
+	puzzles.stop()
 	match_ctl.halt()
 	win_dialog.hide()
 	refresh_home()
@@ -88,6 +102,8 @@ func show_home() -> void:
 func back() -> bool:
 	if tutorial.active:
 		tutorial.stop()
+	elif puzzles.active:
+		show_home()
 	elif home.visible:
 		return false
 	else:
@@ -99,6 +115,7 @@ func back() -> bool:
 func _start_match(session: GameSession, mode: GameTypes.Mode, ai_side: int, level: GameTypes.Level) -> void:
 	if tutorial.active:
 		tutorial.stop(false, false)
+	puzzles.stop()
 	_hide_home()
 	win_dialog.hide()
 	Settings.set_value("mode", mode)
@@ -106,6 +123,17 @@ func _start_match(session: GameSession, mode: GameTypes.Mode, ai_side: int, leve
 	match_ctl.ai_level = level
 	match_ctl.start(session)
 	save()
+
+
+## What is on screen right now.
+func screen() -> GameTypes.Screen:
+	if tutorial.active:
+		return GameTypes.Screen.TUTORIAL
+	if puzzles.active:
+		return GameTypes.Screen.PUZZLES
+	if home.visible or match_ctl.session == null:
+		return GameTypes.Screen.HOME
+	return GameTypes.Screen.GAME_VS_AI if match_ctl.ai_side >= 0 else GameTypes.Screen.GAME_TWO_PLAYER
 
 
 func _hide_home() -> void:
@@ -131,10 +159,10 @@ func refresh_home() -> void:
 
 # ---------------------------------------------------------------- saving and game codes
 
-## Saves the game in progress (never the tutorial); a finished game leaves no save behind.
+## Saves the game in progress (never the tutorial or a puzzle); a finished game leaves no save behind.
 func save() -> void:
 	var ses := match_ctl.session
-	if ses == null or tutorial.active or match_ctl.autoplay:
+	if ses == null or tutorial.active or puzzles.active or match_ctl.autoplay:
 		return
 	if ses.over:
 		SaveGame.clear()
@@ -148,7 +176,7 @@ static func app_version() -> String:
 
 ## Code for the game on screen, or the saved game when on the home screen; "" if there is none.
 func current_game_code() -> String:
-	if match_ctl.session and not tutorial.active and not home.visible:
+	if match_ctl.session and not tutorial.active and not puzzles.active and not home.visible:
 		return GameCode.encode(match_ctl.session, Settings.mode, match_ctl.ai_side, match_ctl.ai_level, app_version())
 	var data := SaveGame.read()
 	if data.is_empty():
@@ -189,6 +217,8 @@ func load_game_code(code: String) -> bool:
 # ---------------------------------------------------------------- events
 
 func _on_game_over(winner: int) -> void:
+	if (tutorial.active and not tutorial.practice) or puzzles.active:
+		return  # a lesson's or a puzzle's result is shown by the tutorial / the puzzles
 	sfx.win()
 	haptics.win()
 	var ses := match_ctl.session
@@ -233,6 +263,8 @@ func _on_tutorial_finished(completed: bool, go_on: bool) -> void:
 
 
 func _on_setting_changed(key: String) -> void:
+	if key == "board_size":
+		_apply_board_size()
 	if key == "level":
 		if not tutorial.active and match_ctl.ai_side >= 0:
 			match_ctl.ai_level = Settings.level
@@ -240,3 +272,25 @@ func _on_setting_changed(key: String) -> void:
 		message.emit(tr("LEVEL_TOAST").format([Settings.level_name()]))
 	if home.visible:
 		refresh_home()
+
+
+## A new board size takes effect at once in the game on screen: a game with no moves yet (or
+## already over) restarts on the new board; otherwise the player chooses between a new game now
+## and finishing this one first (the size then applies from the next game).
+func _apply_board_size() -> void:
+	var ses := match_ctl.session
+	if ses == null or home.visible or tutorial.active or puzzles.active or match_ctl.autoplay:
+		return
+	var d := Settings.dims()
+	if ses.rules.rows == d.y and ses.rules.cols == d.x:
+		return
+	var label := "%d×%d" % [d.x, d.y]
+	var restart := func() -> void:
+		new_game(Settings.mode)
+		message.emit(tr("SIZE_APPLIED").format([label]))
+	var player := -1 if match_ctl.ai_side < 0 else 1 - match_ctl.ai_side
+	if ses.over or not ses.can_undo(player):  # the player has not moved yet
+		restart.call()
+	else:
+		confirm.open(tr("SIZE_RESTART_TITLE").format([label]), tr("SIZE_RESTART_BODY"),
+			tr("SIZE_RESTART_GO"), tr("SIZE_RESTART_KEEP"), restart)
