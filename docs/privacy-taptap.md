@@ -7,9 +7,9 @@ permalink: /privacy-taptap.html
 
 # 章鱼棋 TapTap 版 隐私政策 {#zh}
 
-最后更新：2026 年 12 月 1 日
+最后更新：2026 年 12 月 2 日
 
-本政策适用于在 TapTap 发布的《章鱼棋》（Octo Chain，安装包名 com.johnz.octopuschess，以下简称"本游戏"），由 KMK工作室 开发。与离线版不同，本版本按照国家未成年人防沉迷要求，接入了 TapTap 登录和 TapTap 实名认证与防沉迷服务；打开游戏时要求 TapTap 登录的，就是本版本。不需要登录的离线版适用[另一份隐私政策](privacy.html)。两版使用相同的安装包名，同一台设备上只能装其中一版。
+本政策适用于在 TapTap 发布的《章鱼棋》（Octo Chain，安装包名 com.johnz.octochain，以下简称"本游戏"），由 KMK工作室 开发。与离线版不同，本版本按照国家未成年人防沉迷要求，接入了 TapTap 登录和 TapTap 实名认证与防沉迷服务；打开游戏时要求 TapTap 登录的，就是本版本。不需要登录的离线版（安装包名 com.johnz.octopuschess）适用[另一份隐私政策](privacy.html)。
 
 ## 一、我们自己收集的信息
 
@@ -24,7 +24,7 @@ permalink: /privacy-taptap.html
 | SDK 名称 | TapSDK（使用模块：TapTap 登录、合规认证〔实名认证与防沉迷〕） |
 | 提供方 | 易玩（上海）网络科技有限公司 |
 | 使用目的 | TapTap 登录；实名认证；按国家规定对未成年人的游戏时段和时长进行限制 |
-| 收集的信息 | 据 TapSDK 隐私政策：系统版本、设备型号、设备 CPU 信息、设备内存信息、网络类型、网络状态、Android ID；你登录时授权的 TapTap 账号信息 |
+| 收集的信息 | 系统版本、设备型号、设备 CPU 信息、设备内存信息、网络类型、网络状态、Android ID、OAID（匿名设备标识符，设备支持时读取）、是否已安装 TapTap 客户端；你登录时授权的 TapTap 账号信息 |
 | 隐私政策 | <https://developer.taptap.cn/docs/sdk/start/agreement/> |
 
 实名认证使用你在 TapTap 已完成认证的实名信息，或你在 TapSDK 弹出的认证窗口中填写的信息，由 TapTap 处理。本游戏收不到你的姓名和身份证号。本游戏只从 TapSDK 拿到你的 TapTap 账号标识（openId），用来让 TapSDK 识别同一位玩家，并接收认证结果（例如"可以游戏"或"今日时长已用完"）。这个标识只在 TapSDK 与本游戏之间使用，我们不会另行保存或发送。
@@ -45,7 +45,7 @@ permalink: /privacy-taptap.html
 
 ## 五、保存在你设备上的数据
 
-你的设置（难度、语言、音量等）、进行中的对局、新手引导和解谜进度、战绩，以及你是否已同意本政策，只保存在本游戏的私有存储中，不会离开你的设备。TapSDK 也会在设备上保存登录状态。卸载本游戏会删除这些数据。两版使用相同的安装包名，如果你在同一台设备上用离线版覆盖安装本版本（或反过来），这些数据会保留在设备上，直到你卸载游戏或清除它的数据。
+你的设置（难度、语言、音量等）、进行中的对局、新手引导和解谜进度、战绩，以及你是否已同意本政策，只保存在本游戏的私有存储中，不会离开你的设备。TapSDK 也会在设备上保存登录状态。卸载本游戏会删除这些数据。
 
 ## 六、对局码与剪贴板
 
@@ -73,9 +73,9 @@ permalink: /privacy-taptap.html
 
 # Octo Chain (TapTap edition) Privacy Policy {#en}
 
-Last updated: December 1, 2026
+Last updated: December 2, 2026
 
-This policy covers the TapTap edition of Octo Chain (章鱼棋, package com.johnz.octopuschess, "the game"), developed by KMK工作室. Unlike the offline edition, this edition includes TapTap login and TapTap's real-name verification and anti-addiction service, as Chinese rules for protecting minors require; if the game asks you to log in with TapTap when it opens, you have this edition. The offline edition, which needs no login, has [its own privacy policy](privacy.html). Both editions use the same package name, so a device can have only one of them installed.
+This policy covers the TapTap edition of Octo Chain (章鱼棋, package com.johnz.octochain, "the game"), developed by KMK工作室. Unlike the offline edition, this edition includes TapTap login and TapTap's real-name verification and anti-addiction service, as Chinese rules for protecting minors require; if the game asks you to log in with TapTap when it opens, you have this edition. The offline edition (package com.johnz.octopuschess), which needs no login, has [its own privacy policy](privacy.html).
 
 ## 1. Information we collect ourselves
 
@@ -90,7 +90,7 @@ For TapTap login, real-name verification and anti-addiction, the game uses TapTa
 | SDK | TapSDK (modules: TapTap Login, Compliance — real-name verification and anti-addiction) |
 | Provider | 易玩（上海）网络科技有限公司 (Yiwan (Shanghai) Network Technology Co., Ltd.) |
 | Purpose | TapTap login; real-name verification; limiting when and how long minors play, as Chinese rules require |
-| Information collected | Per the TapSDK privacy policy: OS version, device model, CPU, memory, network type and state, Android ID; the TapTap account information you authorise when you log in |
+| Information collected | OS version, device model, CPU, memory, network type and state, Android ID, OAID (anonymous device identifier, read where the device supports it), whether the TapTap app is installed; the TapTap account information you authorise when you log in |
 | Privacy policy | <https://developer.taptap.cn/docs/sdk/start/agreement/> |
 
 Real-name verification uses the identity you have already verified in TapTap, or the details you enter in TapSDK's verification window, and TapTap processes it. The game never receives your name or ID number. The game only gets your TapTap account identifier (openId) from TapSDK, so that TapSDK can recognise the same player, plus the verification result (for example "may play" or "today's play time is used up"). The identifier stays between TapSDK and the game; we do not store or send it anywhere else.
@@ -111,7 +111,7 @@ The first time you open the game, it asks you to read and agree to this policy. 
 
 ## 5. Data stored on your device
 
-Your settings (AI level, language, volume and so on), the game in progress, your tutorial and puzzle progress, your win record and whether you agreed to this policy are saved only in the game's private storage and never leave your device. TapSDK also keeps your login on the device. Uninstalling the game deletes all of this. Because both editions use the same package name, installing the offline edition over this one (or the other way round) on the same device keeps this data until you uninstall the game or clear its data.
+Your settings (AI level, language, volume and so on), the game in progress, your tutorial and puzzle progress, your win record and whether you agreed to this policy are saved only in the game's private storage and never leave your device. TapSDK also keeps your login on the device. Uninstalling the game deletes all of this.
 
 ## 6. Game codes and the clipboard
 

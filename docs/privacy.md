@@ -9,7 +9,7 @@ permalink: /privacy.html
 
 最后更新：2026 年 12 月 1 日
 
-章鱼棋（Octo Chain，以下简称"本游戏"）是由 KMK工作室 开发的单机策略游戏。本政策说明你在安卓设备上游玩时，你的信息会如何处理。本政策适用于离线版（安装包名 com.johnz.octopuschess），它打开后不需要任何登录。接入了 TapTap 登录与防沉迷的 TapTap 版见 [TapTap 版隐私政策](privacy-taptap.html)。两版使用相同的安装包名，同一台设备上只能装其中一版。
+章鱼棋（Octo Chain，以下简称"本游戏"）是由 KMK工作室 开发的单机策略游戏。本政策说明你在安卓设备上游玩时，你的信息会如何处理。本政策适用于离线版（安装包名 com.johnz.octopuschess），它打开后不需要任何登录。接入了 TapTap 登录与防沉迷的 TapTap 版（安装包名 com.johnz.octochain）见 [TapTap 版隐私政策](privacy-taptap.html)。
 
 ## 我们收集的信息
 
@@ -45,7 +45,7 @@ permalink: /privacy.html
 
 Last updated: December 1, 2026
 
-Octo Chain (章鱼棋, "the game") is a single-player strategy game developed by KMK工作室. This policy explains what happens to your information when you play it on Android. It covers the offline edition (package com.johnz.octopuschess), which needs no login of any kind. The TapTap edition, with TapTap login and anti-addiction, has [its own privacy policy](privacy-taptap.html). Both editions use the same package name, so a device can have only one of them installed.
+Octo Chain (章鱼棋, "the game") is a single-player strategy game developed by KMK工作室. This policy explains what happens to your information when you play it on Android. It covers the offline edition (package com.johnz.octopuschess), which needs no login of any kind. The TapTap edition (package com.johnz.octochain), with TapTap login and anti-addiction, has [its own privacy policy](privacy-taptap.html).
 
 ## Information we collect
 
