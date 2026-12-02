@@ -16,8 +16,10 @@ class FakeTapTap:
 	signal login_failed(message: String)
 	signal login_cancelled
 	signal compliance_result(code: int)
+	signal consent_answered(agreed: bool)
 
 	var configured := true
+	var can_show_dialog := true
 	var cached_id := ""
 	var calls: Array[String] = []
 
@@ -42,6 +44,15 @@ class FakeTapTap:
 	func debug_log(_lines: int) -> String:
 		return "FAKE LOGCAT"
 
+	func show_consent_dialog(title: String, message: String, link: String, url: String,
+			agree: String, decline: String) -> bool:
+		calls.append("dialog")
+		var ok := title != "" and link != "" and link in message and url.begins_with("https://") \
+				and agree != "" and decline != ""
+		if not ok:
+			calls.append("dialog-bad-args")
+		return can_show_dialog
+
 
 func check(cond: bool, msg: String) -> void:
 	if cond:
@@ -60,6 +71,7 @@ func _ready() -> void:
 	_test_results()
 	_test_cached_login_and_config()
 	_test_screen()
+	_test_native_consent()
 	await _test_timeout()
 	_test_debug_report()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
@@ -221,6 +233,84 @@ func _test_screen() -> void:
 	s.show_state(StoreGate.State.PASSED, "")
 	check(not s.visible, "hidden once the player may play")
 	s.queue_free()
+
+
+func _test_native_consent() -> void:
+	print("native consent dialog (TapTap build)")
+	Settings.reset_defaults()
+	var fake := FakeTapTap.new()
+	var r := _gate(fake)
+	var g: StoreGate = r[0]
+	var log: Dictionary = r[1]
+	var d := NativeConsentDialog.new()
+	d.backend = fake
+	add_child(d)
+	var s: GateScreen = GateScreenScene.instantiate()
+	add_child(s)
+	s.set_native_consent(d.available())
+	d.agree_pressed.connect(g.agree)
+	d.decline_pressed.connect(g.decline)
+	g.state_changed.connect(s.show_state)
+	g.state_changed.connect(d.show_state)
+	g.begin()
+	check(fake.calls == ["dialog"], "consent asked once, natively, before TapSDK starts: %s" % [fake.calls])
+	var primary: Button = s.get_node("%PrimaryBtn")
+	check(s.visible and not primary.visible and not (s.get_node("%SecondaryBtn") as Button).visible,
+			"the card shows no consent buttons of its own")
+	d.show_state(StoreGate.State.CONSENT, "")
+	check(fake.calls.count("dialog") == 1, "not shown twice while open")
+	fake.consent_answered.emit(true)
+	check(Settings.privacy_ok and fake.calls.slice(1) == ["init"], "agree -> TapSDK initialised")
+	check(g.state == StoreGate.State.LOGIN and primary.visible, "then the card asks for login")
+	g.queue_free()
+	d.queue_free()
+	s.queue_free()
+
+	Settings.reset_defaults()
+	fake = FakeTapTap.new()
+	r = _gate(fake)
+	g = r[0]
+	log = r[1]
+	d = NativeConsentDialog.new()
+	d.backend = fake
+	add_child(d)
+	d.decline_pressed.connect(g.decline)
+	g.state_changed.connect(d.show_state)
+	g.begin()
+	fake.consent_answered.emit(false)
+	check(log.quit == 1 and not "init" in fake.calls and not Settings.privacy_ok, "decline quits, TapSDK never starts")
+	g.queue_free()
+	d.queue_free()
+
+	print("falls back to the card when the dialog cannot be shown")
+	Settings.reset_defaults()
+	fake = FakeTapTap.new()
+	fake.can_show_dialog = false
+	r = _gate(fake)
+	g = r[0]
+	d = NativeConsentDialog.new()
+	d.backend = fake
+	add_child(d)
+	s = GateScreenScene.instantiate()
+	add_child(s)
+	s.set_native_consent(d.available())
+	d.unavailable.connect(s.set_native_consent.bind(false))
+	g.state_changed.connect(s.show_state)
+	g.state_changed.connect(d.show_state)
+	g.begin()
+	check(not d.available() and (s.get_node("%PrimaryBtn") as Button).visible
+			and (s.get_node("%PrimaryBtn") as Button).text == tr("GATE_AGREE"), "card shows agree / decline again")
+	check(not "init" in fake.calls, "still no TapSDK before consent")
+	g.queue_free()
+	d.queue_free()
+	s.queue_free()
+
+	print("other builds have no native dialog")
+	var plain := NativeConsentDialog.new()
+	add_child(plain)
+	check(not plain.available(), "no plugin -> not available")
+	plain.show_state(StoreGate.State.CONSENT, "")  # must not crash
+	plain.queue_free()
 
 
 func _test_timeout() -> void:

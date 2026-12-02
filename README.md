@@ -120,7 +120,7 @@ godot/
 | 版本 | 命令 | 输出 | 包名 | 说明 |
 |---|---|---|---|---|
 | 离线版 | `./build_apk.sh` | `build/octopus_chess.apk` | `com.johnz.octopuschess` | 不联网，没有任何 TapTap 代码 |
-| TapTap 版 | `./build_apk.sh taptap` | `build/octopus_chess-taptap.apk` | `com.johnz.octopuschess` | 加了 TapTap 登录 + 实名认证/防沉迷 |
+| TapTap 版 | `./build_apk.sh taptap` | `build/octopus_chess-taptap.apk` | `com.johnz.octochain` | 加了 TapTap 登录 + 实名认证/防沉迷 |
 
 `build/` 只放当前这一套两个 APK。打包时如果 `build/` 里已有别的版本的 APK，`build_apk.sh` 会先把它移到 `releases/`（不进 git），文件名形如 `octopus_chess-offline-0.5.0-v500.apk`、`octopus_chess-taptap-0.6.0-v600.apk`。
 
@@ -144,7 +144,7 @@ adb install -r ../build/octopus_chess.apk
 - `godot/addons/taptap_gate/`：导出插件。导出预设里勾了 `taptap_gate/enabled` 才会加入插件 AAR、TapSDK 依赖、`taptap` 功能标签和 Client ID；离线版预设不勾，什么都不加
 - `scripts/game/store_gate.gd`：流程和判断（同意隐私政策 → 初始化 TapSDK → TapTap 登录 → 实名认证/防沉迷 → 放行或拦下）。只有 TapTap 版（`taptap` 功能标签）有这道门，其他构建、桌面和测试直接放行
 - `scripts/ui/gate_screen.gd`：门的界面，只显示状态、上报点击
-- TapTap 的 Client ID / Client Token 放在仓库根目录的 `octopus_chess-taptap.txt`（已加入 .gitignore；也可放在 `~/Library/Application Support/Godot/keystores/`）：`client_id=…`、`client_token=…`，来自开发者中心 → 游戏服务 → 应用配置。文件里的 `server_secret` 只给服务器用，打包时不会读取，脚本还会检查 APK 里绝不包含它。没有这个文件也能打包，但文件名会带 `-unconfigured`，游戏里只会显示"缺少 TapTap 配置"
+- TapTap 的 Client ID / Client Token 优先读环境变量 `TAPTAP_OCTOCHAIN_CLIENT_ID`、`TAPTAP_OCTOCHAIN_CLIENT_TOKEN`（例如写在 `~/.zshrc` 里 export），来自开发者中心 → 游戏服务 → 应用配置（TapTap 条目 1116762）。没设环境变量时，才读仓库根目录的 `octopus_chess-taptap.txt`（已加入 .gitignore；也可放在 `~/Library/Application Support/Godot/keystores/`）：`client_id=…`、`client_token=…`。`TAPTAP_OCTOCHAIN_SERVER_SECRET`（或文件里的 `server_secret`）只给服务器用：打包脚本在启动 Godot 和 Gradle 之前就把它清掉，只用来检查 APK 里绝不包含它。打包一开始（跑测试之前）就会检查这几个 key：Client ID 18 位、Client Token 40 位、Server Secret 32 位，都只能是字母和数字。缺了或格式不对就直接停止打包（退出码 3），只报告是哪个 key、来源和长度，不打印 key 本身
 - 测试：`tests/test_gate.tscn` 用一个假的 TapTap 后端走完所有结果码；真正的登录和实名只能在手机上验证
 
 ## 上架

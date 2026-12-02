@@ -1,7 +1,8 @@
 class_name GateScreen
 extends Control
 ## Full-screen card shown while StoreGate (game/store_gate.gd) has not let the player in:
-## privacy consent, TapTap login, "verifying…", a 防沉迷 block or an error. View only: it
+## privacy consent (or only the brand, behind a NativeConsentDialog), TapTap login,
+## "verifying…", a 防沉迷 block or an error. View only: it
 ## shows the state it is given and reports taps; StoreGate decides what happens next.
 ## Tapping the octopus 5 times quickly asks for the debug log (debug_requested); the text is
 ## shown in a DebugLogPanel on top.
@@ -24,6 +25,9 @@ const DEBUG_WINDOW_MS := 3000
 @onready var _icon: Control = %Icon
 
 var _state := StoreGate.State.PASSED
+var _message_key := ""
+## When on, a NativeConsentDialog asks for consent and this card only shows the brand behind it.
+var _native_consent := false
 var _taps: Array[int] = []  # msec of recent taps on the octopus
 var _debug := DebugLogPanel.new()
 
@@ -37,6 +41,11 @@ func _ready() -> void:
 	add_child(_debug)
 	_debug.copy_pressed.connect(debug_copy_pressed.emit)
 	_debug.refresh_pressed.connect(debug_requested.emit)
+
+
+func set_native_consent(on: bool) -> void:
+	_native_consent = on
+	show_state(_state, _message_key)
 
 
 func show_debug(text: String) -> void:
@@ -75,6 +84,7 @@ func _on_primary() -> void:
 
 func show_state(state: StoreGate.State, message_key: String) -> void:
 	_state = state
+	_message_key = message_key
 	visible = state != StoreGate.State.PASSED
 	var body_key := message_key
 	var primary_key := ""
@@ -95,3 +105,11 @@ func show_state(state: StoreGate.State, message_key: String) -> void:
 	_secondary.text = tr("GATE_DECLINE")
 	_privacy.visible = state in [StoreGate.State.CONSENT, StoreGate.State.LOGIN]
 	_privacy.text = tr("GATE_PRIVACY")
+	if state == StoreGate.State.CONSENT and _native_consent:
+		_body.text = ""
+		_body.visible = false
+		_primary.visible = false
+		_secondary.visible = false
+		_privacy.visible = false
+	else:
+		_body.visible = true

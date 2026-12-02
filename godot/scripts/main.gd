@@ -108,7 +108,14 @@ func _notification(what: int) -> void:
 
 
 func _wire_gate() -> void:
+	var consent := NativeConsentDialog.new()  # TapTap build: consent as a native Android dialog
+	add_child(consent)
+	gate_screen.set_native_consent(consent.available())
+	consent.unavailable.connect(gate_screen.set_native_consent.bind(false))
+	consent.agree_pressed.connect(gate.agree)
+	consent.decline_pressed.connect(gate.decline)
 	gate.state_changed.connect(gate_screen.show_state)
+	gate.state_changed.connect(consent.show_state)
 	gate.passed.connect(flow.launch, CONNECT_ONE_SHOT)  # later passes only lift a 防沉迷 block
 	gate.quit_requested.connect(get_tree().quit)
 	gate_screen.agree_pressed.connect(gate.agree)

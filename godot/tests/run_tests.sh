@@ -35,7 +35,8 @@ tests_for() {
     scripts/core/*) echo rules flow i18n ;;
     scripts/game/match_controller.gd | scripts/board/board.gd | scripts/board/board_fx.gd) echo flow chains i18n ;;
     scripts/board/*art*.gd | scripts/board/octo_baker.gd | assets/art/* | tools/process_art.gd) echo art flow ;;
-    scripts/game/store_gate.gd | scripts/ui/gate_screen.gd | scripts/ui/debug_log_panel.gd | scenes/ui/gate_screen.tscn) echo gate i18n ;;
+    scripts/game/store_gate.gd | scripts/ui/gate_screen.gd | scripts/ui/native_consent_dialog.gd \
+      | scripts/ui/debug_log_panel.gd | scenes/ui/gate_screen.tscn) echo gate i18n ;;
     addons/taptap_gate/*) echo gate ;;
     scripts/main.gd | scenes/main.tscn) echo flow gate quit i18n ;;
     scripts/* | scenes/*) echo flow i18n ;;

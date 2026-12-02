@@ -1,11 +1,10 @@
 # TapTap 上架资料（章鱼棋）
 
-上传包在 `build/taptap/OctopusChess-TapTap/`（打包产物，不进仓库），压缩包是 `build/taptap/OctopusChess-TapTap-upload.zip`。
-目录结构和 pixelking 的 TapTap 包一致：
+素材在 `build/taptap/`（打包产物，不进仓库），安装包是 `build/octopus_chess-taptap.apk`（`./build_apk.sh taptap`）。
+0.5.1 那次的上传压缩包存放在 `releases/taptap-upload-0.5.1.zip`。
 
 | 目录 | 内容 | 规格 |
 |---|---|---|
-| `1_package/` | 安装包 `OctopusChess-TapTap-<版本>-v<versionCode>-release.apk` | release 签名，arm64 + armeabi-v7a |
 | `2_icon/` | `icon-512.png` 游戏图标 | 512×512 PNG |
 | `3_banner/` | `banner-1920x1080.jpg` 横版宣传图，`cover-1800x1800.jpg` 方形封面 | JPG |
 | `4_screenshots/` | 5 张游戏截图：首页、新手引导、连锁反应、胜利、8×12 大棋盘 | 1080×1920 PNG，竖屏 |
@@ -16,10 +15,11 @@
 ```bash
 cd godot
 godot res://tools/store_capture.tscn -- art      # 图标、横幅、封面（同时更新安卓启动图标）
+godot res://tools/store_capture.tscn -- promo    # 只重画横幅和封面（宣传图上只能有标题"章鱼棋"，不能有副标题或宣传语）
 godot res://tools/store_capture.tscn -- shots    # 5 张截图
 godot --write-movie /tmp/vid/m.png --fixed-fps 30 res://tools/store_capture.tscn -- video 30
 swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../build/taptap/5_video/gameplay-720x1280.mp4
-./build_apk.sh
+./build_apk.sh all
 ```
 
 （音频偏移 = 录制的总帧数减 900，再除以 30。）
@@ -32,20 +32,20 @@ swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../b
 |---|---|
 | 游戏名称 | 章鱼棋 |
 | 英文名 | Octo Chain |
-| 包名 | `com.johnz.octopuschess`（上架后不能再改） |
-| 当前版本 | 见仓库根目录 `VERSION`（本次 0.5.1，versionCode 501） |
-| 厂商 / 开发者 | CapJunkrat |
+| 包名 | TapTap 版 `com.johnz.octochain`（TapTap 条目 1116762 以它创建，之后不能再改）；离线版 `com.johnz.octopuschess` |
+| 当前版本 | 见仓库根目录 `VERSION`（本次 0.6.1，versionCode 601） |
+| 厂商 / 开发者 | KMK工作室 |
 | 平台 | 安卓 |
 | 屏幕方向 | 竖屏 |
-| 是否联网 | 否，完全单机离线 |
+| 是否联网 | TapTap 版需要联网（TapTap 登录、实名认证与防沉迷）；对局本身不联网 |
 | 收费方式 | 免费，无广告，无内购 |
 | 语言 | 简体中文、英文（跟随系统，可在设置里切换） |
-| 隐私政策网址 | https://capjunkrat.github.io/octopus_chess/privacy.html |
+| 隐私政策网址 | https://capjunkrat.github.io/octopus_chess/privacy-taptap.html（TapTap 版） |
 | 联系方式 / 反馈 | https://github.com/CapJunkrat/octopus_chess/issues |
 
 **分类：** 策略（也可选休闲 / 棋牌）
 
-**标签：** 策略、休闲、棋类、单机、离线、双人同屏、益智、可爱
+**标签：** 策略、休闲、棋类、双人同屏、益智、解谜、可爱
 
 ---
 
@@ -67,16 +67,17 @@ swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../b
 谁先把对手的章鱼清零，谁就赢。
 
 游戏特色
-• 一条规则、几秒上手：3×3 小棋盘新手引导，带你亲手打赢第一局
+• 一条规则、几秒上手：只用点棋盘的图解新手引导，手指和箭头带你亲手打赢第一局
+• 解谜挑战：进阶 8 关、大师 6 关，找出那一步（或几步）连锁制胜的妙手
 • 连锁越长越爽：爆炸、墨汁四溅、连锁计数，波次越多音调越高
 • 人机对战：简单 / 中等 / 高级三档 AI，可选先手、后手或轮流
 • 双人同屏：一台手机，和朋友轮流对战
-• 三种棋盘：5×8、6×9、8×12，快节奏或深度对局随你选
+• 三种棋盘：5×5、6×9、8×12，从小棋盘一路挑战到大棋盘
 • 随时继续：每一步自动存档，关掉游戏下次接着下
 • 可爱的 Q 版章鱼、海底音乐和震动反馈，都可以在设置里调节
 • 简体中文与英文
 
-无广告，无内购，无需账号，可离线游玩。
+无广告，无内购。本版本按国家规定接入 TapTap 登录与实名认证、防沉迷，首次进入需要登录 TapTap。
 ```
 
 ## 4. 开发者的话
@@ -90,10 +91,13 @@ swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../b
 ## 5. 更新说明（本版本）
 
 ```
-0.5.1
-• 全新美术：章鱼、棋盘、背景、特效和图标全部换成手绘风格
-• 放子时冒水泡，吃子时闪光，连锁更有打击感
-• 修复：设置页从文字区域开始拖动时无法滚动
+0.6.1
+• 全新新手引导：只需点棋盘，手指和箭头演示每一步
+• 新增解谜挑战：进阶 8 关、大师 6 关
+• 新玩家默认 5×5 棋盘和简单 AI；棋盘改为 5×5、6×9、8×12 三档
+• 在设置里修改棋盘大小和 AI 难度会立即生效
+• 接入 TapTap 登录与实名认证、防沉迷
+• 首次启动的隐私政策确认改为系统对话框
 ```
 
 ---
@@ -104,9 +108,9 @@ swift tools/encode_video.swift ../build/taptap/frames /tmp/vid/m.wav 1.2333 ../b
 
 | 项目 | 情况 |
 |---|---|
-| 申请的权限 | 只有 `android.permission.VIBRATE`（震动反馈，可在设置里关闭）。不申请联网权限 |
-| 收集个人信息 | 不收集。无账号、无广告、无统计、无崩溃上报、无第三方 SDK |
-| 本地数据 | 设置、进行中的对局、新手引导进度，只存在应用私有存储里，卸载即删除 |
+| 申请的权限 | `android.permission.VIBRATE`（震动反馈，可在设置里关闭）；TapTap 版另有 TapSDK 申请的 `INTERNET`、`ACCESS_NETWORK_STATE` |
+| 收集个人信息 | 我们自己不收集。TapTap 版接入 TapSDK（登录、实名认证与防沉迷），由 TapSDK 按其隐私政策处理；无广告、无统计、无崩溃上报 |
+| 本地数据 | 设置、进行中的对局、新手引导和解谜进度、战绩，只存在应用私有存储里，卸载即删除 |
 | 剪贴板 | 只有玩家点"复制"时写入对局码，点"粘贴并载入"时才读取 |
 | 适龄 | 无暴力、无血腥、无社交、无付费，建议 8+ / 全年龄（以后台问卷为准） |
 

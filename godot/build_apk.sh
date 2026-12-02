@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # Builds the signed APKs into ../build/.
 #   ./build_apk.sh               plain APK      ../build/octopus_chess.apk          (com.johnz.octopuschess)
-#   ./build_apk.sh taptap        TapTap APK     ../build/octopus_chess-taptap.apk   (com.johnz.octopuschess; same package and key as the plain APK)
-#   ./build_apk.sh all           both
+#   ./build_apk.sh taptap        TapTap APK     ../build/octopus_chess-taptap.apk   (com.johnz.octochain; same key as the plain APK)
+#   ./build_apk.sh aab           store bundle   ../build/octopus_chess.aab          (com.johnz.octochain; offline, no TapTap)
+#   ./build_apk.sh all           plain + taptap APKs
 #   add "debug" for debug builds (Godot's debug keystore), e.g. ./build_apk.sh taptap debug
 #
 # plain  : the offline game. No TapTap code, no internet permission (checked below).
 # taptap : adds TapTap login + 实名认证/防沉迷 (addons/taptap_gate + ../android_plugin), via a
-#          Gradle build. Needs the TapTap Client ID / Client Token in octopus_chess-taptap.txt at
-#          the repo root (git-ignored) or in ~/Library/Application Support/Godot/keystores/
-#            client_id=...
-#            client_token=...
-#          (developer console: 游戏服务 > 应用配置; any server_secret line is ignored and never
-#          goes into the APK). Without it the APK is still built, named
-#          *-unconfigured.apk, and the game shows a configuration error instead of the login.
+#          Gradle build. Needs the TapTap Client ID / Client Token (developer console: 游戏服务 >
+#          应用配置) from the environment variables
+#            TAPTAP_OCTOCHAIN_CLIENT_ID, TAPTAP_OCTOCHAIN_CLIENT_TOKEN   (e.g. exported in ~/.zshrc)
+#          or, if those are unset, from octopus_chess-taptap.txt at the repo root (git-ignored) or
+#          in ~/Library/Application Support/Godot/keystores/ (client_id=... / client_token=...).
+#          The server secret (TAPTAP_OCTOCHAIN_SERVER_SECRET or server_secret=) is only used to
+#          check that it is NOT in the APK; it is unset before Godot and Gradle run.
+#          The keys are checked first (Client ID 18, Client Token 40, Server Secret 32 letters/
+#          digits); a missing or malformed key stops the build before the tests (exit 3).
+# aab    : the offline game as an Android App Bundle for stores, under the TapTap package name
+#          com.johnz.octochain but WITHOUT TapTap login/防沉迷 and without the internet permission
+#          (checked below). Gradle build, same key.
 # Passwords and TapTap keys are read from files outside the repo and passed through
 # environment variables, so they never land in export_presets.cfg or git.
 set -euo pipefail
@@ -22,7 +28,11 @@ cd "$(dirname "$0")"
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 KEYS_DIR="$HOME/Library/Application Support/Godot/keystores"
 CREDS="${OCTO_KEYSTORE_CREDS:-$KEYS_DIR/octopus_chess-release-credentials.txt}"
-# TapTap keys: the repo root (git-ignored) first, then next to the keystore
+# TapTap keys: the environment variables TAPTAP_OCTOCHAIN_CLIENT_ID / _CLIENT_TOKEN (and
+# _SERVER_SECRET, only to check it is NOT in the APK) win; otherwise a key file, the repo root
+# (git-ignored) first, then next to the keystore
+TAPTAP_SERVER_SECRET="${TAPTAP_OCTOCHAIN_SERVER_SECRET:-}"
+unset TAPTAP_OCTOCHAIN_SERVER_SECRET   # never hand the server secret to Godot or Gradle
 TAPTAP_CREDS="${OCTO_TAPTAP_CREDS:-}"
 if [[ -z "$TAPTAP_CREDS" ]]; then
   TAPTAP_CREDS="../octopus_chess-taptap.txt"
@@ -36,12 +46,57 @@ FLAVOR=plain
 MODE=release
 for arg in "$@"; do
   case "$arg" in
-    plain|taptap|all) FLAVOR="$arg" ;;
+    plain|taptap|aab|all) FLAVOR="$arg" ;;
     release|debug) MODE="$arg" ;;
-    *) echo "unknown argument: $arg (use plain|taptap|all and release|debug)" >&2; exit 2 ;;
+    *) echo "unknown argument: $arg (use plain|taptap|aab|all and release|debug)" >&2; exit 2 ;;
   esac
 done
 mkdir -p ../build
+
+# TapTap keys, loaded and checked before anything slow runs: a wrong key only shows up on the
+# phone ("TapSDK is not configured correctly ... Client Token is incorrect", then every login
+# fails with "SDK not initialized"), so a bad or missing key stops the build here.
+# Format of the TapTap developer console keys: Client ID 18, Client Token 40, Server Secret 32
+# letters/digits. Values are never printed, only their source and length.
+TAPTAP_SECRET=""
+load_taptap_keys() {
+  local id="" token="" src=""
+  if [[ -n "${TAPTAP_OCTOCHAIN_CLIENT_ID:-}" || -n "${TAPTAP_OCTOCHAIN_CLIENT_TOKEN:-}" ]]; then
+    id="$(tr -d '[:space:]' <<<"${TAPTAP_OCTOCHAIN_CLIENT_ID:-}")"
+    token="$(tr -d '[:space:]' <<<"${TAPTAP_OCTOCHAIN_CLIENT_TOKEN:-}")"
+    TAPTAP_SECRET="$(tr -d '[:space:]' <<<"$TAPTAP_SERVER_SECRET")"
+    src="TAPTAP_OCTOCHAIN_* environment variables"
+  elif [[ -f "$TAPTAP_CREDS" ]]; then
+    id="$(grep '^client_id=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
+    token="$(grep '^client_token=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
+    TAPTAP_SECRET="$(grep '^server_secret=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
+    [[ -n "$TAPTAP_SECRET" ]] || TAPTAP_SECRET="$(tr -d '[:space:]' <<<"$TAPTAP_SERVER_SECRET")"
+    src="$TAPTAP_CREDS"
+  fi
+  local bad=()
+  [[ -n "$src" ]] || bad+=("no TapTap keys: set TAPTAP_OCTOCHAIN_CLIENT_ID / TAPTAP_OCTOCHAIN_CLIENT_TOKEN (or $TAPTAP_CREDS)")
+  if [[ -n "$src" ]]; then
+    [[ "$id" =~ ^[A-Za-z0-9]{18}$ ]] || bad+=("Client ID: ${#id} chars, expected 18 letters/digits")
+    [[ "$token" =~ ^[A-Za-z0-9]{40}$ ]] || bad+=("Client Token: ${#token} chars, expected 40 letters/digits")
+    if [[ -n "$TAPTAP_SECRET" ]]; then
+      [[ "$TAPTAP_SECRET" =~ ^[A-Za-z0-9]{32}$ ]] || bad+=("Server Secret: ${#TAPTAP_SECRET} chars, expected 32 letters/digits")
+      [[ "$TAPTAP_SECRET" != "$token" && "$TAPTAP_SECRET" != "$id" ]] || bad+=("the Server Secret equals the Client ID or Token: keys mixed up")
+    fi
+    [[ "$id" != "$token" ]] || bad+=("Client ID equals Client Token: keys mixed up")
+  fi
+  if (( ${#bad[@]} )); then
+    echo "STOP: TapTap keys look wrong (source: ${src:-none}); nothing was built." >&2
+    printf '  - %s\n' "${bad[@]}" >&2
+    echo "  Copy them again from the developer console (游戏服务 > 应用配置) and rebuild." >&2
+    exit 3
+  fi
+  export OCTOPUS_TAPTAP_EXPORT_CLIENT_ID="$id"
+  export OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN="$token"
+  echo "TapTap keys: from $src (Client ID 18, Client Token 40 chars: format ok)"
+}
+if [[ "$FLAVOR" == taptap || "$FLAVOR" == all ]]; then
+  load_taptap_keys
+fi
 
 python3 tools/version.py sync   # VERSION (repo root) is the only place the version is set
 IFS=. read -r V_MAJOR V_MINOR V_PATCH < ../VERSION
@@ -57,10 +112,10 @@ fi
 
 suffix() { [[ "$MODE" == debug ]] && echo "-debug" || echo ""; }
 
-export_preset() {  # <preset name> <output apk> [extra godot args...]
+export_preset() {  # <preset name> <output apk/aab> [extra godot args...]
   local preset="$1" out="$2"; shift 2
   "$GODOT" --headless "$@" "--export-$MODE" "$preset" "$out"
-  [[ -f "$out" ]] || { echo "export of '$preset' produced no APK" >&2; exit 1; }
+  [[ -f "$out" ]] || { echo "export of '$preset' produced no ${out##*.}" >&2; exit 1; }
   rm -f "$out.idsig"   # v4 signature for adb incremental installs; not shipped, keep ../build to the APKs
 }
 
@@ -110,44 +165,62 @@ build_plain() {
   ls -lh "$out"
 }
 
-build_taptap() {
-  local out="../build/octopus_chess-taptap$(suffix).apk"
-  archive_old "$out" taptap
-  unset OCTOPUS_TAPTAP_EXPORT_CLIENT_ID OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN
-  if [[ -f "$TAPTAP_CREDS" ]]; then
-    export OCTOPUS_TAPTAP_EXPORT_CLIENT_ID="$(grep '^client_id=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
-    export OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN="$(grep '^client_token=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
-  fi
-  if [[ -z "${OCTOPUS_TAPTAP_EXPORT_CLIENT_ID:-}" || -z "${OCTOPUS_TAPTAP_EXPORT_CLIENT_TOKEN:-}" ]]; then
-    out="../build/octopus_chess-taptap$(suffix)-unconfigured.apk"
-    echo "WARNING: no TapTap Client ID / Client Token ($TAPTAP_CREDS); building $out" >&2
-  fi
-  # the plugin AAR (copied into addons/taptap_gate/bin by the Gradle build)
-  (cd ../android_plugin && echo "sdk.dir=$ANDROID_SDK" > local.properties && ./gradlew assemble -q --console=plain)
-  # Godot's Gradle build template (godot/android/, not in git) for this Godot version
-  local extra=()
+# Godot's Gradle build template (godot/android/, not in git) for this Godot version; sets
+# GRADLE_EXTRA to the Godot argument that (re)installs it when missing or outdated
+GRADLE_EXTRA=()
+gradle_template_args() {
+  GRADLE_EXTRA=()
   local want; want="$("$GODOT" --version | sed -E 's/^([0-9]+\.[0-9]+(\.[0-9]+)?\.[a-z]+).*/\1/')"
   if [[ ! -d android/build ]] || ! grep -q "$want" android/.build_version 2>/dev/null; then
     rm -rf android
-    extra=(--install-android-build-template)
+    GRADLE_EXTRA=(--install-android-build-template)
   fi
-  export_preset "Android TapTap" "$out" ${extra[@]+"${extra[@]}"}
+}
+
+build_taptap() {
+  local out="../build/octopus_chess-taptap$(suffix).apk"
+  archive_old "$out" taptap
+  # the plugin AAR (copied into addons/taptap_gate/bin by the Gradle build)
+  (cd ../android_plugin && echo "sdk.dir=$ANDROID_SDK" > local.properties && ./gradlew assemble -q --console=plain)
+  gradle_template_args
+  export_preset "Android TapTap" "$out" ${GRADLE_EXTRA[@]+"${GRADLE_EXTRA[@]}"}
   check_abi "$out"
-  [[ "$(package_name "$out")" == com.johnz.octopuschess ]] || { echo "TapTap APK has the wrong package name" >&2; exit 1; }
+  [[ "$(package_name "$out")" == com.johnz.octochain ]] || { echo "TapTap APK has the wrong package name" >&2; exit 1; }
   grep -q "org.godotengine.plugin.v2.TapTapGate" <<<"$(manifest "$out")" || { echo "TapTap APK is missing the TapTapGate plugin" >&2; exit 1; }
   # the server secret is for servers only: it must never ship inside the APK
-  local secret=""
-  [[ -f "$TAPTAP_CREDS" ]] && secret="$(grep '^server_secret=' "$TAPTAP_CREDS" | cut -d= -f2- | tr -d '[:space:]')"
-  if [[ -n "$secret" ]] && unzip -p "$out" | LC_ALL=C grep -a -q -F "$secret"; then
+  if [[ -n "$TAPTAP_SECRET" ]] && unzip -p "$out" | LC_ALL=C grep -a -q -F "$TAPTAP_SECRET"; then
     echo "TapTap APK contains the server secret; refusing it" >&2; rm -f "$out"; exit 1
   fi
-  echo "TapTap APK ok: com.johnz.octopuschess, TapTapGate plugin + TapSDK"
+  echo "TapTap APK ok: com.johnz.octochain, TapTapGate plugin + TapSDK"
   permissions "$out" | grep "uses-permission" | sed 's/^/  /'
+  ls -lh "$out"
+}
+
+# Offline store bundle: package com.johnz.octochain, no TapTap gate, no internet permission.
+# An .aab's manifest is protobuf (aapt2 cannot dump it), but names and permissions are stored
+# as plain strings, so grepping the raw file is enough for these checks.
+build_aab() {
+  local out="../build/octopus_chess$(suffix).aab"
+  rm -f "$out"
+  gradle_template_args
+  export_preset "Android AAB" "$out" ${GRADLE_EXTRA[@]+"${GRADLE_EXTRA[@]}"}
+  local man; man="$(unzip -p "$out" base/manifest/AndroidManifest.xml | LC_ALL=C strings -n 4)"
+  if grep -q "android.permission.INTERNET" <<<"$man"; then
+    echo "AAB requests the internet permission; refusing it" >&2; rm -f "$out"; exit 1
+  fi
+  if grep -q -i "taptapgate\|com.taptap" <<<"$man" || unzip -Z1 "$out" | grep -q -i "taptap"; then
+    echo "AAB contains TapTap entries; refusing it" >&2; rm -f "$out"; exit 1
+  fi
+  local other; other="$(unzip -Z1 "$out" 'base/lib/*' 2>/dev/null | grep -v '^base/lib/arm64-v8a/' || true)"
+  [[ -z "$other" ]] || { echo "AAB has non-arm64 native libraries:" >&2; echo "$other" >&2; rm -f "$out"; exit 1; }
+  grep -q "com.johnz.octochain" <<<"$man" || { echo "AAB has the wrong package name" >&2; exit 1; }
+  echo "AAB ok: com.johnz.octochain, offline, no TapTap"
   ls -lh "$out"
 }
 
 case "$FLAVOR" in
   plain) build_plain ;;
   taptap) build_taptap ;;
+  aab) build_aab ;;
   all) build_plain; build_taptap ;;
 esac

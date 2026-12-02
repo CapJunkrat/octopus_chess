@@ -79,6 +79,7 @@ public class TapTapGatePlugin extends GodotPlugin {
         signals.add(new SignalInfo("login_failed", String.class));
         signals.add(new SignalInfo("login_cancelled"));
         signals.add(new SignalInfo("compliance_result", Integer.class));
+        signals.add(new SignalInfo("consent_answered", Boolean.class));
         return signals;
     }
 
@@ -86,6 +87,29 @@ public class TapTapGatePlugin extends GodotPlugin {
     @UsedByGodot
     public boolean is_configured() {
         return !meta(META_CLIENT_ID).isEmpty() && !meta(META_CLIENT_TOKEN).isEmpty();
+    }
+
+    /**
+     * Shows the privacy consent as a native dialog (ConsentDialog) and answers with
+     * consent_answered(agreed). Returns false when there is no activity, so the caller can fall
+     * back to its own consent buttons.
+     */
+    @UsedByGodot
+    public boolean show_consent_dialog(String title, String message, String linkText, String policyUrl,
+                                       String agreeText, String declineText) {
+        final Activity activity = getActivity();
+        if (activity == null) {
+            return false;
+        }
+        activity.runOnUiThread(() -> {
+            ConsentDialog.show(activity, title, message, linkText, policyUrl, agreeText, declineText,
+                    agreed -> {
+                        Log.i(TAG, "privacy consent: " + (agreed ? "agreed" : "declined"));
+                        emit("consent_answered", agreed);
+                    });
+            Log.i(TAG, "privacy consent dialog shown");
+        });
+        return true;
     }
 
     /** Initialises TapSDK with login and compliance. Safe to call more than once. */
@@ -102,7 +126,8 @@ public class TapTapGatePlugin extends GodotPlugin {
         sdkOptions.setEnableLog(true);  // TapSDK's own log lines, for debug_log()
         // no switch-account button; no age range (silent, the game does not use it)
         TapTapComplianceOptions complianceOptions = new TapTapComplianceOptions(false, false);
-        TapTapSdk.init(activity.getApplicationContext(), sdkOptions, complianceOptions);
+        // OaidOffOptions: TapSDK must not read OAID (TapTap 合规检测 flagged it)
+        TapTapSdk.init(activity.getApplicationContext(), sdkOptions, complianceOptions, new OaidOffOptions());
         TapTapCompliance.registerComplianceCallback(complianceCallback);
         initialised = true;
         Log.i(TAG, "TapSDK initialised");

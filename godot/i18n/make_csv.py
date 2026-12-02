@@ -100,10 +100,11 @@ S = {
  "PZ_T_GIFT": ("A gift", "送你一口"), "PZ_TIP_GIFT": ("The first move looks like a gift", "第一步看起来像是在送子"),
  "PZ_T_RETREAT": ("Step back", "以退为进"), "PZ_TIP_RETREAT": ("Losing two is fine: you win in three", "丢两只也没关系，三步之内收官"),
  # TapTap build only (game/store_gate.gd, ui/gate_screen.gd)
- "GATE_CONSENT_BODY": ("Before you play, please read and agree to our Privacy Policy. This version uses TapTap login and TapTap's real-name verification and play-time limits (TapSDK by 易玩（上海）网络科技有限公司).",
-                       "开始游戏前，请阅读并同意《隐私政策》。本版本使用 TapTap 登录和 TapTap 实名认证与防沉迷服务（TapSDK，由易玩（上海）网络科技有限公司提供）。"),
+ "GATE_CONSENT_BODY": ("Before you play, please read and agree to our Privacy Policy. This version uses TapTap login and TapTap's real-name verification and play-time limits (TapSDK by 易玩（上海）网络科技有限公司). For these, TapSDK collects device information (OS version, device model, network state) and the Android ID; OAID is not read. Nothing is collected before you agree.",
+                       "开始游戏前，请阅读并同意《隐私政策》。本版本使用 TapTap 登录和 TapTap 实名认证与防沉迷服务（TapSDK，由易玩（上海）网络科技有限公司提供）。为完成登录与实名认证，TapSDK 会收集设备信息（系统版本、设备型号、网络状态）及设备标识符 Android ID；本版本不读取 OAID。你同意之前不会收集任何信息。"),
  "GATE_AGREE": ("Agree and continue", "同意并继续"), "GATE_DECLINE": ("Disagree and quit", "不同意并退出"),
  "GATE_PRIVACY": ("Privacy Policy", "查看隐私政策"),
+ "GATE_PRIVACY_LINK": ("Privacy Policy", "《隐私政策》"),
  "GATE_LOGIN": ("Log in with TapTap", "TapTap 登录"),
  "GATE_LOGIN_HINT": ("Log in with TapTap to complete real-name verification, as required for minors' play-time protection.", "按照未成年人防沉迷要求，请先用 TapTap 登录并完成实名认证。"),
  "GATE_LOGIN_FAILED": ("TapTap login failed. Please try again.", "TapTap 登录失败，请重试。"),

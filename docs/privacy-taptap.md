@@ -24,10 +24,12 @@ permalink: /privacy-taptap.html
 | SDK 名称 | TapSDK（使用模块：TapTap 登录、合规认证〔实名认证与防沉迷〕） |
 | 提供方 | 易玩（上海）网络科技有限公司 |
 | 使用目的 | TapTap 登录；实名认证；按国家规定对未成年人的游戏时段和时长进行限制 |
-| 收集的信息 | 系统版本、设备型号、设备 CPU 信息、设备内存信息、网络类型、网络状态、Android ID、OAID（匿名设备标识符，设备支持时读取）、是否已安装 TapTap 客户端；你登录时授权的 TapTap 账号信息 |
+| 收集的信息 | 系统版本、设备型号、设备 CPU 信息、设备内存信息、网络类型、网络状态、Android ID、是否已安装 TapTap 客户端；你登录时授权的 TapTap 账号信息 |
 | 隐私政策 | <https://developer.taptap.cn/docs/sdk/start/agreement/> |
 
 实名认证使用你在 TapTap 已完成认证的实名信息，或你在 TapSDK 弹出的认证窗口中填写的信息，由 TapTap 处理。本游戏收不到你的姓名和身份证号。本游戏只从 TapSDK 拿到你的 TapTap 账号标识（openId），用来让 TapSDK 识别同一位玩家，并接收认证结果（例如"可以游戏"或"今日时长已用完"）。这个标识只在 TapSDK 与本游戏之间使用，我们不会另行保存或发送。
+
+本游戏在初始化 TapSDK 时关闭了它的 OAID（匿名设备标识符）读取功能，因此不读取 OAID。
 
 本游戏没有配置 TapSDK 的数据分析事件。TapSDK 自身如何处理信息，以 TapSDK 隐私政策为准。
 
@@ -90,10 +92,12 @@ For TapTap login, real-name verification and anti-addiction, the game uses TapTa
 | SDK | TapSDK (modules: TapTap Login, Compliance — real-name verification and anti-addiction) |
 | Provider | 易玩（上海）网络科技有限公司 (Yiwan (Shanghai) Network Technology Co., Ltd.) |
 | Purpose | TapTap login; real-name verification; limiting when and how long minors play, as Chinese rules require |
-| Information collected | OS version, device model, CPU, memory, network type and state, Android ID, OAID (anonymous device identifier, read where the device supports it), whether the TapTap app is installed; the TapTap account information you authorise when you log in |
+| Information collected | OS version, device model, CPU, memory, network type and state, Android ID, whether the TapTap app is installed; the TapTap account information you authorise when you log in |
 | Privacy policy | <https://developer.taptap.cn/docs/sdk/start/agreement/> |
 
 Real-name verification uses the identity you have already verified in TapTap, or the details you enter in TapSDK's verification window, and TapTap processes it. The game never receives your name or ID number. The game only gets your TapTap account identifier (openId) from TapSDK, so that TapSDK can recognise the same player, plus the verification result (for example "may play" or "today's play time is used up"). The identifier stays between TapSDK and the game; we do not store or send it anywhere else.
+
+When the game starts TapSDK it switches off TapSDK's OAID (anonymous device identifier) lookup, so OAID is not read.
 
 The game does not configure any TapSDK analytics events. How TapSDK itself handles information is governed by the TapSDK privacy policy.
 

@@ -2,6 +2,7 @@ extends Node
 ## Store materials for TapTap, rendered from the game itself (needs a window, not --headless):
 ##   godot res://tools/store_capture.tscn -- art     icon 512, banner 1920x1080, cover 1800x1800,
 ##                                                   and the Android launcher icons
+##   godot res://tools/store_capture.tscn -- promo   only the banner and the cover
 ##   godot res://tools/store_capture.tscn -- shots   5 screenshots, 1080x1920
 ##   godot --write-movie <scratch>/m.png --fixed-fps 30 res://tools/store_capture.tscn -- video 30
 ##                                                   720x1280 frames into build/taptap/frames/ (the
@@ -30,6 +31,9 @@ func _ready() -> void:
 	match mode:
 		"art":
 			await _art()
+			await _promo()
+		"promo":
+			await _promo()
 		"video":
 			await _video(float(args[1]) if args.size() > 1 else 30.0)
 		_:
@@ -245,9 +249,7 @@ func _art() -> void:
 	for d in ["2_icon", "3_banner"]:
 		DirAccess.make_dir_recursive_absolute(_abs(OUT + d))
 	var bg := Art.tex("background")
-	var zh: Font = load("res://ui/fonts/font_zh.tres")
 	var red := Art.octo(0, "idle")
-	var blue := Art.octo(1, "idle")
 
 	# icon: the red octopus on the lagoon (store icon and Android launcher icons)
 	var icon := _canvas(Vector2i(512, 512))
@@ -267,22 +269,27 @@ func _art() -> void:
 	_tex(bgc, bg, Rect2(0, 0, 432, 432))
 	await _save_canvas(bgc, "res://assets/icons/icon_bg_432.png")
 
+
+## Banner and cover. TapTap review: promo images show only the full title "章鱼棋", no subtitle
+## or slogan.
+func _promo() -> void:
+	DirAccess.make_dir_recursive_absolute(_abs(OUT + "3_banner"))
+	var bg := Art.tex("background")
+	var zh: Font = load("res://ui/fonts/font_zh.tres")
 	# banner 1920x1080: lagoon, title in the middle, an octopus on each side
 	var banner := _canvas(Vector2i(1920, 1080))
 	banner.transparent_bg = false
 	_tex(banner, bg, Rect2(0, 0, 1920, 1080))
-	_tex(banner, Art.octo(0, "win"), Rect2(150, 330, 520, 520), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	_tex(banner, Art.octo(1, "win"), Rect2(1250, 330, 520, 520), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	_text(banner, "章鱼棋", zh, 230, Rect2(560, 300, 800, 300), 24)
-	_text(banner, "填满就爆炸，连锁吃光对手", zh, 64, Rect2(460, 620, 1000, 120), 12)
+	_tex(banner, Art.octo(0, "win"), Rect2(70, 330, 520, 520), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	_tex(banner, Art.octo(1, "win"), Rect2(1330, 330, 520, 520), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	_text(banner, "章鱼棋", zh, 220, Rect2(600, 290, 720, 500), 24)
 	await _save_canvas(banner, OUT + "3_banner/banner-1920x1080.jpg", true)
 
 	# cover 1800x1800: title on top, the two octopi facing off
 	var cover := _canvas(Vector2i(1800, 1800))
 	cover.transparent_bg = false
 	_tex(cover, bg, Rect2(0, 0, 1800, 1800))
-	_text(cover, "章鱼棋", zh, 300, Rect2(200, 180, 1400, 380), 30)
-	_text(cover, "填满就爆炸，连锁吃光对手", zh, 84, Rect2(150, 560, 1500, 160), 14)
-	_tex(cover, red, Rect2(170, 820, 700, 700), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	_tex(cover, blue, Rect2(930, 820, 700, 700), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	_text(cover, "章鱼棋", zh, 340, Rect2(150, 200, 1500, 460), 32)
+	_tex(cover, Art.octo(0, "idle"), Rect2(150, 760, 740, 740), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	_tex(cover, Art.octo(1, "idle"), Rect2(910, 760, 740, 740), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	await _save_canvas(cover, OUT + "3_banner/cover-1800x1800.jpg", true)
